@@ -17,6 +17,13 @@ interface Post {
   content: string
   cover_image: string | null
   published: boolean
+  images?: Array<{
+    id: number
+    post_id: number
+    image_url: string
+    display_order: number
+    created_at: Date
+  }>
 }
 
 interface PostFormProps {
@@ -25,11 +32,21 @@ interface PostFormProps {
 
 export function PostForm({ post }: PostFormProps) {
   const [coverImage, setCoverImage] = useState(post?.cover_image || "")
-  const [galleryImages, setGalleryImages] = useState<string[]>([])
+  const [galleryImages, setGalleryImages] = useState<string[]>(post?.images?.map((img) => img.image_url) || [])
   const [formKey, setFormKey] = useState(0)
 
   const action = post ? updatePostAction : createPostAction
   const [state, formAction, isPending] = useActionState(action, { message: "" })
+
+  useEffect(() => {
+    console.log("[v0] PostForm mounted with post:", post?.id)
+    console.log("[v0] Cover image:", post?.cover_image)
+    console.log("[v0] Gallery images count:", post?.images?.length)
+    console.log(
+      "[v0] Gallery image URLs:",
+      post?.images?.map((img) => img.image_url),
+    )
+  }, [post])
 
   useEffect(() => {
     if (!post) {
