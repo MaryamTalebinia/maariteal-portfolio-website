@@ -19,14 +19,30 @@ export interface PostImage {
   created_at: Date
 }
 
-export async function getAllPosts(): Promise<Post[]> {
+export async function getAllPosts(): Promise<(Post & { images: PostImage[] })[]> {
   await initializeDatabase()
   const posts = await sql`
     SELECT * FROM posts 
     WHERE published = true 
     ORDER BY created_at DESC
   `
-  return posts as Post[]
+
+  // Fetch images for each post
+  const postsWithImages = await Promise.all(
+    (posts as Post[]).map(async (post) => {
+      const images = await sql`
+        SELECT * FROM post_images 
+        WHERE post_id = ${post.id} 
+        ORDER BY display_order ASC
+      `
+      return {
+        ...post,
+        images: images as PostImage[],
+      }
+    }),
+  )
+
+  return postsWithImages
 }
 
 export async function getAllPostsForAdmin(): Promise<Post[]> {
