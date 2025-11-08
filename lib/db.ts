@@ -1,0 +1,145 @@
+import { neon } from "@neondatabase/serverless"
+import bcryptjs from "bcryptjs"
+
+const sql = neon(process.env.NEON_DATABASE_URL!)
+
+let dbInitialized = false
+
+export async function initializeDatabase() {
+  if (dbInitialized) return
+
+  try {
+    console.log("[v0] Initializing database tables...")
+
+    // Create admins table
+    await sql`
+      CREATE TABLE IF NOT EXISTS admins (
+        id SERIAL PRIMARY KEY,
+        username VARCHAR(255) UNIQUE NOT NULL,
+        password VARCHAR(255) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `
+
+    // Create posts table
+    await sql`
+      CREATE TABLE IF NOT EXISTS posts (
+        id SERIAL PRIMARY KEY,
+        title VARCHAR(255) NOT NULL,
+        excerpt TEXT,
+        content TEXT NOT NULL,
+        cover_image TEXT,
+        published BOOLEAN DEFAULT false,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `
+
+    // Create post_images table
+    await sql`
+      CREATE TABLE IF NOT EXISTS post_images (
+        id SERIAL PRIMARY KEY,
+        post_id INTEGER REFERENCES posts(id) ON DELETE CASCADE,
+        image_url TEXT NOT NULL,
+        display_order INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `
+
+    // Check if admin exists
+    const adminCheck = await sql`SELECT * FROM admins LIMIT 1`
+
+    if (adminCheck.length === 0) {
+      const hashedPassword = await bcryptjs.hash("admin123", 10)
+      await sql`
+        INSERT INTO admins (username, password)
+        VALUES ('admin', ${hashedPassword})
+      `
+      console.log("[v0] Created default admin user (username: admin, password: admin123)")
+    }
+
+    // Check if sample posts exist
+    const postCheck = await sql`SELECT * FROM posts LIMIT 1`
+
+    if (postCheck.length === 0) {
+      // Insert sample posts with random picsum images
+      const samplePosts = [
+        {
+          title: "Creative Journey",
+          excerpt: "Exploring new horizons in digital art",
+          content: "A deep dive into my creative process and inspirations.",
+          coverImage: "https://picsum.photos/seed/1/600/400",
+          published: true,
+        },
+        {
+          title: "Design Philosophy",
+          excerpt: "Minimalism meets functionality",
+          content: "Understanding the balance between aesthetics and usability.",
+          coverImage: "https://picsum.photos/seed/2/550/450",
+          published: true,
+        },
+        {
+          title: "Illustration Series",
+          excerpt: "Character studies and world building",
+          content: "Behind the scenes of my latest illustration project.",
+          coverImage: "https://picsum.photos/seed/3/650/500",
+          published: true,
+        },
+        {
+          title: "Color Theory",
+          excerpt: "The psychology of color in design",
+          content: "How color choices impact user experience and emotions.",
+          coverImage: "https://picsum.photos/seed/4/500/400",
+          published: true,
+        },
+        {
+          title: "UI Experiments",
+          excerpt: "Pushing boundaries in interface design",
+          content: "Experimental approaches to modern web interfaces.",
+          coverImage: "https://picsum.photos/seed/5/700/450",
+          published: true,
+        },
+        {
+          title: "Digital Landscapes",
+          excerpt: "Creating immersive environments",
+          content: "Techniques for building atmospheric digital scenes.",
+          coverImage: "https://picsum.photos/seed/6/600/500",
+          published: false,
+        },
+      ]
+
+      for (const post of samplePosts) {
+        const result = await sql`
+          INSERT INTO posts (title, excerpt, content, cover_image, published)
+          VALUES (${post.title}, ${post.excerpt}, ${post.content}, ${post.coverImage}, ${post.published})
+          RETURNING id
+        `
+
+        // Add gallery images for first 3 posts
+        if (result[0].id <= 3) {
+          const galleryImages = [
+            `https://picsum.photos/seed/${result[0].id}a/400/300`,
+            `https://picsum.photos/seed/${result[0].id}b/500/400`,
+            `https://picsum.photos/seed/${result[0].id}c/450/350`,
+          ]
+
+          for (let i = 0; i < galleryImages.length; i++) {
+            await sql`
+              INSERT INTO post_images (post_id, image_url, display_order)
+              VALUES (${result[0].id}, ${galleryImages[i]}, ${i})
+            `
+          }
+        }
+      }
+    }
+
+    dbInitialized = true
+    console.log("[v0] Database initialized successfully!")
+  } catch (error) {
+    console.error("[v0] Database initialization error:", error)
+    throw error
+  }
+}
+
+export { sql }

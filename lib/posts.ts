@@ -1,0 +1,130 @@
+import { sql, initializeDatabase } from "./db"
+
+export interface Post {
+  id: number
+  title: string
+  excerpt: string | null
+  content: string
+  cover_image: string | null
+  published: boolean
+  created_at: Date
+  updated_at: Date
+}
+
+export interface PostImage {
+  id: number
+  post_id: number
+  image_url: string
+  display_order: number
+  created_at: Date
+}
+
+export async function getAllPosts(): Promise<Post[]> {
+  await initializeDatabase()
+  const posts = await sql`
+    SELECT * FROM posts 
+    WHERE published = true 
+    ORDER BY created_at DESC
+  `
+  return posts as Post[]
+}
+
+export async function getAllPostsForAdmin(): Promise<Post[]> {
+  await initializeDatabase()
+  const posts = await sql`
+    SELECT * FROM posts 
+    ORDER BY created_at DESC
+  `
+  return posts as Post[]
+}
+
+export async function getPostById(id: number): Promise<(Post & { images: PostImage[] }) | null> {
+  await initializeDatabase()
+  const posts = await sql`
+    SELECT * FROM posts 
+    WHERE id = ${id}
+  `
+
+  if (posts.length === 0) return null
+
+  const images = await sql`
+    SELECT * FROM post_images 
+    WHERE post_id = ${id} 
+    ORDER BY display_order ASC
+  `
+
+  return {
+    ...(posts[0] as Post),
+    images: images as PostImage[],
+  }
+}
+
+export async function createPost(data: {
+  title: string
+  excerpt: string
+  content: string
+  coverImage: string
+  published: boolean
+  images: string[]
+}): Promise<number> {
+  await initializeDatabase()
+
+  const result = await sql`
+    INSERT INTO posts (title, excerpt, content, cover_image, published)
+    VALUES (${data.title}, ${data.excerpt}, ${data.content}, ${data.coverImage}, ${data.published})
+    RETURNING id
+  `
+
+  const postId = result[0].id
+
+  // Insert gallery images
+  for (let i = 0; i < data.images.length; i++) {
+    await sql`
+      INSERT INTO post_images (post_id, image_url, display_order)
+      VALUES (${postId}, ${data.images[i]}, ${i})
+    `
+  }
+
+  return postId
+}
+
+export async function updatePost(
+  id: number,
+  data: {
+    title: string
+    excerpt: string
+    content: string
+    coverImage: string
+    published: boolean
+    images: string[]
+  },
+): Promise<void> {
+  await initializeDatabase()
+
+  await sql`
+    UPDATE posts 
+    SET title = ${data.title},
+        excerpt = ${data.excerpt},
+        content = ${data.content},
+        cover_image = ${data.coverImage},
+        published = ${data.published},
+        updated_at = CURRENT_TIMESTAMP
+    WHERE id = ${id}
+  `
+
+  // Delete existing images
+  await sql`DELETE FROM post_images WHERE post_id = ${id}`
+
+  // Insert new images
+  for (let i = 0; i < data.images.length; i++) {
+    await sql`
+      INSERT INTO post_images (post_id, image_url, display_order)
+      VALUES (${id}, ${data.images[i]}, ${i})
+    `
+  }
+}
+
+export async function deletePost(id: number): Promise<void> {
+  await initializeDatabase()
+  await sql`DELETE FROM posts WHERE id = ${id}`
+}
