@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
 export async function createPostAction(prevState: any, formData: FormData) {
+  console.log("[v0] Creating new post...")
+
   try {
     const title = formData.get("title") as string
     const excerpt = formData.get("excerpt") as string
@@ -14,7 +16,9 @@ export async function createPostAction(prevState: any, formData: FormData) {
     const galleryImagesJson = formData.get("galleryImages") as string
     const images = galleryImagesJson ? JSON.parse(galleryImagesJson) : []
 
-    await createPost({
+    console.log("[v0] Post data:", { title, excerpt, content, coverImage, published, imagesCount: images.length })
+
+    const postId = await createPost({
       title,
       excerpt,
       content,
@@ -23,11 +27,13 @@ export async function createPostAction(prevState: any, formData: FormData) {
       images,
     })
 
+    console.log("[v0] Post created successfully with ID:", postId)
+
     revalidatePath("/admin/dashboard")
     revalidatePath("/")
   } catch (error) {
     console.error("[v0] Create post error:", error)
-    return { message: "Failed to create post" }
+    return { message: "Failed to create post. Please try again." }
   }
 
   redirect("/admin/dashboard")

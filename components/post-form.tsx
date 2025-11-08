@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useActionState } from "react"
+import { useState, useActionState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -26,9 +26,30 @@ interface PostFormProps {
 export function PostForm({ post }: PostFormProps) {
   const [coverImage, setCoverImage] = useState(post?.cover_image || "")
   const [galleryImages, setGalleryImages] = useState<string[]>([])
+  const [formKey, setFormKey] = useState(0)
 
   const action = post ? updatePostAction : createPostAction
   const [state, formAction, isPending] = useActionState(action, { message: "" })
+
+  useEffect(() => {
+    if (!post) {
+      // Only reset for new posts, not when editing
+      setCoverImage("")
+      setGalleryImages([])
+    }
+  }, [post])
+
+  useEffect(() => {
+    if (state.message && state.message.includes("success") && !post) {
+      // Reset form fields after successful creation
+      const timer = setTimeout(() => {
+        setCoverImage("")
+        setGalleryImages([])
+        setFormKey((prev) => prev + 1) // Force form remount
+      }, 1500)
+      return () => clearTimeout(timer)
+    }
+  }, [state.message, post])
 
   return (
     <div className="bg-card rounded-lg border p-6">
@@ -42,7 +63,7 @@ export function PostForm({ post }: PostFormProps) {
         </div>
       )}
 
-      <form action={formAction} className="space-y-6">
+      <form key={formKey} action={formAction} className="space-y-6">
         {post && <input type="hidden" name="id" value={post.id} />}
         <input type="hidden" name="coverImage" value={coverImage} />
         <input type="hidden" name="galleryImages" value={JSON.stringify(galleryImages)} />
