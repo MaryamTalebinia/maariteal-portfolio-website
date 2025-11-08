@@ -144,3 +144,43 @@ export async function deletePost(id: number): Promise<void> {
   await initializeDatabase()
   await sql`DELETE FROM posts WHERE id = ${id}`
 }
+
+export async function isImageInUse(imageUrl: string): Promise<boolean> {
+  await initializeDatabase()
+
+  // Check if image is used as cover image
+  const coverImageCheck = await sql`
+    SELECT COUNT(*) as count FROM posts 
+    WHERE cover_image = ${imageUrl}
+  `
+
+  if (coverImageCheck[0].count > 0) return true
+
+  // Check if image is in gallery
+  const galleryImageCheck = await sql`
+    SELECT COUNT(*) as count FROM post_images 
+    WHERE image_url = ${imageUrl}
+  `
+
+  return galleryImageCheck[0].count > 0
+}
+
+export async function getAllImagesInUse(): Promise<string[]> {
+  await initializeDatabase()
+
+  const coverImages = await sql`
+    SELECT DISTINCT cover_image FROM posts 
+    WHERE cover_image IS NOT NULL
+  `
+
+  const galleryImages = await sql`
+    SELECT DISTINCT image_url FROM post_images
+  `
+
+  const allImages = [
+    ...coverImages.map((row: any) => row.cover_image),
+    ...galleryImages.map((row: any) => row.image_url),
+  ]
+
+  return allImages.filter(Boolean)
+}

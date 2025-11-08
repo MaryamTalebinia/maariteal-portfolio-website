@@ -1,5 +1,6 @@
 import { del } from "@vercel/blob"
 import { NextResponse } from "next/server"
+import { isImageInUse } from "@/lib/posts"
 
 export async function POST(request: Request) {
   try {
@@ -7,6 +8,12 @@ export async function POST(request: Request) {
 
     if (!url) {
       return NextResponse.json({ error: "No URL provided" }, { status: 400 })
+    }
+
+    const inUse = await isImageInUse(url)
+
+    if (inUse) {
+      return NextResponse.json({ error: "Cannot delete image: still in use by one or more posts" }, { status: 400 })
     }
 
     // Delete from Vercel Blob

@@ -6,7 +6,7 @@ import { useState, useEffect } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { ImageIcon, Search } from "lucide-react"
+import { ImageIcon, Search, Trash2, AlertCircle } from "lucide-react"
 import Image from "next/image"
 
 interface ImageBrowserProps {
@@ -14,11 +14,18 @@ interface ImageBrowserProps {
   trigger?: React.ReactNode
 }
 
+interface ImageData {
+  url: string
+  uploadedAt: string
+  inUse: boolean
+}
+
 export function ImageBrowser({ onSelect, trigger }: ImageBrowserProps) {
   const [open, setOpen] = useState(false)
-  const [images, setImages] = useState<{ url: string; uploadedAt: string }[]>([])
+  const [images, setImages] = useState<ImageData[]>([])
   const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState("")
+  const [deleting, setDeleting] = useState<string | null>(null)
 
   useEffect(() => {
     if (open) {
@@ -42,6 +49,39 @@ export function ImageBrowser({ onSelect, trigger }: ImageBrowserProps) {
   const handleSelect = (url: string) => {
     onSelect(url)
     setOpen(false)
+  }
+
+  const handleDelete = async (url: string, inUse: boolean) => {
+    if (inUse) {
+      alert("Cannot delete: This image is currently used in one or more posts")
+      return
+    }
+
+    if (!confirm("Are you sure you want to delete this image? This action cannot be undone.")) {
+      return
+    }
+
+    setDeleting(url)
+    try {
+      const response = await fetch("/api/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      })
+
+      if (!response.ok) {
+        const data = await response.json()
+        throw new Error(data.error || "Delete failed")
+      }
+
+      // Reload images after successful deletion
+      await loadImages()
+    } catch (error: any) {
+      console.error("Delete error:", error)
+      alert(error.message || "Failed to delete image")
+    } finally {
+      setDeleting(null)
+    }
   }
 
   const filteredImages = images.filter((img) => img.url.toLowerCase().includes(search.toLowerCase()))
@@ -80,15 +120,47 @@ export function ImageBrowser({ onSelect, trigger }: ImageBrowserProps) {
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredImages.map((image, index) => (
-              <button
-                key={index}
-                type="button"
-                onClick={() => handleSelect(image.url)}
-                className="relative aspect-square rounded-lg overflow-hidden border hover:border-primary transition-colors group"
-              >
-                <Image src={image.url || "/placeholder.svg"} alt={`Image ${index + 1}`} fill className="object-cover" />
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
-              </button>
+              <div key={index} className="relative aspect-square rounded-lg overflow-hidden border group">
+                {image.inUse && (
+                  <div className="absolute top-2 left-2 z-10 bg-green-500 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" />
+                    In Use
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => handleSelect(image.url)}
+                  className="absolute inset-0 w-full h-full"
+                >
+                  <Image
+                    src={image.url || "/placeholder.svg"}
+                    alt={`Image ${index + 1}`}
+                    fill
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleDelete(image.url, image.inUse)
+                  }}
+                  disabled={deleting === image.url || image.inUse}
+                  className={`absolute bottom-2 right-2 p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10 ${
+                    image.inUse ? "bg-gray-400 cursor-not-allowed" : "bg-red-500 hover:bg-red-600"
+                  } text-white`}
+                  title={image.inUse ? "Cannot delete: in use" : "Delete image"}
+                >
+                  {deleting === image.url ? (
+                    <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white" />
+                  ) : (
+                    <Trash2 className="w-3 h-3" />
+                  )}
+                </button>
+              </div>
             ))}
           </div>
         )}
