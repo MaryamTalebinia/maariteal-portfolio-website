@@ -13,14 +13,15 @@ export function Header() {
                 className="w-full h-full object-contain"
               />
             </div>
-            <h1 className="text-4xl font-black uppercase tracking-tight">
-              <span className="inline-block">URAN</span> <span className="inline-block">DUO</span>
-            </h1>
+            <div className="text-center">
+              <h1 className="text-4xl font-black uppercase tracking-tight">Maryam Talebi Nia</h1>
+              <p className="text-sm text-muted-foreground mt-1 font-medium tracking-wide">Generative Designer</p>
+            </div>
           </Link>
 
           <nav className="flex items-center gap-6 text-sm font-medium uppercase tracking-wide">
             <Link href="/" className="hover:text-primary transition-colors">
-              Home
+              Work
             </Link>
             <Link href="/#about" className="hover:text-primary transition-colors">
               About

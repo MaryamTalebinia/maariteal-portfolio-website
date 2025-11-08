@@ -1,5 +1,6 @@
 import { getAllPosts } from "@/lib/posts"
 import { Header } from "@/components/header"
+import { Footer } from "@/components/footer"
 import { PostCardSlider } from "@/components/post-card-slider"
 
 export default async function HomePage() {
@@ -26,11 +27,7 @@ export default async function HomePage() {
         )}
       </main>
 
-      <footer className="border-t border-border/40 mt-20">
-        <div className="container mx-auto px-4 py-8 text-center text-sm text-muted-foreground">
-          <p>© 2025 Portfolio. All rights reserved.</p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }
