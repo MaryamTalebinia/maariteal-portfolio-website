@@ -4,13 +4,14 @@ import { getSession } from "@/lib/session"
 import { getPostById } from "@/lib/posts"
 import { redirect, notFound } from "next/navigation"
 
-export default async function EditPostPage({ params }: { params: { id: string } }) {
+export default async function EditPostPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getSession()
   if (!session) {
     redirect("/admin")
   }
 
-  const postId = Number.parseInt(params.id)
+  const { id } = await params
+  const postId = Number.parseInt(id)
   if (isNaN(postId)) {
     notFound()
   }
