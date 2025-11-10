@@ -83,9 +83,13 @@ export async function deletePostAction(postId: number) {
 
 export async function reorderPostsAction(postIds: number[]) {
   try {
+    console.log("[v0] Reordering posts with IDs:", postIds)
     await batchUpdatePostOrder(postIds)
-    revalidatePath("/admin/dashboard")
-    revalidatePath("/")
+
+    revalidatePath("/admin/dashboard", "page")
+    revalidatePath("/", "page")
+
+    console.log("[v0] Posts reordered successfully")
     return { success: true }
   } catch (error) {
     console.error("[v0] Reorder posts error:", error)

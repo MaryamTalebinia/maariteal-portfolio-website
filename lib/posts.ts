@@ -218,13 +218,18 @@ export async function updatePostOrder(postId: number, newOrder: number): Promise
 export async function batchUpdatePostOrder(postIds: number[]): Promise<void> {
   await initializeDatabase()
 
+  console.log("[v0] Updating post order in database, total posts:", postIds.length)
+
   for (let i = 0; i < postIds.length; i++) {
+    console.log(`[v0] Setting post ${postIds[i]} to order ${i}`)
     await sql`
       UPDATE posts 
       SET display_order = ${i}
       WHERE id = ${postIds[i]}
     `
   }
+
+  console.log("[v0] Database update complete")
 }
 
 export async function searchPosts(query: string): Promise<(Post & { images: PostImage[] })[]> {

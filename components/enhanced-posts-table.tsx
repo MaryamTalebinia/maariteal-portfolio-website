@@ -179,15 +179,55 @@ export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
 
     if (!over || active.id === over.id) return
 
-    const oldIndex = posts.findIndex((p) => p.id === active.id)
-    const newIndex = posts.findIndex((p) => p.id === over.id)
+    console.log("[v0] Drag end - active:", active.id, "over:", over.id)
 
-    const newPosts = arrayMove(posts, oldIndex, newIndex)
+    // Find indices in the filtered posts array (not paginated, but filtered)
+    const oldIndex = filteredPosts.findIndex((p) => p.id === active.id)
+    const newIndex = filteredPosts.findIndex((p) => p.id === over.id)
+
+    console.log("[v0] Old index:", oldIndex, "New index:", newIndex)
+
+    if (oldIndex === -1 || newIndex === -1) {
+      console.error("[v0] Could not find post indices")
+      return
+    }
+
+    // Reorder the filtered posts
+    const reorderedFiltered = arrayMove(filteredPosts, oldIndex, newIndex)
+
+    // If we're searching, we need to maintain the original posts array
+    // but update the order based on the filtered reorder
+    let newPosts: typeof posts
+    if (searchQuery.trim()) {
+      // Create a map of post IDs to their new order
+      const orderMap = new Map(reorderedFiltered.map((post, index) => [post.id, index]))
+
+      // Sort all posts, putting filtered posts in their new order and keeping others at the end
+      newPosts = [...posts].sort((a, b) => {
+        const aOrder = orderMap.get(a.id)
+        const bOrder = orderMap.get(b.id)
+
+        if (aOrder !== undefined && bOrder !== undefined) {
+          return aOrder - bOrder
+        }
+        if (aOrder !== undefined) return -1
+        if (bOrder !== undefined) return 1
+        return 0
+      })
+    } else {
+      // No search filter, just reorder normally
+      newPosts = reorderedFiltered
+    }
+
     setPosts(newPosts)
 
     setIsReordering(true)
     const postIds = newPosts.map((p) => p.id)
-    await reorderPostsAction(postIds)
+    console.log("[v0] Saving new order:", postIds)
+
+    const result = await reorderPostsAction(postIds)
+    console.log("[v0] Reorder result:", result)
+
     setIsReordering(false)
   }
 
@@ -234,7 +274,7 @@ export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
               </tr>
             </thead>
             <tbody>
-              <SortableContext items={paginatedPosts.map((p) => p.id)} strategy={verticalListSortingStrategy}>
+              <SortableContext items={filteredPosts.map((p) => p.id)} strategy={verticalListSortingStrategy}>
                 {paginatedPosts.map((post) => (
                   <SortablePostRow
                     key={post.id}
