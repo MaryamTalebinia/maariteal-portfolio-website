@@ -6,6 +6,47 @@ import { PostGallery } from "@/components/post-gallery"
 import { PostHeroImage } from "@/components/post-hero-image"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Edit } from "lucide-react"
+import type { Metadata } from "next"
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
+  const { id } = await params
+  const post = await getPostById(Number.parseInt(id))
+
+  if (!post) {
+    return {
+      title: "Post Not Found",
+    }
+  }
+
+  return {
+    title: post.meta_title || post.title,
+    description: post.meta_description || post.excerpt || undefined,
+    keywords: post.meta_keywords?.split(",").map((k) => k.trim()) || [],
+    openGraph: {
+      title: post.meta_title || post.title,
+      description: post.meta_description || post.excerpt || undefined,
+      images: post.cover_image ? [post.cover_image] : [],
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.meta_title || post.title,
+      description: post.meta_description || post.excerpt || undefined,
+      images: post.cover_image ? [post.cover_image] : [],
+    },
+    alternates: {
+      languages: post.seo_language
+        ? {
+            [post.seo_language]: `/posts/${post.id}`,
+          }
+        : undefined,
+    },
+  }
+}
 
 export default async function PostPage({
   params,

@@ -48,6 +48,16 @@ export async function initializeDatabase() {
       )
     `
 
+    await sql`
+      CREATE TABLE IF NOT EXISTS admin_settings (
+        id SERIAL PRIMARY KEY,
+        setting_key VARCHAR(255) UNIQUE NOT NULL,
+        setting_value TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `
+
     // Check if admin exists
     const adminCheck = await sql`SELECT * FROM admins LIMIT 1`
 
@@ -133,6 +143,19 @@ export async function initializeDatabase() {
           }
         }
       }
+    }
+
+    try {
+      await sql`
+        ALTER TABLE posts 
+        ADD COLUMN IF NOT EXISTS meta_title VARCHAR(255),
+        ADD COLUMN IF NOT EXISTS meta_description TEXT,
+        ADD COLUMN IF NOT EXISTS meta_keywords TEXT,
+        ADD COLUMN IF NOT EXISTS seo_language VARCHAR(10) DEFAULT 'en'
+      `
+      console.log("[v0] Added SEO columns to posts table")
+    } catch (error) {
+      console.log("[v0] SEO columns might already exist:", error)
     }
 
     try {

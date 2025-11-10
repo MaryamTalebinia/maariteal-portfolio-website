@@ -4,6 +4,7 @@ import { getSession, deleteSession, createSession } from "@/lib/session"
 import { verifyAdmin, updateAdminCredentials } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
+import { saveApiKey, deleteApiKey } from "@/lib/seo"
 
 export async function updateUsernameAction(prevState: any, formData: FormData) {
   const session = await getSession()
@@ -126,4 +127,80 @@ export async function resetPasswordAction(prevState: any, formData: FormData) {
 
   // Redirect after successful reset
   redirect("/admin")
+}
+
+export async function saveOpenAIKeyAction(prevState: any, formData: FormData) {
+  const session = await getSession()
+  if (!session) {
+    redirect("/admin")
+  }
+
+  const apiKey = formData.get("apiKey") as string
+
+  if (!apiKey || apiKey.trim().length === 0) {
+    return { message: "API key is required", success: false }
+  }
+
+  try {
+    await saveApiKey("openai", apiKey)
+    revalidatePath("/admin/settings")
+    return { message: "OpenAI API key saved successfully!", success: true }
+  } catch (error) {
+    console.error("[v0] Save OpenAI key error:", error)
+    return { message: "Failed to save API key", success: false }
+  }
+}
+
+export async function saveGeminiKeyAction(prevState: any, formData: FormData) {
+  const session = await getSession()
+  if (!session) {
+    redirect("/admin")
+  }
+
+  const apiKey = formData.get("apiKey") as string
+
+  if (!apiKey || apiKey.trim().length === 0) {
+    return { message: "API key is required", success: false }
+  }
+
+  try {
+    await saveApiKey("gemini", apiKey)
+    revalidatePath("/admin/settings")
+    return { message: "Gemini API key saved successfully!", success: true }
+  } catch (error) {
+    console.error("[v0] Save Gemini key error:", error)
+    return { message: "Failed to save API key", success: false }
+  }
+}
+
+export async function deleteOpenAIKeyAction() {
+  const session = await getSession()
+  if (!session) {
+    redirect("/admin")
+  }
+
+  try {
+    await deleteApiKey("openai")
+    revalidatePath("/admin/settings")
+    return { message: "OpenAI API key deleted", success: true }
+  } catch (error) {
+    console.error("[v0] Delete OpenAI key error:", error)
+    return { message: "Failed to delete API key", success: false }
+  }
+}
+
+export async function deleteGeminiKeyAction() {
+  const session = await getSession()
+  if (!session) {
+    redirect("/admin")
+  }
+
+  try {
+    await deleteApiKey("gemini")
+    revalidatePath("/admin/settings")
+    return { message: "Gemini API key deleted", success: true }
+  } catch (error) {
+    console.error("[v0] Delete Gemini key error:", error)
+    return { message: "Failed to delete API key", success: false }
+  }
 }

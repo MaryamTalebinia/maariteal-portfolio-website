@@ -16,6 +16,11 @@ export async function createPostAction(prevState: any, formData: FormData) {
     const galleryImagesJson = formData.get("galleryImages") as string
     const images = galleryImagesJson ? JSON.parse(galleryImagesJson) : []
 
+    const metaTitle = formData.get("metaTitle") as string
+    const metaDescription = formData.get("metaDescription") as string
+    const metaKeywords = formData.get("metaKeywords") as string
+    const seoLanguage = formData.get("seoLanguage") as string
+
     console.log("[v0] Post data:", { title, excerpt, content, coverImage, published, imagesCount: images.length })
 
     const postId = await createPost({
@@ -25,6 +30,10 @@ export async function createPostAction(prevState: any, formData: FormData) {
       coverImage,
       published,
       images,
+      meta_title: metaTitle || null,
+      meta_description: metaDescription || null,
+      meta_keywords: metaKeywords || null,
+      seo_language: seoLanguage || "en",
     })
 
     console.log("[v0] Post created successfully with ID:", postId)
@@ -50,6 +59,11 @@ export async function updatePostAction(prevState: any, formData: FormData) {
     const galleryImagesJson = formData.get("galleryImages") as string
     const images = galleryImagesJson ? JSON.parse(galleryImagesJson) : []
 
+    const metaTitle = formData.get("metaTitle") as string
+    const metaDescription = formData.get("metaDescription") as string
+    const metaKeywords = formData.get("metaKeywords") as string
+    const seoLanguage = formData.get("seoLanguage") as string
+
     await updatePost(id, {
       title,
       excerpt,
@@ -57,6 +71,10 @@ export async function updatePostAction(prevState: any, formData: FormData) {
       coverImage,
       published,
       images,
+      meta_title: metaTitle || null,
+      meta_description: metaDescription || null,
+      meta_keywords: metaKeywords || null,
+      seo_language: seoLanguage || "en",
     })
 
     revalidatePath("/admin/dashboard")

@@ -8,6 +8,10 @@ export interface Post {
   cover_image: string | null
   published: boolean
   display_order: number
+  meta_title?: string | null
+  meta_description?: string | null
+  meta_keywords?: string | null
+  seo_language?: string
   created_at: Date
   updated_at: Date
 }
@@ -98,6 +102,10 @@ export async function createPost(data: {
   coverImage: string
   published: boolean
   images: string[]
+  meta_title?: string | null
+  meta_description?: string | null
+  meta_keywords?: string | null
+  seo_language?: string
 }): Promise<number> {
   await initializeDatabase()
 
@@ -107,8 +115,8 @@ export async function createPost(data: {
   const nextOrder = maxOrderResult[0].max_order + 1
 
   const result = await sql`
-    INSERT INTO posts (title, excerpt, content, cover_image, published, display_order)
-    VALUES (${data.title}, ${data.excerpt}, ${data.content}, ${data.coverImage}, ${data.published}, ${nextOrder})
+    INSERT INTO posts (title, excerpt, content, cover_image, published, display_order, meta_title, meta_description, meta_keywords, seo_language)
+    VALUES (${data.title}, ${data.excerpt}, ${data.content}, ${data.coverImage}, ${data.published}, ${nextOrder}, ${data.meta_title}, ${data.meta_description}, ${data.meta_keywords}, ${data.seo_language})
     RETURNING id
   `
 
@@ -134,6 +142,10 @@ export async function updatePost(
     coverImage: string
     published: boolean
     images: string[]
+    meta_title?: string | null
+    meta_description?: string | null
+    meta_keywords?: string | null
+    seo_language?: string
   },
 ): Promise<void> {
   await initializeDatabase()
@@ -145,7 +157,11 @@ export async function updatePost(
         content = ${data.content},
         cover_image = ${data.coverImage},
         published = ${data.published},
-        updated_at = CURRENT_TIMESTAMP
+        updated_at = CURRENT_TIMESTAMP,
+        meta_title = ${data.meta_title},
+        meta_description = ${data.meta_description},
+        meta_keywords = ${data.meta_keywords},
+        seo_language = ${data.seo_language}
     WHERE id = ${id}
   `
 
@@ -275,14 +291,18 @@ export async function duplicatePost(id: number): Promise<(Post & { images: PostI
 
   // Create new post with "(Copy)" appended to title
   const result = await sql`
-    INSERT INTO posts (title, excerpt, content, cover_image, published, display_order)
+    INSERT INTO posts (title, excerpt, content, cover_image, published, display_order, meta_title, meta_description, meta_keywords, seo_language)
     VALUES (
       ${originalPost.title + " (Copy)"}, 
       ${originalPost.excerpt}, 
       ${originalPost.content}, 
       ${originalPost.cover_image}, 
       false,
-      ${nextOrder}
+      ${nextOrder},
+      ${originalPost.meta_title},
+      ${originalPost.meta_description},
+      ${originalPost.meta_keywords},
+      ${originalPost.seo_language}
     )
     RETURNING id
   `
