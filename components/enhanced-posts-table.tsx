@@ -183,7 +183,6 @@ export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
             />
           </div>
           {isReordering && <span className="text-sm text-muted-foreground">Saving order...</span>}
-          <span className="text-xs text-muted-foreground hidden md:block">Drag to reorder (top = first on page)</span>
         </div>
       </div>
 
