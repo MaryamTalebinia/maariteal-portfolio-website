@@ -1,6 +1,6 @@
 "use server"
 
-import { createPost, updatePost, deletePost, batchUpdatePostOrder } from "@/lib/posts"
+import { createPost, updatePost, deletePost, batchUpdatePostOrder, duplicatePost } from "@/lib/posts"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
@@ -90,5 +90,17 @@ export async function reorderPostsAction(postIds: number[]) {
   } catch (error) {
     console.error("[v0] Reorder posts error:", error)
     return { error: "Failed to reorder posts" }
+  }
+}
+
+export async function duplicatePostAction(postId: number) {
+  try {
+    const newPost = await duplicatePost(postId)
+    revalidatePath("/admin/dashboard")
+    revalidatePath("/")
+    return { success: true, newPost }
+  } catch (error) {
+    console.error("[v0] Duplicate post error:", error)
+    return { error: "Failed to duplicate post" }
   }
 }

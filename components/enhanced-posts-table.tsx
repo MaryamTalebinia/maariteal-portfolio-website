@@ -5,8 +5,8 @@ import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { deletePostAction, reorderPostsAction } from "@/app/admin/dashboard/actions"
-import { Search, GripVertical, ChevronLeft, ChevronRight } from "lucide-react"
+import { deletePostAction, reorderPostsAction, duplicatePostAction } from "@/app/admin/dashboard/actions"
+import { Search, GripVertical, ChevronLeft, ChevronRight, Copy } from "lucide-react"
 import {
   DndContext,
   closestCenter,
@@ -37,8 +37,16 @@ const ITEMS_PER_PAGE = 10
 function SortablePostRow({
   post,
   onDelete,
+  onDuplicate,
   deletingId,
-}: { post: Post; onDelete: (id: number) => void; deletingId: number | null }) {
+  duplicatingId,
+}: {
+  post: Post
+  onDelete: (id: number) => void
+  onDuplicate: (id: number) => void
+  deletingId: number | null
+  duplicatingId: number | null
+}) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: post.id })
 
   const style = {
@@ -85,6 +93,22 @@ function SortablePostRow({
       <td className="p-4 text-sm text-muted-foreground">{new Date(post.created_at).toLocaleDateString()}</td>
       <td className="p-4">
         <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onDuplicate(post.id)}
+            disabled={duplicatingId === post.id}
+            title="Duplicate post"
+          >
+            {duplicatingId === post.id ? (
+              "Duplicating..."
+            ) : (
+              <>
+                <Copy className="h-4 w-4 mr-1" />
+                Duplicate
+              </>
+            )}
+          </Button>
           <Link href={`/admin/dashboard/edit/${post.id}`}>
             <Button variant="outline" size="sm">
               Edit
@@ -102,6 +126,7 @@ function SortablePostRow({
 export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
   const [posts, setPosts] = useState(initialPosts)
   const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [duplicatingId, setDuplicatingId] = useState<number | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
   const [isReordering, setIsReordering] = useState(false)
@@ -138,6 +163,15 @@ export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
     await deletePostAction(id)
     setPosts((prev) => prev.filter((p) => p.id !== id))
     setDeletingId(null)
+  }
+
+  async function handleDuplicate(id: number) {
+    setDuplicatingId(id)
+    const result = await duplicatePostAction(id)
+    if (result.success && result.newPost) {
+      setPosts((prev) => [...prev, result.newPost])
+    }
+    setDuplicatingId(null)
   }
 
   async function handleDragEnd(event: DragEndEvent) {
@@ -196,13 +230,20 @@ export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
                 <th className="text-left p-4 font-medium">Title</th>
                 <th className="text-left p-4 font-medium w-28">Status</th>
                 <th className="text-left p-4 font-medium w-32">Created</th>
-                <th className="text-right p-4 font-medium w-48">Actions</th>
+                <th className="text-right p-4 font-medium w-64">Actions</th>
               </tr>
             </thead>
             <tbody>
               <SortableContext items={paginatedPosts.map((p) => p.id)} strategy={verticalListSortingStrategy}>
                 {paginatedPosts.map((post) => (
-                  <SortablePostRow key={post.id} post={post} onDelete={handleDelete} deletingId={deletingId} />
+                  <SortablePostRow
+                    key={post.id}
+                    post={post}
+                    onDelete={handleDelete}
+                    onDuplicate={handleDuplicate}
+                    deletingId={deletingId}
+                    duplicatingId={duplicatingId}
+                  />
                 ))}
               </SortableContext>
             </tbody>

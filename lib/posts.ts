@@ -101,9 +101,14 @@ export async function createPost(data: {
 }): Promise<number> {
   await initializeDatabase()
 
+  const maxOrderResult = await sql`
+    SELECT COALESCE(MAX(display_order), -1) as max_order FROM posts
+  `
+  const nextOrder = maxOrderResult[0].max_order + 1
+
   const result = await sql`
     INSERT INTO posts (title, excerpt, content, cover_image, published, display_order)
-    VALUES (${data.title}, ${data.excerpt}, ${data.content}, ${data.coverImage}, ${data.published}, 0)
+    VALUES (${data.title}, ${data.excerpt}, ${data.content}, ${data.coverImage}, ${data.published}, ${nextOrder})
     RETURNING id
   `
 
@@ -249,4 +254,43 @@ export async function searchPosts(query: string): Promise<(Post & { images: Post
   )
 
   return postsWithImages
+}
+
+export async function duplicatePost(id: number): Promise<(Post & { images: PostImage[] }) | null> {
+  await initializeDatabase()
+
+  const originalPost = await getPostById(id)
+  if (!originalPost) return null
+
+  // Get the max display_order to place duplicated post at the end
+  const maxOrderResult = await sql`
+    SELECT COALESCE(MAX(display_order), -1) as max_order FROM posts
+  `
+  const nextOrder = maxOrderResult[0].max_order + 1
+
+  // Create new post with "(Copy)" appended to title
+  const result = await sql`
+    INSERT INTO posts (title, excerpt, content, cover_image, published, display_order)
+    VALUES (
+      ${originalPost.title + " (Copy)"}, 
+      ${originalPost.excerpt}, 
+      ${originalPost.content}, 
+      ${originalPost.cover_image}, 
+      false,
+      ${nextOrder}
+    )
+    RETURNING id
+  `
+
+  const newPostId = result[0].id
+
+  // Duplicate gallery images
+  for (let i = 0; i < originalPost.images.length; i++) {
+    await sql`
+      INSERT INTO post_images (post_id, image_url, display_order)
+      VALUES (${newPostId}, ${originalPost.images[i].image_url}, ${i})
+    `
+  }
+
+  return await getPostById(newPostId)
 }
