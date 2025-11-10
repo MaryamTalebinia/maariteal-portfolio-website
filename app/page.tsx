@@ -6,9 +6,6 @@ import { PostCardSlider } from "@/components/post-card-slider"
 export default async function HomePage() {
   const posts = await getAllPosts()
 
-  console.log("[v0] Posts loaded:", posts.length, "posts")
-  console.log("[v0] First post:", posts[0])
-
   return (
     <div className="min-h-screen bg-background">
       <Header />

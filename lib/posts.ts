@@ -25,7 +25,7 @@ export async function getAllPosts(): Promise<(Post & { images: PostImage[] })[]>
   const posts = await sql`
     SELECT * FROM posts 
     WHERE published = true 
-    ORDER BY display_order ASC, created_at DESC
+    ORDER BY display_order DESC, created_at DESC
   `
 
   // Fetch images for each post
@@ -101,9 +101,14 @@ export async function createPost(data: {
 }): Promise<number> {
   await initializeDatabase()
 
+  const maxOrderResult = await sql`
+    SELECT COALESCE(MAX(display_order), -1) as max_order FROM posts
+  `
+  const nextOrder = (maxOrderResult[0].max_order as number) + 1
+
   const result = await sql`
     INSERT INTO posts (title, excerpt, content, cover_image, published, display_order)
-    VALUES (${data.title}, ${data.excerpt}, ${data.content}, ${data.coverImage}, ${data.published}, 0)
+    VALUES (${data.title}, ${data.excerpt}, ${data.content}, ${data.coverImage}, ${data.published}, ${nextOrder})
     RETURNING id
   `
 
