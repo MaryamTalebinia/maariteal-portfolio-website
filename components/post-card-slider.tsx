@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useMemo } from "react"
 import Link from "next/link"
 
 interface PostImage {
@@ -26,13 +26,29 @@ interface PostCardSliderProps {
 export function PostCardSlider({ post }: PostCardSliderProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [isHovering, setIsHovering] = useState(false)
+  const [imageAspectRatio, setImageAspectRatio] = useState<number | null>(null)
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
+  const [firstImageLoaded, setFirstImageLoaded] = useState(false)
 
-  // Combine cover image with gallery images
-  const allImages = [...(post.cover_image ? [post.cover_image] : []), ...post.images.map((img) => img.image_url)]
+  const allImages = useMemo(
+    () => [...(post.cover_image ? [post.cover_image] : []), ...post.images.map((img) => img.image_url)],
+    [post.cover_image, post.images],
+  )
 
   // Only enable slider if there are multiple images
   const hasMultipleImages = allImages.length > 1
+
+  useEffect(() => {
+    if (allImages.length > 0 && allImages[0] && !firstImageLoaded) {
+      const img = document.createElement("img")
+      img.onload = () => {
+        const ratio = img.naturalWidth / img.naturalHeight
+        setImageAspectRatio(ratio)
+        setFirstImageLoaded(true)
+      }
+      img.src = allImages[0]
+    }
+  }, [allImages, firstImageLoaded])
 
   useEffect(() => {
     if (isHovering && hasMultipleImages) {
@@ -54,7 +70,7 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
         clearInterval(intervalRef.current)
       }
     }
-  }, [isHovering, hasMultipleImages, allImages.length])
+  }, [isHovering, hasMultipleImages])
 
   return (
     <Link
@@ -68,14 +84,18 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
       <div className="relative overflow-hidden rounded-lg shadow-md hover:shadow-xl transition-shadow">
         {allImages.length > 0 ? (
           <>
-            {/* Image container with crossfade effect */}
-            <div className="relative w-full" style={{ aspectRatio: "auto" }}>
+            <div
+              className="relative w-full"
+              style={{
+                aspectRatio: imageAspectRatio ? `${imageAspectRatio}` : "16 / 9",
+              }}
+            >
               {allImages.map((image, index) => (
                 <img
                   key={index}
                   src={image || "/placeholder.svg"}
                   alt={`${post.title} - Image ${index + 1}`}
-                  className={`w-full h-auto object-cover transition-opacity duration-500 ${
+                  className={`w-full h-full object-cover transition-opacity duration-500 ${
                     index === currentImageIndex ? "opacity-100" : "opacity-0 absolute inset-0"
                   }`}
                 />
