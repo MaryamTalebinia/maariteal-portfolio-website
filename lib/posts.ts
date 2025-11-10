@@ -7,6 +7,7 @@ export interface Post {
   content: string
   cover_image: string | null
   published: boolean
+  display_order: number
   created_at: Date
   updated_at: Date
 }
@@ -24,7 +25,7 @@ export async function getAllPosts(): Promise<(Post & { images: PostImage[] })[]>
   const posts = await sql`
     SELECT * FROM posts 
     WHERE published = true 
-    ORDER BY created_at DESC
+    ORDER BY display_order ASC, created_at DESC
   `
 
   // Fetch images for each post
@@ -45,13 +46,28 @@ export async function getAllPosts(): Promise<(Post & { images: PostImage[] })[]>
   return postsWithImages
 }
 
-export async function getAllPostsForAdmin(): Promise<Post[]> {
+export async function getAllPostsForAdmin(): Promise<(Post & { images: PostImage[] })[]> {
   await initializeDatabase()
   const posts = await sql`
     SELECT * FROM posts 
-    ORDER BY created_at DESC
+    ORDER BY display_order ASC, created_at DESC
   `
-  return posts as Post[]
+
+  const postsWithImages = await Promise.all(
+    (posts as Post[]).map(async (post) => {
+      const images = await sql`
+        SELECT * FROM post_images 
+        WHERE post_id = ${post.id} 
+        ORDER BY display_order ASC
+      `
+      return {
+        ...post,
+        images: images as PostImage[],
+      }
+    }),
+  )
+
+  return postsWithImages
 }
 
 export async function getPostById(id: number): Promise<(Post & { images: PostImage[] }) | null> {
@@ -86,8 +102,8 @@ export async function createPost(data: {
   await initializeDatabase()
 
   const result = await sql`
-    INSERT INTO posts (title, excerpt, content, cover_image, published)
-    VALUES (${data.title}, ${data.excerpt}, ${data.content}, ${data.coverImage}, ${data.published})
+    INSERT INTO posts (title, excerpt, content, cover_image, published, display_order)
+    VALUES (${data.title}, ${data.excerpt}, ${data.content}, ${data.coverImage}, ${data.published}, 0)
     RETURNING id
   `
 
@@ -183,4 +199,54 @@ export async function getAllImagesInUse(): Promise<string[]> {
   ]
 
   return allImages.filter(Boolean)
+}
+
+export async function updatePostOrder(postId: number, newOrder: number): Promise<void> {
+  await initializeDatabase()
+  await sql`
+    UPDATE posts 
+    SET display_order = ${newOrder}
+    WHERE id = ${postId}
+  `
+}
+
+export async function batchUpdatePostOrder(postIds: number[]): Promise<void> {
+  await initializeDatabase()
+
+  for (let i = 0; i < postIds.length; i++) {
+    await sql`
+      UPDATE posts 
+      SET display_order = ${i}
+      WHERE id = ${postIds[i]}
+    `
+  }
+}
+
+export async function searchPosts(query: string): Promise<(Post & { images: PostImage[] })[]> {
+  await initializeDatabase()
+  const searchTerm = `%${query}%`
+
+  const posts = await sql`
+    SELECT * FROM posts 
+    WHERE title ILIKE ${searchTerm} 
+       OR excerpt ILIKE ${searchTerm}
+       OR content ILIKE ${searchTerm}
+    ORDER BY display_order ASC, created_at DESC
+  `
+
+  const postsWithImages = await Promise.all(
+    (posts as Post[]).map(async (post) => {
+      const images = await sql`
+        SELECT * FROM post_images 
+        WHERE post_id = ${post.id} 
+        ORDER BY display_order ASC
+      `
+      return {
+        ...post,
+        images: images as PostImage[],
+      }
+    }),
+  )
+
+  return postsWithImages
 }

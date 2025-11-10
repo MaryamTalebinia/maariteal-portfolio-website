@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation"
 import { getSession } from "@/lib/session"
-import { getAllPosts } from "@/lib/posts"
+import { getAllPostsForAdmin } from "@/lib/posts"
 import { AdminHeader } from "@/components/admin-header"
-import { PostsTable } from "@/components/posts-table"
+import { EnhancedPostsTable } from "@/components/enhanced-posts-table"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
@@ -13,7 +13,7 @@ export default async function DashboardPage() {
     redirect("/admin")
   }
 
-  const posts = await getAllPosts()
+  const posts = await getAllPostsForAdmin()
   const publishedCount = posts.filter((p) => p.published).length
   const draftCount = posts.filter((p) => !p.published).length
 
@@ -47,7 +47,7 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        <PostsTable posts={posts} />
+        <EnhancedPostsTable posts={posts} />
       </main>
     </div>
   )

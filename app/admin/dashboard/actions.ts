@@ -1,6 +1,6 @@
 "use server"
 
-import { createPost, updatePost, deletePost } from "@/lib/posts"
+import { createPost, updatePost, deletePost, batchUpdatePostOrder } from "@/lib/posts"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
@@ -78,5 +78,17 @@ export async function deletePostAction(postId: number) {
   } catch (error) {
     console.error("[v0] Delete post error:", error)
     return { error: "Failed to delete post" }
+  }
+}
+
+export async function reorderPostsAction(postIds: number[]) {
+  try {
+    await batchUpdatePostOrder(postIds)
+    revalidatePath("/admin/dashboard")
+    revalidatePath("/")
+    return { success: true }
+  } catch (error) {
+    console.error("[v0] Reorder posts error:", error)
+    return { error: "Failed to reorder posts" }
   }
 }

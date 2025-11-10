@@ -31,6 +31,7 @@ export async function initializeDatabase() {
         content TEXT NOT NULL,
         cover_image TEXT,
         published BOOLEAN DEFAULT false,
+        display_order INTEGER DEFAULT 0,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
@@ -111,8 +112,8 @@ export async function initializeDatabase() {
 
       for (const post of samplePosts) {
         const result = await sql`
-          INSERT INTO posts (title, excerpt, content, cover_image, published)
-          VALUES (${post.title}, ${post.excerpt}, ${post.content}, ${post.coverImage}, ${post.published})
+          INSERT INTO posts (title, excerpt, content, cover_image, published, display_order)
+          VALUES (${post.title}, ${post.excerpt}, ${post.content}, ${post.coverImage}, ${post.published}, ${post.display_order})
           RETURNING id
         `
 
@@ -132,6 +133,25 @@ export async function initializeDatabase() {
           }
         }
       }
+    }
+
+    try {
+      await sql`
+        ALTER TABLE posts 
+        ADD COLUMN IF NOT EXISTS display_order INTEGER DEFAULT 0
+      `
+
+      // Update existing posts to have sequential display_order
+      await sql`
+        UPDATE posts 
+        SET display_order = id 
+        WHERE display_order = 0 OR display_order IS NULL
+      `
+
+      console.log("[v0] Added display_order column to posts table")
+    } catch (error) {
+      // Column might already exist, ignore error
+      console.log("[v0] display_order column already exists or error:", error)
     }
 
     dbInitialized = true
