@@ -59,7 +59,7 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
   return (
     <Link
       href={`/posts/${post.id}`}
-      className="block break-inside-avoid mb-4 group"
+      className="block p-3 sm:p-4 lg:p-5"
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
       onTouchStart={() => setIsHovering(true)}
