@@ -26,9 +26,7 @@ interface PostCardSliderProps {
 export function PostCardSlider({ post }: PostCardSliderProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [isHovering, setIsHovering] = useState(false)
-  const [imageAspectRatio, setImageAspectRatio] = useState<number | null>(null)
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
-  const [firstImageLoaded, setFirstImageLoaded] = useState(false)
 
   const allImages = useMemo(
     () => [...(post.cover_image ? [post.cover_image] : []), ...post.images.map((img) => img.image_url)],
@@ -37,18 +35,6 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
 
   // Only enable slider if there are multiple images
   const hasMultipleImages = allImages.length > 1
-
-  useEffect(() => {
-    if (allImages.length > 0 && allImages[0] && !firstImageLoaded) {
-      const img = document.createElement("img")
-      img.onload = () => {
-        const ratio = img.naturalWidth / img.naturalHeight
-        setImageAspectRatio(ratio)
-        setFirstImageLoaded(true)
-      }
-      img.src = allImages[0]
-    }
-  }, [allImages, firstImageLoaded])
 
   useEffect(() => {
     if (isHovering && hasMultipleImages) {
@@ -70,26 +56,21 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
         clearInterval(intervalRef.current)
       }
     }
-  }, [isHovering, hasMultipleImages])
+  }, [isHovering, hasMultipleImages, allImages.length])
 
   return (
     <Link
       href={`/posts/${post.id}`}
-      className="block p-1 sm:p-1.5 lg:p-2"
+      className="group block"
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
       onTouchStart={() => setIsHovering(true)}
       onTouchEnd={() => setIsHovering(false)}
     >
-      <div className="relative overflow-hidden rounded-lg shadow-md hover:shadow-xl transition-shadow">
+      <div className="relative overflow-hidden rounded-2xl shadow-md hover:shadow-xl transition-shadow bg-white">
         {allImages.length > 0 ? (
           <>
-            <div
-              className="relative w-full"
-              style={{
-                aspectRatio: imageAspectRatio ? `${imageAspectRatio}` : "16 / 9",
-              }}
-            >
+            <div className="relative w-full aspect-[4/5]">
               {allImages.map((image, index) => (
                 <img
                   key={index}
@@ -110,7 +91,7 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
             )}
           </>
         ) : (
-          <div className="w-full aspect-video bg-muted flex items-center justify-center">
+          <div className="w-full aspect-[4/5] bg-muted flex items-center justify-center">
             <span className="text-muted-foreground">No image</span>
           </div>
         )}
@@ -118,7 +99,7 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
         {/* Overlay with post info */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
           <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-            <h3 className="font-bold text-lg mb-1 line-clamp-2">{post.title}</h3>
+            <h3 className="font-bold text-lg mb-1 line-clamp-2 text-balance">{post.title}</h3>
             {post.excerpt && <p className="text-sm text-white/90 line-clamp-2">{post.excerpt}</p>}
           </div>
         </div>
