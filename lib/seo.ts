@@ -137,7 +137,7 @@ Please provide:
 
 Format your response as JSON with keys: titleSuggestions, descriptionSuggestions, keywordSuggestions, contentScore, recommendations`
 
-  const model = "gemini-2.0-flash-exp"
+  const model = "gemini-2.5-flash-lite"
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
 
   console.log("[v0] Calling Gemini API with model:", model)
