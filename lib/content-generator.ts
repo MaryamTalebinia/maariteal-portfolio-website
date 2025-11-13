@@ -150,6 +150,30 @@ Return ONLY valid JSON with this exact structure:
   }
 }
 
+async function fetchImageAsBase64(imageUrl: string): Promise<{ data: string; mimeType: string } | null> {
+  try {
+    const response = await fetch(imageUrl)
+    if (!response.ok) {
+      console.error(`[v0] Failed to fetch image: ${imageUrl}`)
+      return null
+    }
+
+    const arrayBuffer = await response.arrayBuffer()
+    const buffer = Buffer.from(arrayBuffer)
+    const base64 = buffer.toString("base64")
+
+    const contentType = response.headers.get("content-type") || "image/jpeg"
+
+    return {
+      data: base64,
+      mimeType: contentType,
+    }
+  } catch (error) {
+    console.error(`[v0] Error fetching image ${imageUrl}:`, error)
+    return null
+  }
+}
+
 async function generateGeminiContent(
   apiKey: string,
   images: { coverImage?: string; galleryImages?: string[] },
@@ -161,25 +185,71 @@ async function generateGeminiContent(
   if (images.coverImage) imagesToValidate.push(images.coverImage)
   if (images.galleryImages) imagesToValidate.push(...images.galleryImages)
 
-  let validImageCount = 0
+  const validImages: { coverImage?: string; galleryImages: string[] } = { galleryImages: [] }
 
   if (imagesToValidate.length > 0) {
     const { valid, invalid } = await validateImageBatch(imagesToValidate)
-    validImageCount = valid.length
 
     if (invalid.length > 0) {
       console.warn("[v0] Some images failed validation for Gemini:", invalid)
     }
 
+    // Map validated images back to cover/gallery
+    if (images.coverImage && valid.includes(images.coverImage)) {
+      validImages.coverImage = images.coverImage
+    }
+
+    if (images.galleryImages) {
+      validImages.galleryImages = images.galleryImages.filter((url) => valid.includes(url))
+    }
+
     console.log(`[v0] Validated ${valid.length}/${imagesToValidate.length} images for Gemini`)
+  }
+
+  const hasImages = validImages.coverImage || validImages.galleryImages.length > 0
+
+  const parts: any[] = []
+
+  // Add cover image first if available
+  if (validImages.coverImage) {
+    console.log("[v0] Fetching and encoding cover image for Gemini...")
+    const imageData = await fetchImageAsBase64(validImages.coverImage)
+    if (imageData) {
+      parts.push({
+        inline_data: {
+          mime_type: imageData.mimeType,
+          data: imageData.data,
+        },
+      })
+      console.log("[v0] Cover image encoded successfully")
+    }
+  }
+
+  // Add up to 2 gallery images for analysis
+  if (validImages.galleryImages.length > 0) {
+    console.log(
+      `[v0] Fetching and encoding ${Math.min(2, validImages.galleryImages.length)} gallery images for Gemini...`,
+    )
+    const imagesToAnalyze = validImages.galleryImages.slice(0, 2)
+
+    for (const imageUrl of imagesToAnalyze) {
+      const imageData = await fetchImageAsBase64(imageUrl)
+      if (imageData) {
+        parts.push({
+          inline_data: {
+            mime_type: imageData.mimeType,
+            data: imageData.data,
+          },
+        })
+      }
+    }
+    console.log(`[v0] Encoded ${parts.length - (validImages.coverImage ? 1 : 0)} gallery images`)
   }
 
   let prompt = `You are a creative content writer for a portfolio website.`
 
-  const hasImages = validImageCount > 0
-
   if (hasImages) {
-    prompt += ` This post features visual work with ${validImageCount} validated image${validImageCount > 1 ? "s" : ""}.`
+    prompt += ` Analyze the provided images carefully - look at the visual content, themes, colors, composition, mood, and subject matter to inform your suggestions.`
   }
 
   if (existingContent?.title || existingContent?.excerpt || existingContent?.content) {
@@ -206,8 +276,15 @@ Return ONLY valid JSON with this exact structure:
   "contentIdeas": ["...", "...", "...", "...", "..."]
 }`
 
-  const model = "gemini-2.5-flash-lite"
+  // Add the text prompt
+  parts.push({ text: prompt })
+
+  const model = "gemini-2.0-flash-exp"
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
+
+  console.log(
+    `[v0] Sending request to Gemini with ${parts.length} parts (${parts.filter((p) => p.inline_data).length} images)`,
+  )
 
   const response = await fetch(url, {
     method: "POST",
@@ -217,11 +294,7 @@ Return ONLY valid JSON with this exact structure:
     body: JSON.stringify({
       contents: [
         {
-          parts: [
-            {
-              text: prompt,
-            },
-          ],
+          parts,
         },
       ],
       generationConfig: {
