@@ -2,7 +2,13 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { jwtVerify } from "jose"
 
-const SECRET_KEY = new TextEncoder().encode(process.env.JWT_SECRET || "your-secret-key-change-in-production")
+const SECRET_KEY = (() => {
+  const secret = process.env.JWT_SECRET
+  if (!secret || secret === "your-secret-key-change-in-production") {
+    throw new Error("CRITICAL: JWT_SECRET must be set in environment variables")
+  }
+  return new TextEncoder().encode(secret)
+})()
 
 export async function middleware(request: NextRequest) {
   const token = request.cookies.get("session")?.value

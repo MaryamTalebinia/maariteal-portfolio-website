@@ -1,4 +1,39 @@
 import { sql, initializeDatabase } from "./db"
+import crypto from "crypto"
+
+const ENCRYPTION_KEY = process.env.API_KEY_ENCRYPTION_KEY || ""
+
+function encryptApiKey(apiKey: string): string {
+  if (!ENCRYPTION_KEY) {
+    console.warn("[v0] ⚠️  API_KEY_ENCRYPTION_KEY not set. Storing API keys in plaintext (NOT RECOMMENDED)")
+    return apiKey
+  }
+
+  const iv = crypto.randomBytes(16)
+  const cipher = crypto.createCipheriv("aes-256-cbc", Buffer.from(ENCRYPTION_KEY, "hex"), iv)
+  let encrypted = cipher.update(apiKey, "utf8", "hex")
+  encrypted += cipher.final("hex")
+  return iv.toString("hex") + ":" + encrypted
+}
+
+function decryptApiKey(encryptedKey: string): string {
+  if (!ENCRYPTION_KEY) {
+    return encryptedKey
+  }
+
+  const parts = encryptedKey.split(":")
+  if (parts.length !== 2) {
+    // Old plaintext key, return as-is
+    return encryptedKey
+  }
+
+  const iv = Buffer.from(parts[0], "hex")
+  const encrypted = parts[1]
+  const decipher = crypto.createDecipheriv("aes-256-cbc", Buffer.from(ENCRYPTION_KEY, "hex"), iv)
+  let decrypted = decipher.update(encrypted, "hex", "utf8")
+  decrypted += decipher.final("utf8")
+  return decrypted
+}
 
 export interface SEOData {
   metaTitle: string
@@ -21,16 +56,19 @@ export async function getApiKey(service: "openai" | "gemini"): Promise<string | 
     SELECT setting_value FROM admin_settings 
     WHERE setting_key = ${`${service}_api_key`}
   `
-  return result.length > 0 ? result[0].setting_value : null
+  if (result.length === 0) return null
+
+  return decryptApiKey(result[0].setting_value)
 }
 
 export async function saveApiKey(service: "openai" | "gemini", apiKey: string): Promise<void> {
   await initializeDatabase()
+  const encryptedKey = encryptApiKey(apiKey)
   await sql`
     INSERT INTO admin_settings (setting_key, setting_value)
-    VALUES (${`${service}_api_key`}, ${apiKey})
+    VALUES (${`${service}_api_key`}, ${encryptedKey})
     ON CONFLICT (setting_key) 
-    DO UPDATE SET setting_value = ${apiKey}, updated_at = CURRENT_TIMESTAMP
+    DO UPDATE SET setting_value = ${encryptedKey}, updated_at = CURRENT_TIMESTAMP
   `
 }
 
@@ -137,7 +175,7 @@ Please provide:
 Format your response as JSON with keys: titleSuggestions, descriptionSuggestions, keywordSuggestions, contentScore, recommendations`
 
   const model = "gemini-2.5-flash-lite"
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
 
   console.log("[v0] Calling Gemini API with model:", model)
 
@@ -145,6 +183,7 @@ Format your response as JSON with keys: titleSuggestions, descriptionSuggestions
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "x-goog-api-key": apiKey,
     },
     body: JSON.stringify({
       contents: [

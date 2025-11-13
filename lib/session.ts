@@ -1,7 +1,16 @@
 import { cookies } from "next/headers"
 import { SignJWT, jwtVerify } from "jose"
 
-const SECRET_KEY = new TextEncoder().encode(process.env.JWT_SECRET || "your-secret-key-change-in-production")
+const SECRET_KEY = (() => {
+  const secret = process.env.JWT_SECRET
+  if (!secret || secret === "your-secret-key-change-in-production") {
+    throw new Error(
+      "CRITICAL SECURITY ERROR: JWT_SECRET environment variable must be set to a secure random value. " +
+        "Generate one using: openssl rand -base64 32",
+    )
+  }
+  return new TextEncoder().encode(secret)
+})()
 
 export interface SessionData {
   adminId: number

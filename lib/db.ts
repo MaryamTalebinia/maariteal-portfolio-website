@@ -1,7 +1,11 @@
 import { neon } from "@neondatabase/serverless"
 import bcryptjs from "bcryptjs"
 
-const sql = neon(process.env.NEON_DATABASE_URL!)
+if (!process.env.NEON_DATABASE_URL) {
+  throw new Error("CRITICAL: NEON_DATABASE_URL environment variable must be set")
+}
+
+const sql = neon(process.env.NEON_DATABASE_URL)
 
 let dbInitialized = false
 
@@ -62,12 +66,22 @@ export async function initializeDatabase() {
     const adminCheck = await sql`SELECT * FROM admins LIMIT 1`
 
     if (adminCheck.length === 0) {
-      const hashedPassword = await bcryptjs.hash("admin123", 10)
+      const defaultPassword = process.env.DEFAULT_ADMIN_PASSWORD || "admin123"
+      const hashedPassword = await bcryptjs.hash(defaultPassword, 10)
       await sql`
         INSERT INTO admins (username, password)
         VALUES ('admin', ${hashedPassword})
       `
-      console.log("[v0] Created default admin user (username: admin, password: admin123)")
+      console.warn(
+        "[v0] ⚠️  SECURITY WARNING: Created default admin user with username 'admin'. " +
+          "PLEASE CHANGE THE PASSWORD IMMEDIATELY in the admin settings!",
+      )
+
+      if (!process.env.DEFAULT_ADMIN_PASSWORD) {
+        console.warn(
+          "[v0] ⚠️  Using default password 'admin123'. Set DEFAULT_ADMIN_PASSWORD environment variable for custom initial password.",
+        )
+      }
     }
 
     // Check if sample posts exist
