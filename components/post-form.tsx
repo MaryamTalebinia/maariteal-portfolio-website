@@ -204,6 +204,8 @@ export function PostForm({ post }: PostFormProps) {
               language: post?.seo_language || "en",
             }}
             contentPreview={{ title, excerpt, content }}
+            coverImage={coverImage}
+            galleryImages={galleryImages}
             onUpdate={setSeoData}
           />
         </TabsContent>

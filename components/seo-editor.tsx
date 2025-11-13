@@ -7,8 +7,9 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Sparkles, Loader2, CheckCircle2, AlertCircle } from "lucide-react"
+import { Sparkles, Loader2, CheckCircle2, AlertCircle, Save } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useToast } from "@/hooks/use-toast"
 
 interface SEOEditorProps {
   postId?: number
@@ -23,6 +24,8 @@ interface SEOEditorProps {
     excerpt: string
     content: string
   }
+  coverImage?: string
+  galleryImages?: string[]
   onUpdate: (data: {
     metaTitle: string
     metaDescription: string
@@ -31,12 +34,21 @@ interface SEOEditorProps {
   }) => void
 }
 
-export function SEOEditor({ postId, initialData, contentPreview, onUpdate }: SEOEditorProps) {
+export function SEOEditor({
+  postId,
+  initialData,
+  contentPreview,
+  coverImage,
+  galleryImages,
+  onUpdate,
+}: SEOEditorProps) {
+  const { toast } = useToast()
   const [metaTitle, setMetaTitle] = useState(initialData?.metaTitle || "")
   const [metaDescription, setMetaDescription] = useState(initialData?.metaDescription || "")
   const [metaKeywords, setMetaKeywords] = useState(initialData?.metaKeywords || "")
   const [language, setLanguage] = useState(initialData?.language || "en")
   const [isGenerating, setIsGenerating] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
   const [suggestions, setSuggestions] = useState<any>(null)
   const [error, setError] = useState("")
 
@@ -58,6 +70,8 @@ export function SEOEditor({ postId, initialData, contentPreview, onUpdate }: SEO
         body: JSON.stringify({
           service,
           content: contentPreview,
+          coverImage,
+          galleryImages: galleryImages || [],
         }),
       })
 
@@ -85,9 +99,20 @@ export function SEOEditor({ postId, initialData, contentPreview, onUpdate }: SEO
       const data = await response.json()
       console.log(`[v0] Successfully generated SEO suggestions using ${service}`)
       setSuggestions(data)
+
+      toast({
+        title: "Suggestions Generated",
+        description: `AI-powered SEO suggestions from ${service === "openai" ? "OpenAI" : "Gemini"} are ready to use.`,
+      })
     } catch (err: any) {
       console.error(`[v0] SEO generation error:`, err)
       setError(err.message)
+
+      toast({
+        title: "Generation Failed",
+        description: err.message,
+        variant: "destructive",
+      })
     } finally {
       setIsGenerating(false)
     }
@@ -97,10 +122,64 @@ export function SEOEditor({ postId, initialData, contentPreview, onUpdate }: SEO
     if (field === "title") setMetaTitle(value)
     else if (field === "description") setMetaDescription(value)
     else if (field === "keywords") setMetaKeywords(value)
+
+    const updatedData = {
+      metaTitle: field === "title" ? value : metaTitle,
+      metaDescription: field === "description" ? value : metaDescription,
+      metaKeywords: field === "keywords" ? value : metaKeywords,
+      language,
+    }
+    onUpdate(updatedData)
+
+    toast({
+      title: "Suggestion Applied",
+      description: `${field === "title" ? "Title" : field === "description" ? "Description" : "Keywords"} updated successfully.`,
+    })
   }
 
-  const handleSave = () => {
-    onUpdate({ metaTitle, metaDescription, metaKeywords, language })
+  const handleSave = async () => {
+    setIsSaving(true)
+    try {
+      const seoData = { metaTitle, metaDescription, metaKeywords, language }
+
+      onUpdate(seoData)
+
+      if (postId) {
+        const response = await fetch("/api/seo/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            postId,
+            ...seoData,
+          }),
+        })
+
+        if (!response.ok) {
+          const errorData = await response.json()
+          throw new Error(errorData.error || "Failed to save SEO data")
+        }
+
+        console.log("[v0] SEO data saved successfully for post:", postId)
+        toast({
+          title: "SEO Settings Saved",
+          description: "Your SEO settings have been saved successfully.",
+        })
+      } else {
+        toast({
+          title: "SEO Settings Updated",
+          description: "SEO settings will be saved when you create the post.",
+        })
+      }
+    } catch (err: any) {
+      console.error("[v0] SEO save error:", err)
+      toast({
+        title: "Save Failed",
+        description: err.message,
+        variant: "destructive",
+      })
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -225,7 +304,7 @@ export function SEOEditor({ postId, initialData, contentPreview, onUpdate }: SEO
                     key={i}
                     variant="outline"
                     size="sm"
-                    className="w-full justify-start text-left h-auto py-2 bg-transparent"
+                    className="w-full justify-start text-left h-auto py-2 bg-transparent hover:bg-primary/5"
                     onClick={() => applySuggestion("title", suggestion)}
                   >
                     {suggestion}
@@ -242,7 +321,7 @@ export function SEOEditor({ postId, initialData, contentPreview, onUpdate }: SEO
                     key={i}
                     variant="outline"
                     size="sm"
-                    className="w-full justify-start text-left h-auto py-2 whitespace-normal bg-transparent"
+                    className="w-full justify-start text-left h-auto py-2 whitespace-normal bg-transparent hover:bg-primary/5"
                     onClick={() => applySuggestion("description", suggestion)}
                   >
                     {suggestion}
@@ -262,7 +341,9 @@ export function SEOEditor({ postId, initialData, contentPreview, onUpdate }: SEO
                     onClick={() => {
                       const current = metaKeywords.split(",").map((k) => k.trim())
                       if (!current.includes(keyword)) {
-                        setMetaKeywords([...current, keyword].filter(Boolean).join(", "))
+                        const newKeywords = [...current, keyword].filter(Boolean).join(", ")
+                        setMetaKeywords(newKeywords)
+                        applySuggestion("keywords", newKeywords)
                       }
                     }}
                   >
@@ -287,8 +368,18 @@ export function SEOEditor({ postId, initialData, contentPreview, onUpdate }: SEO
         </div>
       )}
 
-      <Button onClick={handleSave} className="w-full">
-        Save SEO Settings
+      <Button onClick={handleSave} className="w-full" disabled={isSaving}>
+        {isSaving ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            Saving...
+          </>
+        ) : (
+          <>
+            <Save className="h-4 w-4 mr-2" />
+            Save SEO Settings
+          </>
+        )}
       </Button>
     </Card>
   )

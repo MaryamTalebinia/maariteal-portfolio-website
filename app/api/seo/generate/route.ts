@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { service, content } = body
+    const { service, content, coverImage, galleryImages } = body
 
     if (!service || !content) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid service" }, { status: 400 })
     }
 
-    const suggestions = await generateSEOSuggestions(service, content)
+    const suggestions = await generateSEOSuggestions(service, content, { coverImage, galleryImages })
 
     return NextResponse.json(suggestions)
   } catch (error: any) {

@@ -55,36 +55,25 @@ export async function updatePostSEO(postId: number, seoData: SEOData): Promise<v
   `
 }
 
-export async function generateSEOSuggestions(
-  service: "openai" | "gemini",
-  content: {
-    title: string
-    excerpt: string
-    content: string
-  },
-): Promise<SEOSuggestions> {
-  const apiKey = await getApiKey(service)
-
-  if (!apiKey) {
-    throw new Error(`${service.toUpperCase()} API key not configured`)
-  }
-
-  if (service === "openai") {
-    return generateOpenAISuggestions(apiKey, content)
-  } else {
-    return generateGeminiSuggestions(apiKey, content)
-  }
-}
-
 async function generateOpenAISuggestions(
   apiKey: string,
   content: { title: string; excerpt: string; content: string },
+  images?: { coverImage?: string; galleryImages?: string[] },
 ): Promise<SEOSuggestions> {
-  const prompt = `Analyze the following content and provide SEO suggestions:
+  let prompt = `Analyze the following content and provide SEO suggestions:
 
 Title: ${content.title}
 Excerpt: ${content.excerpt}
-Content: ${content.content}
+Content: ${content.content}`
+
+  if (images?.coverImage) {
+    prompt += `\n\nThis post has a cover image that visually represents the content.`
+  }
+  if (images?.galleryImages && images.galleryImages.length > 0) {
+    prompt += `\nThis post includes ${images.galleryImages.length} additional images in a gallery.`
+  }
+
+  prompt += `
 
 Please provide:
 1. Three alternative meta title suggestions (max 60 characters each)
@@ -121,12 +110,22 @@ Format your response as JSON with keys: titleSuggestions, descriptionSuggestions
 async function generateGeminiSuggestions(
   apiKey: string,
   content: { title: string; excerpt: string; content: string },
+  images?: { coverImage?: string; galleryImages?: string[] },
 ): Promise<SEOSuggestions> {
-  const prompt = `Analyze the following content and provide SEO suggestions:
+  let prompt = `Analyze the following content and provide SEO suggestions:
 
 Title: ${content.title}
 Excerpt: ${content.excerpt}
-Content: ${content.content}
+Content: ${content.content}`
+
+  if (images?.coverImage) {
+    prompt += `\n\nThis post has a cover image that visually represents the content.`
+  }
+  if (images?.galleryImages && images.galleryImages.length > 0) {
+    prompt += `\nThis post includes ${images.galleryImages.length} additional images in a gallery.`
+  }
+
+  prompt += `
 
 Please provide:
 1. Three alternative meta title suggestions (max 60 characters each)
@@ -211,5 +210,27 @@ Format your response as JSON with keys: titleSuggestions, descriptionSuggestions
   } catch (parseError: any) {
     console.error("[v0] JSON parse error:", parseError.message)
     throw new Error(`Failed to parse Gemini suggestions: ${parseError.message}`)
+  }
+}
+
+export async function generateSEOSuggestions(
+  service: "openai" | "gemini",
+  content: {
+    title: string
+    excerpt: string
+    content: string
+  },
+  images?: { coverImage?: string; galleryImages?: string[] },
+): Promise<SEOSuggestions> {
+  const apiKey = await getApiKey(service)
+
+  if (!apiKey) {
+    throw new Error(`${service.toUpperCase()} API key not configured`)
+  }
+
+  if (service === "openai") {
+    return generateOpenAISuggestions(apiKey, content, images)
+  } else {
+    return generateGeminiSuggestions(apiKey, content, images)
   }
 }
