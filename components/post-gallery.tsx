@@ -12,12 +12,19 @@ interface PostGalleryProps {
 export function PostGallery({ images, coverImage }: PostGalleryProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
+  const [loadingImages, setLoadingImages] = useState<Record<number, boolean>>(
+    images.reduce((acc, _, index) => ({ ...acc, [index]: true }), {}),
+  )
 
   const allImages = [...(coverImage ? [coverImage] : []), ...images]
 
   const openLightbox = (index: number) => {
     setCurrentImageIndex(coverImage ? index + 1 : index)
     setLightboxOpen(true)
+  }
+
+  const handleImageLoad = (index: number) => {
+    setLoadingImages((prev) => ({ ...prev, [index]: false }))
   }
 
   return (
@@ -38,6 +45,12 @@ export function PostGallery({ images, coverImage }: PostGalleryProps) {
             }}
             aria-label={`Open gallery image ${index + 1} of ${images.length}`}
           >
+            {loadingImages[index] && (
+              <div className="absolute inset-0 flex items-center justify-center bg-muted z-10">
+                <div className="w-8 h-8 border-3 border-primary/20 border-t-primary rounded-full animate-spin" />
+              </div>
+            )}
+
             <Image
               src={image || "/placeholder.svg"}
               alt={`Gallery image ${index + 1}`}
@@ -46,14 +59,12 @@ export function PostGallery({ images, coverImage }: PostGalleryProps) {
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover group-hover:scale-110 transition-transform duration-500"
               loading="lazy"
-              placeholder="blur"
-              blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNlZWUiLz48L3N2Zz4="
+              onLoad={() => handleImageLoad(index)}
+              onError={() => handleImageLoad(index)}
             />
 
-            {/* Hover overlay with subtle effect */}
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
 
-            {/* Image number indicator on hover */}
             <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300">
               {index + 1} / {images.length}
             </div>
