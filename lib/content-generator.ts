@@ -279,7 +279,7 @@ Return ONLY valid JSON with this exact structure:
   // Add the text prompt
   parts.push({ text: prompt })
 
-  const model = "gemini-2.0-flash-exp"
+  const model = "gemini-2.5-flash-lite"
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
 
   console.log(
