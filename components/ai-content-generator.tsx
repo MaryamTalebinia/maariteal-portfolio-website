@@ -137,6 +137,7 @@ export function AIContentGenerator({
   }
 
   const hasImages = !!coverImage || (galleryImages && galleryImages.length > 0)
+  const imageCount = (coverImage ? 1 : 0) + (galleryImages?.length || 0)
 
   return (
     <Card className="p-6 space-y-6">
@@ -147,13 +148,15 @@ export function AIContentGenerator({
             <h3 className="text-lg font-semibold">AI Content Generator</h3>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            Generate creative content suggestions {hasImages && "based on your uploaded images"}
+            {hasImages
+              ? `Generate content based on ${imageCount} image${imageCount > 1 ? "s" : ""} and existing content`
+              : "Generate creative content suggestions"}
           </p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => handleGenerate("openai")} disabled={isGenerating}>
             {isGenerating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Sparkles className="h-4 w-4 mr-2" />}
-            OpenAI
+            {hasImages ? "GPT-4 Vision" : "OpenAI"}
           </Button>
           <Button variant="outline" size="sm" onClick={() => handleGenerate("gemini")} disabled={isGenerating}>
             {isGenerating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Sparkles className="h-4 w-4 mr-2" />}
@@ -161,6 +164,18 @@ export function AIContentGenerator({
           </Button>
         </div>
       </div>
+
+      {hasImages && (
+        <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
+          <div className="flex items-start gap-2 text-sm">
+            <Sparkles className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+            <p className="text-primary">
+              AI will analyze {imageCount} image{imageCount > 1 ? "s" : ""} to generate contextually relevant content
+              suggestions
+            </p>
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="p-4 bg-destructive/10 text-destructive rounded-lg flex items-start gap-3">
