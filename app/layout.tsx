@@ -8,7 +8,18 @@ import "./globals.css"
 const _geist = Geist({ subsets: ["latin"], display: "swap", preload: true })
 const _geistMono = Geist_Mono({ subsets: ["latin"], display: "swap", preload: true })
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://maariteal.com"
+function getSiteUrl(): string {
+  const envUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://maariteal.com"
+
+  // If the URL doesn't start with http:// or https://, add https://
+  if (!/^https?:\/\//i.test(envUrl)) {
+    return `https://${envUrl}`
+  }
+
+  return envUrl
+}
+
+const SITE_URL = getSiteUrl()
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
