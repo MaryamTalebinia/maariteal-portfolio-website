@@ -137,36 +137,49 @@ Please provide:
 
 Format your response as JSON with keys: titleSuggestions, descriptionSuggestions, keywordSuggestions, contentScore, recommendations`
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: prompt,
-              },
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.7,
-          topK: 40,
-          topP: 0.95,
-          maxOutputTokens: 2048,
-        },
-      }),
+  const model = "gemini-2.0-flash-exp"
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
+
+  console.log("[v0] Calling Gemini API with model:", model)
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-  )
+    body: JSON.stringify({
+      contents: [
+        {
+          parts: [
+            {
+              text: prompt,
+            },
+          ],
+        },
+      ],
+      generationConfig: {
+        temperature: 0.7,
+        topK: 40,
+        topP: 0.95,
+        maxOutputTokens: 2048,
+      },
+    }),
+  })
 
   if (!response.ok) {
     const errorText = await response.text()
     console.error("[v0] Gemini API error response:", errorText)
+    console.error("[v0] Request URL:", url)
+
+    if (response.status === 404) {
+      throw new Error(
+        `Gemini API returned 404. This likely means:\n` +
+          `1. Invalid API key (check it's a valid Gemini API key from Google AI Studio)\n` +
+          `2. API key doesn't have access to the ${model} model\n` +
+          `3. API not enabled in Google Cloud Console`,
+      )
+    }
+
     throw new Error(`Gemini API error (${response.status}): ${response.statusText}. ${errorText}`)
   }
 

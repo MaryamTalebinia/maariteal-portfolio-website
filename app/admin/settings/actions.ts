@@ -164,9 +164,9 @@ export async function saveGeminiKeyAction(prevState: any, formData: FormData) {
   }
 
   try {
-    console.log("[v0] Testing Gemini API key validity...")
+    console.log("[v0] Testing Gemini API key validity with gemini-2.0-flash-exp...")
     const testResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp?key=${apiKey}`,
       {
         method: "GET",
         headers: {
@@ -178,8 +178,23 @@ export async function saveGeminiKeyAction(prevState: any, formData: FormData) {
     if (!testResponse.ok) {
       const errorText = await testResponse.text()
       console.error("[v0] Gemini API key validation failed:", errorText)
+      console.error("[v0] Status:", testResponse.status, testResponse.statusText)
+
+      if (testResponse.status === 404) {
+        return {
+          message:
+            "Invalid API key or model not accessible. Please verify:\n1. Your API key is correct (from Google AI Studio)\n2. The Gemini API is enabled in your Google Cloud project\n3. Your API key has access to gemini-2.0-flash-exp model",
+          success: false,
+        }
+      } else if (testResponse.status === 400) {
+        return {
+          message: "Invalid API key format. Please check your API key from Google AI Studio.",
+          success: false,
+        }
+      }
+
       return {
-        message: `Invalid Gemini API key: ${testResponse.status} ${testResponse.statusText}`,
+        message: `API key validation failed: ${testResponse.status} ${testResponse.statusText}`,
         success: false,
       }
     }
