@@ -1,4 +1,5 @@
 import { getApiKey } from "./seo"
+import { validateImageBatch } from "./image-validator"
 
 export interface ContentSuggestions {
   titleSuggestions: string[]
@@ -11,7 +12,34 @@ async function generateOpenAIContent(
   images: { coverImage?: string; galleryImages?: string[] },
   existingContent?: { title?: string; excerpt?: string; content?: string },
 ): Promise<ContentSuggestions> {
-  const hasImages = images.coverImage || (images.galleryImages && images.galleryImages.length > 0)
+  console.log("[v0] Validating images before sending to OpenAI...")
+
+  const imagesToValidate: string[] = []
+  if (images.coverImage) imagesToValidate.push(images.coverImage)
+  if (images.galleryImages) imagesToValidate.push(...images.galleryImages)
+
+  const validImages: { coverImage?: string; galleryImages: string[] } = { galleryImages: [] }
+
+  if (imagesToValidate.length > 0) {
+    const { valid, invalid } = await validateImageBatch(imagesToValidate)
+
+    if (invalid.length > 0) {
+      console.warn("[v0] Some images failed validation:", invalid)
+    }
+
+    // Map validated images back to cover/gallery
+    if (images.coverImage && valid.includes(images.coverImage)) {
+      validImages.coverImage = images.coverImage
+    }
+
+    if (images.galleryImages) {
+      validImages.galleryImages = images.galleryImages.filter((url) => valid.includes(url))
+    }
+
+    console.log(`[v0] Validated ${valid.length}/${imagesToValidate.length} images successfully`)
+  }
+
+  const hasImages = validImages.coverImage || validImages.galleryImages.length > 0
 
   // Use vision model if images are available
   const model = hasImages ? "gpt-4o" : "gpt-4o-mini"
@@ -51,19 +79,19 @@ Return ONLY valid JSON with this exact structure:
   content.push({ type: "text", text: textPrompt })
 
   // Add cover image if available
-  if (images.coverImage) {
+  if (validImages.coverImage) {
     content.push({
       type: "image_url",
       image_url: {
-        url: images.coverImage,
+        url: validImages.coverImage,
         detail: "high",
       },
     })
   }
 
   // Add up to 3 gallery images for analysis
-  if (images.galleryImages && images.galleryImages.length > 0) {
-    const imagesToAnalyze = images.galleryImages.slice(0, 3)
+  if (validImages.galleryImages.length > 0) {
+    const imagesToAnalyze = validImages.galleryImages.slice(0, 3)
     imagesToAnalyze.forEach((imageUrl) => {
       content.push({
         type: "image_url",
@@ -127,18 +155,31 @@ async function generateGeminiContent(
   images: { coverImage?: string; galleryImages?: string[] },
   existingContent?: { title?: string; excerpt?: string; content?: string },
 ): Promise<ContentSuggestions> {
+  console.log("[v0] Validating images for Gemini...")
+
+  const imagesToValidate: string[] = []
+  if (images.coverImage) imagesToValidate.push(images.coverImage)
+  if (images.galleryImages) imagesToValidate.push(...images.galleryImages)
+
+  let validImageCount = 0
+
+  if (imagesToValidate.length > 0) {
+    const { valid, invalid } = await validateImageBatch(imagesToValidate)
+    validImageCount = valid.length
+
+    if (invalid.length > 0) {
+      console.warn("[v0] Some images failed validation for Gemini:", invalid)
+    }
+
+    console.log(`[v0] Validated ${valid.length}/${imagesToValidate.length} images for Gemini`)
+  }
+
   let prompt = `You are a creative content writer for a portfolio website.`
 
-  const hasImages = images.coverImage || (images.galleryImages && images.galleryImages.length > 0)
+  const hasImages = validImageCount > 0
 
   if (hasImages) {
-    prompt += ` This post features visual work with `
-    if (images.coverImage) prompt += `a compelling cover image`
-    if (images.coverImage && images.galleryImages && images.galleryImages.length > 0) prompt += ` and `
-    if (images.galleryImages && images.galleryImages.length > 0) {
-      prompt += `${images.galleryImages.length} gallery image${images.galleryImages.length > 1 ? "s" : ""}`
-    }
-    prompt += `.`
+    prompt += ` This post features visual work with ${validImageCount} validated image${validImageCount > 1 ? "s" : ""}.`
   }
 
   if (existingContent?.title || existingContent?.excerpt || existingContent?.content) {

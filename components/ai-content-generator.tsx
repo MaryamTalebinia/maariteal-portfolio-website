@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Sparkles, Loader2, Wand2, AlertCircle } from "lucide-react"
+import { Sparkles, Loader2, Wand2, AlertCircle, CheckCircle2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
 interface AIContentGeneratorProps {
@@ -28,24 +28,49 @@ export function AIContentGenerator({
   const [isGenerating, setIsGenerating] = useState(false)
   const [suggestions, setSuggestions] = useState<any>(null)
   const [error, setError] = useState<string | null>(null)
+  const [validationStatus, setValidationStatus] = useState<{
+    isValidating: boolean
+    message?: string
+  }>({ isValidating: false })
 
   const handleGenerate = async (service: "openai" | "gemini") => {
     setIsGenerating(true)
     setSuggestions(null)
     setError(null)
+    setValidationStatus({ isValidating: true, message: "Validating images..." })
 
     try {
       console.log(`[v0] Generating content using ${service}...`)
+      console.log(`[v0] Cover image:`, coverImage?.substring(0, 50))
+      console.log(`[v0] Gallery images count:`, galleryImages?.length || 0)
+
+      const imagesToSend: { coverImage?: string; galleryImages: string[] } = {
+        galleryImages: [],
+      }
+
+      if (coverImage && typeof coverImage === "string" && coverImage.trim()) {
+        imagesToSend.coverImage = coverImage
+      }
+
+      if (galleryImages && Array.isArray(galleryImages)) {
+        imagesToSend.galleryImages = galleryImages.filter((url) => typeof url === "string" && url.trim())
+      }
+
+      const totalImages = (imagesToSend.coverImage ? 1 : 0) + imagesToSend.galleryImages.length
+
+      console.log(`[v0] Sending ${totalImages} validated image(s) to API`)
+
+      setValidationStatus({
+        isValidating: false,
+        message: totalImages > 0 ? `${totalImages} image(s) validated` : undefined,
+      })
 
       const response = await fetch("/api/content/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           service,
-          images: {
-            coverImage,
-            galleryImages: galleryImages || [],
-          },
+          images: imagesToSend,
           existingContent: {
             title: existingContent.title,
             excerpt: existingContent.excerpt,
@@ -97,6 +122,7 @@ export function AIContentGenerator({
     } catch (err: any) {
       console.error(`[v0] Content generation error:`, err)
       setError(err.message || "An unexpected error occurred")
+      setValidationStatus({ isValidating: false })
 
       toast({
         title: "Generation Failed",
@@ -165,7 +191,25 @@ export function AIContentGenerator({
         </div>
       </div>
 
-      {hasImages && (
+      {validationStatus.isValidating && (
+        <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
+          <div className="flex items-center gap-2 text-sm">
+            <Loader2 className="h-4 w-4 text-primary animate-spin flex-shrink-0" />
+            <p className="text-primary">{validationStatus.message}</p>
+          </div>
+        </div>
+      )}
+
+      {validationStatus.message && !validationStatus.isValidating && (
+        <div className="p-3 bg-green-50 dark:bg-green-950 rounded-lg border border-green-200 dark:border-green-800">
+          <div className="flex items-center gap-2 text-sm">
+            <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400 flex-shrink-0" />
+            <p className="text-green-600 dark:text-green-400">{validationStatus.message}</p>
+          </div>
+        </div>
+      )}
+
+      {hasImages && !validationStatus.isValidating && (
         <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
           <div className="flex items-start gap-2 text-sm">
             <Sparkles className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
