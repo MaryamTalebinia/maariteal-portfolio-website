@@ -7,6 +7,7 @@ import { PostHeroImage } from "@/components/post-hero-image"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Edit } from "lucide-react"
 import type { Metadata } from "next"
+import { generateArticleSchema, generateBreadcrumbSchema, generateImageGallerySchema } from "@/lib/structured-data"
 
 export async function generateMetadata({
   params,
@@ -22,26 +23,43 @@ export async function generateMetadata({
     }
   }
 
+  const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://maariteal.com"
+
   return {
     title: post.meta_title || post.title,
     description: post.meta_description || post.excerpt || undefined,
     keywords: post.meta_keywords?.split(",").map((k) => k.trim()) || [],
+    authors: [{ name: "Maryam Talebi Nia" }],
     openGraph: {
+      type: "article",
+      locale: post.seo_language || "en_US",
+      url: `${SITE_URL}/posts/${post.id}`,
       title: post.meta_title || post.title,
       description: post.meta_description || post.excerpt || undefined,
-      images: post.cover_image ? [post.cover_image] : [],
-      type: "article",
+      images: post.cover_image
+        ? [
+            {
+              url: post.cover_image,
+              alt: post.title,
+            },
+          ]
+        : [],
+      publishedTime: post.created_at.toISOString(),
+      modifiedTime: post.updated_at.toISOString(),
+      authors: ["Maryam Talebi Nia"],
     },
     twitter: {
       card: "summary_large_image",
       title: post.meta_title || post.title,
       description: post.meta_description || post.excerpt || undefined,
       images: post.cover_image ? [post.cover_image] : [],
+      creator: "@maritfuckinteal",
     },
     alternates: {
+      canonical: `${SITE_URL}/posts/${post.id}`,
       languages: post.seo_language
         ? {
-            [post.seo_language]: `/posts/${post.id}`,
+            [post.seo_language]: `${SITE_URL}/posts/${post.id}`,
           }
         : undefined,
     },
@@ -64,57 +82,72 @@ export default async function PostPage({
   const galleryImages = post.images.map((img) => img.image_url)
   const allImages = [...(post.cover_image ? [post.cover_image] : []), ...galleryImages]
 
+  const articleSchema = generateArticleSchema(post)
+  const breadcrumbSchema = generateBreadcrumbSchema(post)
+  const imageGallerySchema = galleryImages.length > 0 ? generateImageGallerySchema(allImages) : null
+
   return (
-    <div className="min-h-screen bg-background">
-      {post.cover_image && <PostHeroImage image={post.cover_image} title={post.title} allImages={allImages} />}
-
-      <div className="fixed top-6 left-6 z-30">
-        <Link href="/">
-          <Button
-            variant="secondary"
-            size="sm"
-            className="shadow-lg backdrop-blur-sm bg-background/80 hover:bg-background/90"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back
-          </Button>
-        </Link>
-      </div>
-
-      {session && (
-        <div className="fixed top-6 right-6 z-30">
-          <Link href={`/admin/dashboard/edit/${post.id}`}>
-            <Button size="sm" className="shadow-lg">
-              <Edit className="w-4 h-4 mr-2" />
-              Edit
-            </Button>
-          </Link>
-        </div>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      {imageGallerySchema && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(imageGallerySchema) }} />
       )}
 
-      <article className="relative bg-background">
-        <div className="container mx-auto px-6 md:px-12 py-16 max-w-4xl">
-          {/* Title and excerpt */}
-          <div className="mb-12">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-balance leading-tight">{post.title}</h1>
-            {post.excerpt && (
-              <p className="text-xl md:text-2xl text-muted-foreground text-pretty leading-relaxed">{post.excerpt}</p>
+      <div className="min-h-screen bg-background">
+        {post.cover_image && <PostHeroImage image={post.cover_image} title={post.title} allImages={allImages} />}
+
+        <nav className="fixed top-6 left-6 z-30" aria-label="Navigation">
+          <Link href="/">
+            <Button
+              variant="secondary"
+              size="sm"
+              className="shadow-lg backdrop-blur-sm bg-background/80 hover:bg-background/90"
+              aria-label="Back to home"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
+              Back
+            </Button>
+          </Link>
+        </nav>
+
+        {session && (
+          <div className="fixed top-6 right-6 z-30">
+            <Link href={`/admin/dashboard/edit/${post.id}`}>
+              <Button size="sm" className="shadow-lg" aria-label="Edit post">
+                <Edit className="w-4 h-4 mr-2" aria-hidden="true" />
+                Edit
+              </Button>
+            </Link>
+          </div>
+        )}
+
+        <article className="relative bg-background">
+          <div className="container mx-auto px-6 md:px-12 py-16 max-w-4xl">
+            {/* Title and excerpt */}
+            <header className="mb-12">
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-balance leading-tight">
+                {post.title}
+              </h1>
+              {post.excerpt && (
+                <p className="text-xl md:text-2xl text-muted-foreground text-pretty leading-relaxed">{post.excerpt}</p>
+              )}
+            </header>
+
+            {/* Main content */}
+            <div className="prose prose-lg md:prose-xl max-w-none mb-16">
+              <div className="text-foreground/90 leading-relaxed whitespace-pre-wrap text-pretty">{post.content}</div>
+            </div>
+
+            {galleryImages.length > 0 && (
+              <section className="mt-20" aria-label="Image gallery">
+                <h2 className="text-2xl md:text-3xl font-bold mb-8 text-balance">Gallery</h2>
+                <PostGallery images={galleryImages} coverImage={post.cover_image} />
+              </section>
             )}
           </div>
-
-          {/* Main content */}
-          <div className="prose prose-lg md:prose-xl max-w-none mb-16">
-            <div className="text-foreground/90 leading-relaxed whitespace-pre-wrap text-pretty">{post.content}</div>
-          </div>
-
-          {galleryImages.length > 0 && (
-            <div className="mt-20">
-              <h2 className="text-2xl md:text-3xl font-bold mb-8 text-balance">Gallery</h2>
-              <PostGallery images={galleryImages} coverImage={post.cover_image} />
-            </div>
-          )}
-        </div>
-      </article>
-    </div>
+        </article>
+      </div>
+    </>
   )
 }

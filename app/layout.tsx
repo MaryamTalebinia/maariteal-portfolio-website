@@ -1,29 +1,86 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
+import { SpeedInsights } from "@vercel/speed-insights/next"
 import "./globals.css"
 
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
+const _geist = Geist({ subsets: ["latin"], display: "swap", preload: true })
+const _geistMono = Geist_Mono({ subsets: ["latin"], display: "swap", preload: true })
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://maariteal.com"
 
 export const metadata: Metadata = {
-  title: "Maryam Talebi Nia | Generative Designer",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Maryam Talebi Nia | Generative Designer",
+    template: "%s | Maryam Talebi Nia",
+  },
   description:
-    "Portfolio of Maryam Talebi Nia - A generative designer exploring the intersection of computational design, art, and technology",
+    "Portfolio of Maryam Talebi Nia - A generative designer exploring the intersection of computational design, art, and technology. View projects showcasing innovative generative art and computational creativity.",
+  keywords: [
+    "generative design",
+    "computational design",
+    "digital art",
+    "creative coding",
+    "algorithmic art",
+    "Maryam Talebi Nia",
+    "maariteal",
+    "portfolio",
+    "designer",
+  ],
+  authors: [{ name: "Maryam Talebi Nia", url: SITE_URL }],
+  creator: "Maryam Talebi Nia",
+  publisher: "Maryam Talebi Nia",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: SITE_URL,
+    siteName: "Maryam Talebi Nia Portfolio",
+    title: "Maryam Talebi Nia | Generative Designer",
+    description:
+      "Portfolio of Maryam Talebi Nia - A generative designer exploring the intersection of computational design, art, and technology",
+    images: [
+      {
+        url: `${SITE_URL}/web-app-manifest-512x512.png`,
+        width: 512,
+        height: 512,
+        alt: "Maryam Talebi Nia Portfolio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Maryam Talebi Nia | Generative Designer",
+    description:
+      "Portfolio of Maryam Talebi Nia - A generative designer exploring the intersection of computational design, art, and technology",
+    creator: "@maritfuckinteal",
+    images: [`${SITE_URL}/web-app-manifest-512x512.png`],
+  },
   icons: {
     icon: [
       {
-        "url": "/web-app-manifest-192x192.png",
-        "sizes": "192x192",
-        "type": "image/png",
-        "purpose": "maskable"
+        url: "/web-app-manifest-192x192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
       },
       {
-        "url": "/web-app-manifest-512x512.png",
-        "sizes": "512x512",
-        "type": "image/png",
-        "purpose": "maskable"
+        url: "/web-app-manifest-512x512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
       },
       {
         url: "/favicon.svg",
@@ -32,7 +89,25 @@ export const metadata: Metadata = {
     ],
     apple: "/apple-touch-icon.png",
   },
-    generator: 'v0.app'
+  manifest: "/manifest.json",
+  alternates: {
+    canonical: SITE_URL,
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+  },
+  generator: "v0.app",
+}
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  userScalable: true,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
 }
 
 export default function RootLayout({
@@ -42,9 +117,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body className={`font-sans antialiased`}>
         {children}
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   )
