@@ -49,6 +49,7 @@ Format your response as JSON with keys: titleSuggestions, excerptSuggestions, co
       model: "gpt-4o-mini",
       messages: [{ role: "user", content: prompt }],
       temperature: 0.8,
+      response_format: { type: "json_object" },
     }),
   })
 
@@ -58,7 +59,22 @@ Format your response as JSON with keys: titleSuggestions, excerptSuggestions, co
   }
 
   const data = await response.json()
-  const suggestions = JSON.parse(data.choices[0].message.content)
+
+  if (!data.choices?.[0]?.message?.content) {
+    throw new Error("Invalid response structure from OpenAI API")
+  }
+
+  let suggestions: ContentSuggestions
+  try {
+    suggestions = JSON.parse(data.choices[0].message.content)
+  } catch (err) {
+    console.error("[v0] Failed to parse OpenAI response:", data.choices[0].message.content)
+    throw new Error("Failed to parse AI response. Please try again.")
+  }
+
+  if (!suggestions.titleSuggestions || !suggestions.excerptSuggestions || !suggestions.contentIdeas) {
+    throw new Error("Incomplete response from AI service")
+  }
 
   return suggestions
 }
@@ -119,6 +135,7 @@ Format your response as JSON with keys: titleSuggestions, excerptSuggestions, co
         topK: 40,
         topP: 0.95,
         maxOutputTokens: 2048,
+        responseMimeType: "application/json",
       },
     }),
   })
@@ -135,13 +152,24 @@ Format your response as JSON with keys: titleSuggestions, excerptSuggestions, co
   }
 
   const text = data.candidates[0].content.parts[0].text
-  const jsonMatch = text.match(/\{[\s\S]*\}/)
 
-  if (!jsonMatch) {
-    throw new Error("Failed to parse Gemini response: No valid JSON found")
+  let suggestions: ContentSuggestions
+  try {
+    const jsonMatch = text.match(/\{[\s\S]*\}/)
+    if (!jsonMatch) {
+      console.error("[v0] No JSON found in Gemini response:", text)
+      throw new Error("Failed to parse Gemini response: No valid JSON found")
+    }
+    suggestions = JSON.parse(jsonMatch[0])
+  } catch (err) {
+    console.error("[v0] Failed to parse Gemini response:", text)
+    throw new Error("Failed to parse AI response. Please try again.")
   }
 
-  const suggestions = JSON.parse(jsonMatch[0])
+  if (!suggestions.titleSuggestions || !suggestions.excerptSuggestions || !suggestions.contentIdeas) {
+    throw new Error("Incomplete response from AI service")
+  }
+
   return suggestions
 }
 

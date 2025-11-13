@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Image from "next/image"
 import { X, ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "./ui/button"
+import { ImageDiagnostics, validateImageUrl } from "@/lib/image-diagnostics"
 
 interface ImageLightboxProps {
   images: string[]
@@ -15,6 +16,8 @@ interface ImageLightboxProps {
 export function ImageLightbox({ images, currentIndex, onClose, onNavigate }: ImageLightboxProps) {
   const [imageLoading, setImageLoading] = useState(true)
   const [imageError, setImageError] = useState(false)
+  const [loadStartTime, setLoadStartTime] = useState(Date.now())
+  const diagnostics = ImageDiagnostics.getInstance()
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -35,7 +38,21 @@ export function ImageLightbox({ images, currentIndex, onClose, onNavigate }: Ima
   useEffect(() => {
     setImageLoading(true)
     setImageError(false)
-  }, [currentIndex])
+    setLoadStartTime(Date.now())
+
+    const currentImage = images[currentIndex]
+    const validation = validateImageUrl(currentImage)
+
+    if (!validation.valid) {
+      console.error("[v0] Invalid image URL in lightbox:", validation.error, currentImage)
+      setImageError(true)
+      setImageLoading(false)
+      diagnostics.recordError(currentImage, validation.error || "Invalid URL")
+      return
+    }
+
+    diagnostics.startLoading(currentImage)
+  }, [currentIndex, images])
 
   const handlePrevious = () => {
     onNavigate(currentIndex > 0 ? currentIndex - 1 : images.length - 1)
@@ -44,6 +61,21 @@ export function ImageLightbox({ images, currentIndex, onClose, onNavigate }: Ima
   const handleNext = () => {
     onNavigate(currentIndex < images.length - 1 ? currentIndex + 1 : 0)
   }
+
+  const handleImageLoad = () => {
+    const loadTime = Date.now() - loadStartTime
+    diagnostics.recordSuccess(images[currentIndex], loadTime)
+    setImageLoading(false)
+  }
+
+  const handleImageError = () => {
+    const errorMsg = "Failed to load image from source"
+    diagnostics.recordError(images[currentIndex], errorMsg)
+    setImageLoading(false)
+    setImageError(true)
+  }
+
+  const currentImageUrl = images[currentIndex] || "/placeholder.svg"
 
   return (
     <div
@@ -105,24 +137,23 @@ export function ImageLightbox({ images, currentIndex, onClose, onNavigate }: Ima
         )}
 
         {imageError ? (
-          <div className="text-white text-center p-8 bg-white/10 backdrop-blur-sm rounded-lg">
+          <div className="text-white text-center p-8 bg-white/10 backdrop-blur-sm rounded-lg max-w-md">
             <p className="text-lg mb-2">Failed to load image</p>
-            <p className="text-sm text-white/70">Please try again or select another image</p>
+            <p className="text-sm text-white/70 mb-4">Please try again or select another image</p>
+            <code className="text-xs bg-black/30 px-2 py-1 rounded block break-all">{currentImageUrl}</code>
           </div>
         ) : (
           <Image
-            src={images[currentIndex] || "/placeholder.svg"}
+            src={currentImageUrl || "/placeholder.svg"}
             alt={`Image ${currentIndex + 1}`}
             fill
             quality={95}
             sizes="90vw"
             className="object-contain animate-in fade-in zoom-in-95 duration-300"
             priority
-            onLoad={() => setImageLoading(false)}
-            onError={() => {
-              setImageLoading(false)
-              setImageError(true)
-            }}
+            onLoad={handleImageLoad}
+            onError={handleImageError}
+            unoptimized={currentImageUrl.includes("/placeholder.svg")}
           />
         )}
       </div>

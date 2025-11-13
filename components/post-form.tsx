@@ -14,6 +14,7 @@ import { AIContentGenerator } from "@/components/ai-content-generator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { Sparkles } from "lucide-react"
+import { ErrorBoundary } from "@/components/error-boundary"
 
 interface Post {
   id: number
@@ -24,7 +25,7 @@ interface Post {
   published: boolean
   meta_title?: string | null
   meta_description?: string | null
-  meta_keywords?: string | null
+  meta_keywords?: string
   seo_language?: string
   images?: Array<{
     id: number
@@ -109,15 +110,25 @@ export function PostForm({ post }: PostFormProps) {
   }, [state.message, post])
 
   const handleApplySuggestion = (field: "title" | "excerpt" | "content", value: string) => {
-    if (field === "title") {
-      setTitle(value)
-      setAiGenerated((prev) => ({ ...prev, title: true }))
-    } else if (field === "excerpt") {
-      setExcerpt(value)
-      setAiGenerated((prev) => ({ ...prev, excerpt: true }))
-    } else if (field === "content") {
-      setContent(value)
-      setAiGenerated((prev) => ({ ...prev, content: true }))
+    try {
+      if (!value || typeof value !== "string") {
+        throw new Error("Invalid suggestion value")
+      }
+
+      if (field === "title") {
+        setTitle(value)
+        setAiGenerated((prev) => ({ ...prev, title: true }))
+      } else if (field === "excerpt") {
+        setExcerpt(value)
+        setAiGenerated((prev) => ({ ...prev, excerpt: true }))
+      } else if (field === "content") {
+        setContent(value)
+        setAiGenerated((prev) => ({ ...prev, content: true }))
+      }
+
+      console.log(`[v0] Applied ${field} suggestion successfully`)
+    } catch (err: any) {
+      console.error(`[v0] Error applying suggestion to ${field}:`, err)
     }
   }
 
@@ -249,12 +260,14 @@ export function PostForm({ post }: PostFormProps) {
         </TabsContent>
 
         <TabsContent value="ai">
-          <AIContentGenerator
-            coverImage={coverImage}
-            galleryImages={galleryImages}
-            existingContent={{ title, excerpt, content }}
-            onApplySuggestion={handleApplySuggestion}
-          />
+          <ErrorBoundary>
+            <AIContentGenerator
+              coverImage={coverImage}
+              galleryImages={galleryImages}
+              existingContent={{ title, excerpt, content }}
+              onApplySuggestion={handleApplySuggestion}
+            />
+          </ErrorBoundary>
         </TabsContent>
 
         <TabsContent value="seo">

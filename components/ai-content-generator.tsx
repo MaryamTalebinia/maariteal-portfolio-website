@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Sparkles, Loader2, Wand2 } from "lucide-react"
+import { Sparkles, Loader2, Wand2, AlertCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
 interface AIContentGeneratorProps {
@@ -27,10 +27,12 @@ export function AIContentGenerator({
   const { toast } = useToast()
   const [isGenerating, setIsGenerating] = useState(false)
   const [suggestions, setSuggestions] = useState<any>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const handleGenerate = async (service: "openai" | "gemini") => {
     setIsGenerating(true)
     setSuggestions(null)
+    setError(null)
 
     try {
       console.log(`[v0] Generating content using ${service}...`)
@@ -53,7 +55,7 @@ export function AIContentGenerator({
       })
 
       if (!response.ok) {
-        const errorData = await response.json()
+        const errorData = await response.json().catch(() => ({ error: "Unknown error" }))
 
         if (errorData.error?.includes("API key not configured")) {
           throw new Error(
@@ -65,8 +67,28 @@ export function AIContentGenerator({
       }
 
       const data = await response.json()
-      console.log(`[v0] Successfully generated content suggestions`)
-      setSuggestions(data)
+      console.log(`[v0] Successfully generated content suggestions:`, data)
+
+      if (!data || typeof data !== "object") {
+        throw new Error("Invalid response format from AI service")
+      }
+
+      const validatedSuggestions = {
+        titleSuggestions: Array.isArray(data.titleSuggestions) ? data.titleSuggestions : [],
+        excerptSuggestions: Array.isArray(data.excerptSuggestions) ? data.excerptSuggestions : [],
+        contentIdeas: Array.isArray(data.contentIdeas) ? data.contentIdeas : [],
+      }
+
+      const totalSuggestions =
+        validatedSuggestions.titleSuggestions.length +
+        validatedSuggestions.excerptSuggestions.length +
+        validatedSuggestions.contentIdeas.length
+
+      if (totalSuggestions === 0) {
+        throw new Error("AI service returned empty suggestions. Please try again.")
+      }
+
+      setSuggestions(validatedSuggestions)
 
       toast({
         title: "Content Generated",
@@ -74,6 +96,7 @@ export function AIContentGenerator({
       })
     } catch (err: any) {
       console.error(`[v0] Content generation error:`, err)
+      setError(err.message || "An unexpected error occurred")
 
       toast({
         title: "Generation Failed",
@@ -86,12 +109,31 @@ export function AIContentGenerator({
   }
 
   const applySuggestion = (field: "title" | "excerpt" | "content", value: string) => {
-    onApplySuggestion(field, value)
+    if (!value || typeof value !== "string") {
+      console.error("[v0] Invalid suggestion value:", value)
+      toast({
+        title: "Error",
+        description: "Invalid suggestion value",
+        variant: "destructive",
+      })
+      return
+    }
 
-    toast({
-      title: "Suggestion Applied",
-      description: `${field.charAt(0).toUpperCase() + field.slice(1)} updated successfully.`,
-    })
+    try {
+      onApplySuggestion(field, value)
+
+      toast({
+        title: "Suggestion Applied",
+        description: `${field.charAt(0).toUpperCase() + field.slice(1)} updated successfully.`,
+      })
+    } catch (err: any) {
+      console.error("[v0] Error applying suggestion:", err)
+      toast({
+        title: "Error",
+        description: "Failed to apply suggestion",
+        variant: "destructive",
+      })
+    }
   }
 
   const hasImages = !!coverImage || (galleryImages && galleryImages.length > 0)
@@ -120,76 +162,92 @@ export function AIContentGenerator({
         </div>
       </div>
 
+      {error && (
+        <div className="p-4 bg-destructive/10 text-destructive rounded-lg flex items-start gap-3">
+          <AlertCircle className="h-5 w-5 mt-0.5 flex-shrink-0" />
+          <div>
+            <p className="font-medium">Generation Error</p>
+            <p className="text-sm mt-1">{error}</p>
+          </div>
+        </div>
+      )}
+
       {suggestions && (
         <div className="space-y-6 pt-4 border-t">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-sm font-semibold">Title Suggestions</h4>
-              <Badge variant="secondary" className="gap-1">
-                <Sparkles className="h-3 w-3" />
-                AI Generated
-              </Badge>
+          {suggestions.titleSuggestions?.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-sm font-semibold">Title Suggestions</h4>
+                <Badge variant="secondary" className="gap-1">
+                  <Sparkles className="h-3 w-3" />
+                  AI Generated
+                </Badge>
+              </div>
+              <div className="space-y-2">
+                {suggestions.titleSuggestions.map((suggestion: string, i: number) => (
+                  <Button
+                    key={i}
+                    variant="outline"
+                    size="sm"
+                    className="w-full justify-start text-left h-auto py-3 bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10"
+                    onClick={() => applySuggestion("title", suggestion)}
+                  >
+                    <span className="line-clamp-2">{suggestion}</span>
+                  </Button>
+                ))}
+              </div>
             </div>
-            <div className="space-y-2">
-              {suggestions.titleSuggestions?.map((suggestion: string, i: number) => (
-                <Button
-                  key={i}
-                  variant="outline"
-                  size="sm"
-                  className="w-full justify-start text-left h-auto py-3 bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10"
-                  onClick={() => applySuggestion("title", suggestion)}
-                >
-                  <span className="line-clamp-2">{suggestion}</span>
-                </Button>
-              ))}
-            </div>
-          </div>
+          )}
 
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-sm font-semibold">Excerpt Suggestions</h4>
-              <Badge variant="secondary" className="gap-1">
-                <Sparkles className="h-3 w-3" />
-                AI Generated
-              </Badge>
+          {suggestions.excerptSuggestions?.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-sm font-semibold">Excerpt Suggestions</h4>
+                <Badge variant="secondary" className="gap-1">
+                  <Sparkles className="h-3 w-3" />
+                  AI Generated
+                </Badge>
+              </div>
+              <div className="space-y-2">
+                {suggestions.excerptSuggestions.map((suggestion: string, i: number) => (
+                  <Button
+                    key={i}
+                    variant="outline"
+                    size="sm"
+                    className="w-full justify-start text-left h-auto py-3 whitespace-normal bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10"
+                    onClick={() => applySuggestion("excerpt", suggestion)}
+                  >
+                    {suggestion}
+                  </Button>
+                ))}
+              </div>
             </div>
-            <div className="space-y-2">
-              {suggestions.excerptSuggestions?.map((suggestion: string, i: number) => (
-                <Button
-                  key={i}
-                  variant="outline"
-                  size="sm"
-                  className="w-full justify-start text-left h-auto py-3 whitespace-normal bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10"
-                  onClick={() => applySuggestion("excerpt", suggestion)}
-                >
-                  {suggestion}
-                </Button>
-              ))}
-            </div>
-          </div>
+          )}
 
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-sm font-semibold">Content Ideas</h4>
-              <Badge variant="secondary" className="gap-1">
-                <Sparkles className="h-3 w-3" />
-                AI Generated
-              </Badge>
+          {suggestions.contentIdeas?.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-sm font-semibold">Content Ideas</h4>
+                <Badge variant="secondary" className="gap-1">
+                  <Sparkles className="h-3 w-3" />
+                  AI Generated
+                </Badge>
+              </div>
+              <div className="space-y-2">
+                {suggestions.contentIdeas.map((idea: string, i: number) => (
+                  <Button
+                    key={i}
+                    variant="outline"
+                    size="sm"
+                    className="w-full justify-start text-left h-auto py-3 whitespace-normal bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10"
+                    onClick={() => applySuggestion("content", idea)}
+                  >
+                    {idea}
+                  </Button>
+                ))}
+              </div>
             </div>
-            <div className="space-y-2">
-              {suggestions.contentIdeas?.map((idea: string, i: number) => (
-                <Button
-                  key={i}
-                  variant="outline"
-                  size="sm"
-                  className="w-full justify-start text-left h-auto py-3 whitespace-normal bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10"
-                  onClick={() => applySuggestion("content", idea)}
-                >
-                  {idea}
-                </Button>
-              ))}
-            </div>
-          </div>
+          )}
         </div>
       )}
     </Card>
