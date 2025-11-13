@@ -164,12 +164,33 @@ export async function saveGeminiKeyAction(prevState: any, formData: FormData) {
   }
 
   try {
+    console.log("[v0] Testing Gemini API key validity...")
+    const testResponse = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash?key=${apiKey}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    )
+
+    if (!testResponse.ok) {
+      const errorText = await testResponse.text()
+      console.error("[v0] Gemini API key validation failed:", errorText)
+      return {
+        message: `Invalid Gemini API key: ${testResponse.status} ${testResponse.statusText}`,
+        success: false,
+      }
+    }
+
     await saveApiKey("gemini", apiKey)
     revalidatePath("/admin/settings")
-    return { message: "Gemini API key saved successfully!", success: true }
-  } catch (error) {
+    console.log("[v0] Gemini API key saved and validated successfully")
+    return { message: "Gemini API key saved and validated successfully!", success: true }
+  } catch (error: any) {
     console.error("[v0] Save Gemini key error:", error)
-    return { message: "Failed to save API key", success: false }
+    return { message: `Failed to save API key: ${error.message}`, success: false }
   }
 }
 

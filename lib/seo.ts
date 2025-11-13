@@ -138,30 +138,65 @@ Please provide:
 Format your response as JSON with keys: titleSuggestions, descriptionSuggestions, keywordSuggestions, contentScore, recommendations`
 
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${apiKey}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
     {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
+        contents: [
+          {
+            parts: [
+              {
+                text: prompt,
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.7,
+          topK: 40,
+          topP: 0.95,
+          maxOutputTokens: 2048,
+        },
       }),
     },
   )
 
   if (!response.ok) {
-    throw new Error(`Gemini API error: ${response.statusText}`)
+    const errorText = await response.text()
+    console.error("[v0] Gemini API error response:", errorText)
+    throw new Error(`Gemini API error (${response.status}): ${response.statusText}. ${errorText}`)
   }
 
   const data = await response.json()
+
+  if (!data.candidates || !data.candidates[0]?.content?.parts?.[0]?.text) {
+    console.error("[v0] Unexpected Gemini response structure:", JSON.stringify(data))
+    throw new Error("Invalid response structure from Gemini API")
+  }
+
   const text = data.candidates[0].content.parts[0].text
+
   const jsonMatch = text.match(/\{[\s\S]*\}/)
 
   if (!jsonMatch) {
-    throw new Error("Failed to parse Gemini response")
+    console.error("[v0] Failed to extract JSON from Gemini response:", text)
+    throw new Error("Failed to parse Gemini response: No valid JSON found")
   }
 
-  const suggestions = JSON.parse(jsonMatch[0])
-  return suggestions
+  try {
+    const suggestions = JSON.parse(jsonMatch[0])
+
+    if (!suggestions.titleSuggestions || !suggestions.descriptionSuggestions || !suggestions.keywordSuggestions) {
+      console.error("[v0] Invalid suggestions structure:", suggestions)
+      throw new Error("Gemini response missing required fields")
+    }
+
+    return suggestions
+  } catch (parseError: any) {
+    console.error("[v0] JSON parse error:", parseError.message)
+    throw new Error(`Failed to parse Gemini suggestions: ${parseError.message}`)
+  }
 }

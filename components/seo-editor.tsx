@@ -43,8 +43,15 @@ export function SEOEditor({ postId, initialData, contentPreview, onUpdate }: SEO
   const handleGenerateSuggestions = async (service: "openai" | "gemini") => {
     setIsGenerating(true)
     setError("")
+    setSuggestions(null)
 
     try {
+      if (!contentPreview.title || !contentPreview.content) {
+        throw new Error("Please add a title and content before generating SEO suggestions")
+      }
+
+      console.log(`[v0] Generating SEO suggestions using ${service}...`)
+
       const response = await fetch("/api/seo/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -56,12 +63,30 @@ export function SEOEditor({ postId, initialData, contentPreview, onUpdate }: SEO
 
       if (!response.ok) {
         const errorData = await response.json()
-        throw new Error(errorData.error || "Failed to generate suggestions")
+        console.error(`[v0] ${service} API error:`, errorData)
+
+        if (errorData.error?.includes("API key not configured")) {
+          throw new Error(
+            `${service === "openai" ? "OpenAI" : "Gemini"} API key is not configured. Please add your API key in the Settings page.`,
+          )
+        } else if (errorData.error?.includes("Invalid") || response.status === 401) {
+          throw new Error(
+            `Invalid ${service === "openai" ? "OpenAI" : "Gemini"} API key. Please check your API key in the Settings page.`,
+          )
+        } else if (response.status === 429) {
+          throw new Error(
+            `Rate limit exceeded for ${service === "openai" ? "OpenAI" : "Gemini"}. Please try again later.`,
+          )
+        }
+
+        throw new Error(errorData.error || `Failed to generate suggestions using ${service}`)
       }
 
       const data = await response.json()
+      console.log(`[v0] Successfully generated SEO suggestions using ${service}`)
       setSuggestions(data)
     } catch (err: any) {
+      console.error(`[v0] SEO generation error:`, err)
       setError(err.message)
     } finally {
       setIsGenerating(false)
