@@ -10,7 +10,10 @@ import { createPostAction, updatePostAction } from "@/app/admin/dashboard/action
 import { CoverImageSelector } from "@/components/cover-image-selector"
 import { ImageUploadManager } from "@/components/image-upload-manager"
 import { SEOEditor } from "@/components/seo-editor"
+import { AIContentGenerator } from "@/components/ai-content-generator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/badge"
+import { Sparkles } from "lucide-react"
 
 interface Post {
   id: number
@@ -44,6 +47,11 @@ export function PostForm({ post }: PostFormProps) {
   const [title, setTitle] = useState(post?.title || "")
   const [excerpt, setExcerpt] = useState(post?.excerpt || "")
   const [content, setContent] = useState(post?.content || "")
+  const [aiGenerated, setAiGenerated] = useState({
+    title: false,
+    excerpt: false,
+    content: false,
+  })
   const [seoData, setSeoData] = useState({
     metaTitle: post?.meta_title || "",
     metaDescription: post?.meta_description || "",
@@ -66,7 +74,6 @@ export function PostForm({ post }: PostFormProps) {
 
   useEffect(() => {
     if (!post) {
-      // Only reset for new posts, not when editing
       setCoverImage("")
       setGalleryImages([])
       setTitle("")
@@ -95,11 +102,24 @@ export function PostForm({ post }: PostFormProps) {
           metaKeywords: "",
           language: "en",
         })
-        setFormKey((prev) => prev + 1) // Force form remount
+        setFormKey((prev) => prev + 1)
       }, 1500)
       return () => clearTimeout(timer)
     }
   }, [state.message, post])
+
+  const handleApplySuggestion = (field: "title" | "excerpt" | "content", value: string) => {
+    if (field === "title") {
+      setTitle(value)
+      setAiGenerated((prev) => ({ ...prev, title: true }))
+    } else if (field === "excerpt") {
+      setExcerpt(value)
+      setAiGenerated((prev) => ({ ...prev, excerpt: true }))
+    } else if (field === "content") {
+      setContent(value)
+      setAiGenerated((prev) => ({ ...prev, content: true }))
+    }
+  }
 
   return (
     <div className="bg-card rounded-lg border p-6">
@@ -116,6 +136,7 @@ export function PostForm({ post }: PostFormProps) {
       <Tabs defaultValue="content" className="space-y-6">
         <TabsList>
           <TabsTrigger value="content">Content</TabsTrigger>
+          <TabsTrigger value="ai">AI Generator</TabsTrigger>
           <TabsTrigger value="seo">SEO</TabsTrigger>
         </TabsList>
 
@@ -130,36 +151,69 @@ export function PostForm({ post }: PostFormProps) {
             <input type="hidden" name="seoLanguage" value={seoData.language} />
 
             <div>
-              <Label htmlFor="title">Title</Label>
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="title">Title</Label>
+                {aiGenerated.title && (
+                  <Badge variant="secondary" className="gap-1 text-xs">
+                    <Sparkles className="h-3 w-3" />
+                    AI Generated
+                  </Badge>
+                )}
+              </div>
               <Input
                 id="title"
                 name="title"
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value)
+                  setAiGenerated((prev) => ({ ...prev, title: false }))
+                }}
                 required
                 className="mt-2"
               />
             </div>
 
             <div>
-              <Label htmlFor="excerpt">Excerpt</Label>
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="excerpt">Excerpt</Label>
+                {aiGenerated.excerpt && (
+                  <Badge variant="secondary" className="gap-1 text-xs">
+                    <Sparkles className="h-3 w-3" />
+                    AI Generated
+                  </Badge>
+                )}
+              </div>
               <Textarea
                 id="excerpt"
                 name="excerpt"
                 value={excerpt}
-                onChange={(e) => setExcerpt(e.target.value)}
+                onChange={(e) => {
+                  setExcerpt(e.target.value)
+                  setAiGenerated((prev) => ({ ...prev, excerpt: false }))
+                }}
                 rows={2}
                 className="mt-2"
               />
             </div>
 
             <div>
-              <Label htmlFor="content">Content</Label>
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="content">Content</Label>
+                {aiGenerated.content && (
+                  <Badge variant="secondary" className="gap-1 text-xs">
+                    <Sparkles className="h-3 w-3" />
+                    AI Generated
+                  </Badge>
+                )}
+              </div>
               <Textarea
                 id="content"
                 name="content"
                 value={content}
-                onChange={(e) => setContent(e.target.value)}
+                onChange={(e) => {
+                  setContent(e.target.value)
+                  setAiGenerated((prev) => ({ ...prev, content: false }))
+                }}
                 rows={8}
                 required
                 className="mt-2"
@@ -192,6 +246,15 @@ export function PostForm({ post }: PostFormProps) {
               </Button>
             </div>
           </form>
+        </TabsContent>
+
+        <TabsContent value="ai">
+          <AIContentGenerator
+            coverImage={coverImage}
+            galleryImages={galleryImages}
+            existingContent={{ title, excerpt, content }}
+            onApplySuggestion={handleApplySuggestion}
+          />
         </TabsContent>
 
         <TabsContent value="seo">

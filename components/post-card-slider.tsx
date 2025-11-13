@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react"
 import Link from "next/link"
+import Image from "next/image"
 
 interface PostImage {
   id: number
@@ -61,32 +62,41 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
   return (
     <Link
       href={`/posts/${post.id}`}
-      className="group block"
+      className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-2xl"
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
       onTouchStart={() => setIsHovering(true)}
       onTouchEnd={() => setIsHovering(false)}
+      aria-label={`View project: ${post.title}`}
     >
       <div className="relative overflow-hidden rounded-2xl shadow-md hover:shadow-xl transition-shadow bg-white">
         {allImages.length > 0 ? (
           <>
             <div className="relative w-full aspect-[4/5]">
               {allImages.map((image, index) => (
-                <img
+                <Image
                   key={index}
                   src={image || "/placeholder.svg"}
-                  alt={`${post.title} - Image ${index + 1}`}
-                  className={`w-full h-full object-cover transition-opacity duration-500 ${
-                    index === currentImageIndex ? "opacity-100" : "opacity-0 absolute inset-0"
+                  alt={index === 0 ? post.title : `${post.title} - Additional view ${index}`}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                  className={`object-cover transition-opacity duration-500 ${
+                    index === currentImageIndex ? "opacity-100" : "opacity-0"
                   }`}
+                  priority={index === 0}
+                  loading={index === 0 ? "eager" : "lazy"}
                 />
               ))}
             </div>
 
-            {/* Image counter indicator - only show if multiple images */}
             {hasMultipleImages && (
-              <div className="absolute top-3 right-3 bg-black/70 text-white text-xs px-2 py-1 rounded-full">
-                {currentImageIndex + 1} / {allImages.length}
+              <div
+                className="absolute top-3 right-3 bg-black/70 text-white text-xs px-2 py-1 rounded-full"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                <span className="sr-only">Image </span>
+                {currentImageIndex + 1} <span className="sr-only">of</span> / {allImages.length}
               </div>
             )}
           </>
@@ -96,23 +106,26 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
           </div>
         )}
 
-        {/* Overlay with post info */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
           <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
             <h3 className="font-bold text-lg mb-1 line-clamp-2 text-balance">{post.title}</h3>
-            {post.excerpt && <p className="text-sm text-white/90 line-clamp-2">{post.excerpt}</p>}
+            {post.excerpt && <p className="text-sm text-white line-clamp-2">{post.excerpt}</p>}
           </div>
         </div>
 
-        {/* Progress indicator dots - only show if multiple images and hovering */}
         {hasMultipleImages && isHovering && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+          <div
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5"
+            role="status"
+            aria-label="Image progress"
+          >
             {allImages.map((_, index) => (
               <div
                 key={index}
                 className={`w-1.5 h-1.5 rounded-full transition-all ${
                   index === currentImageIndex ? "bg-white w-4" : "bg-white/50"
                 }`}
+                aria-current={index === currentImageIndex ? "true" : "false"}
               />
             ))}
           </div>
