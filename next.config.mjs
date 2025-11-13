@@ -24,10 +24,11 @@ const nextConfig = {
         hostname: '**.public.blob.vercel-storage.com',
       },
     ],
-    minimumCacheTTL: 60,
+    minimumCacheTTL: 31536000, // 1 year
     dangerouslyAllowSVG: true,
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    unoptimized: false,
   },
   async headers() {
     return [

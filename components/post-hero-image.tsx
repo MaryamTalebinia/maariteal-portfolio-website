@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 import { ImageLightbox } from "./image-lightbox"
 
 interface PostHeroImageProps {
@@ -17,12 +18,27 @@ export function PostHeroImage({ image, title, allImages }: PostHeroImageProps) {
       <div
         className="relative w-full h-[70vh] md:h-[85vh] overflow-hidden cursor-pointer group"
         onClick={() => setLightboxOpen(true)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault()
+            setLightboxOpen(true)
+          }
+        }}
+        aria-label="Open full size image"
       >
         {/* Hero image */}
-        <img
+        <Image
           src={image || "/placeholder.svg"}
           alt={title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          fill
+          priority
+          quality={90}
+          sizes="100vw"
+          className="object-cover group-hover:scale-105 transition-transform duration-700"
+          placeholder="blur"
+          blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNlZWUiLz48L3N2Zz4="
         />
 
         {/* Gradient overlay for better text readability */}
