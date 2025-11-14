@@ -161,6 +161,16 @@ export async function initializeDatabase() {
 
     try {
       await sql`
+        ALTER TABLE post_images 
+        ADD COLUMN IF NOT EXISTS alt_text TEXT
+      `
+      console.log("[v0] Added alt_text column to post_images table")
+    } catch (error) {
+      console.log("[v0] alt_text column might already exist:", error)
+    }
+
+    try {
+      await sql`
         ALTER TABLE posts 
         ADD COLUMN IF NOT EXISTS meta_title VARCHAR(255),
         ADD COLUMN IF NOT EXISTS meta_description TEXT,

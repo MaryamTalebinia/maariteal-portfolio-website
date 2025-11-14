@@ -13,7 +13,7 @@ import { SEOEditor } from "@/components/seo-editor"
 import { AIContentGenerator } from "@/components/ai-content-generator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { Sparkles } from "lucide-react"
+import { Sparkles } from 'lucide-react'
 import { ErrorBoundary } from "@/components/error-boundary"
 
 interface Post {
@@ -59,6 +59,9 @@ export function PostForm({ post }: PostFormProps) {
     metaKeywords: post?.meta_keywords || "",
     language: post?.seo_language || "en",
   })
+
+  const [aiSuggestions, setAiSuggestions] = useState<any>(null)
+  const [seoSuggestions, setSeoSuggestions] = useState<any>(null)
 
   const action = post ? updatePostAction : createPostAction
   const [state, formAction, isPending] = useActionState(action, { message: "" })
@@ -130,6 +133,16 @@ export function PostForm({ post }: PostFormProps) {
     } catch (err: any) {
       console.error(`[v0] Error applying suggestion to ${field}:`, err)
     }
+  }
+
+  const handleSeoUpdate = (data: {
+    metaTitle: string
+    metaDescription: string
+    metaKeywords: string
+    language: string
+  }) => {
+    setSeoData(data)
+    console.log("[v0] SEO data updated in parent state:", data)
   }
 
   return (
@@ -266,6 +279,8 @@ export function PostForm({ post }: PostFormProps) {
               galleryImages={galleryImages}
               existingContent={{ title, excerpt, content }}
               onApplySuggestion={handleApplySuggestion}
+              savedSuggestions={aiSuggestions}
+              onSuggestionsChange={setAiSuggestions}
             />
           </ErrorBoundary>
         </TabsContent>
@@ -274,15 +289,17 @@ export function PostForm({ post }: PostFormProps) {
           <SEOEditor
             postId={post?.id}
             initialData={{
-              metaTitle: post?.meta_title || "",
-              metaDescription: post?.meta_description || "",
-              metaKeywords: post?.meta_keywords || "",
-              language: post?.seo_language || "en",
+              metaTitle: seoData.metaTitle || post?.meta_title || "",
+              metaDescription: seoData.metaDescription || post?.meta_description || "",
+              metaKeywords: seoData.metaKeywords || post?.meta_keywords || "",
+              language: seoData.language || post?.seo_language || "en",
             }}
             contentPreview={{ title, excerpt, content }}
             coverImage={coverImage}
             galleryImages={galleryImages}
-            onUpdate={setSeoData}
+            onUpdate={handleSeoUpdate}
+            savedSuggestions={seoSuggestions}
+            onSuggestionsChange={setSeoSuggestions}
           />
         </TabsContent>
       </Tabs>

@@ -4,20 +4,28 @@ import type React from "react"
 
 import { useState } from "react"
 import { Input } from "@/components/ui/input"
-import { X, Plus, GripVertical } from "lucide-react"
+import { X, Plus, GripVertical } from 'lucide-react'
 import Image from "next/image"
 import { ImageBrowser } from "./image-browser"
 import { Button } from "@/components/ui/button"
-import { ImageIcon } from "lucide-react"
+import { ImageIcon } from 'lucide-react'
 
 interface ImageUploadManagerProps {
   images: string[]
   onChange: (images: string[]) => void
+  imageDescriptions?: { [url: string]: string }
+  onDescriptionChange?: (url: string, description: string) => void
 }
 
-export function ImageUploadManager({ images, onChange }: ImageUploadManagerProps) {
+export function ImageUploadManager({ 
+  images, 
+  onChange,
+  imageDescriptions = {},
+  onDescriptionChange
+}: ImageUploadManagerProps) {
   const [uploading, setUploading] = useState(false)
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
+  const [editingIndex, setEditingIndex] = useState<number | null>(null)
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files
@@ -79,33 +87,44 @@ export function ImageUploadManager({ images, onChange }: ImageUploadManagerProps
     <div className="mt-2 space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {images.map((url, index) => (
-          <div
-            key={index}
-            draggable
-            onDragStart={() => handleDragStart(index)}
-            onDragOver={(e) => handleDragOver(e, index)}
-            onDragEnd={handleDragEnd}
-            className={`relative aspect-square rounded-lg overflow-hidden border-2 group cursor-move transition-all ${
-              draggedIndex === index ? "opacity-50 scale-95" : "opacity-100"
-            }`}
-          >
-            <div className="absolute top-2 left-2 z-10 bg-black/50 text-white p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">
-              <GripVertical className="w-4 h-4" />
-            </div>
-
-            <div className="absolute top-2 right-2 z-10 bg-black/70 text-white text-xs px-2 py-1 rounded">
-              {index + 1}
-            </div>
-
-            <Image src={url || "/placeholder.svg"} alt={`Gallery ${index + 1}`} fill className="object-cover" />
-
-            <button
-              type="button"
-              onClick={() => handleRemove(index)}
-              className="absolute bottom-2 right-2 p-1.5 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10"
+          <div key={index} className="space-y-2">
+            <div
+              draggable
+              onDragStart={() => handleDragStart(index)}
+              onDragOver={(e) => handleDragOver(e, index)}
+              onDragEnd={handleDragEnd}
+              className={`relative aspect-square rounded-lg overflow-hidden border-2 group cursor-move transition-all ${
+                draggedIndex === index ? "opacity-50 scale-95" : "opacity-100"
+              }`}
             >
-              <X className="w-3 h-3" />
-            </button>
+              <div className="absolute top-2 left-2 z-10 bg-black/50 text-white p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                <GripVertical className="w-4 h-4" />
+              </div>
+
+              <div className="absolute top-2 right-2 z-10 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                {index + 1}
+              </div>
+
+              <Image src={url || "/placeholder.svg"} alt={imageDescriptions[url] || `Gallery ${index + 1}`} fill className="object-cover" />
+
+              <button
+                type="button"
+                onClick={() => handleRemove(index)}
+                className="absolute bottom-2 right-2 p-1.5 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+
+            {onDescriptionChange && (
+              <Input
+                type="text"
+                placeholder="Image description (alt text)"
+                value={imageDescriptions[url] || ""}
+                onChange={(e) => onDescriptionChange(url, e.target.value)}
+                className="text-xs"
+              />
+            )}
           </div>
         ))}
 

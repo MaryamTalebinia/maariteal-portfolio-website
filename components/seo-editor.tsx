@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Sparkles, Loader2, CheckCircle2, AlertCircle, Save } from "lucide-react"
+import { Sparkles, Loader2, CheckCircle2, AlertCircle, Save } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast"
 
@@ -32,6 +32,8 @@ interface SEOEditorProps {
     metaKeywords: string
     language: string
   }) => void
+  savedSuggestions?: any
+  onSuggestionsChange?: (suggestions: any) => void
 }
 
 export function SEOEditor({
@@ -41,6 +43,8 @@ export function SEOEditor({
   coverImage,
   galleryImages,
   onUpdate,
+  savedSuggestions,
+  onSuggestionsChange,
 }: SEOEditorProps) {
   const { toast } = useToast()
   const [metaTitle, setMetaTitle] = useState(initialData?.metaTitle || "")
@@ -49,13 +53,20 @@ export function SEOEditor({
   const [language, setLanguage] = useState(initialData?.language || "en")
   const [isGenerating, setIsGenerating] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-  const [suggestions, setSuggestions] = useState<any>(null)
+  const [suggestions, setSuggestions] = useState<any>(savedSuggestions || null)
   const [error, setError] = useState("")
+
+  const updateSuggestions = (newSuggestions: any) => {
+    setSuggestions(newSuggestions)
+    if (onSuggestionsChange) {
+      onSuggestionsChange(newSuggestions)
+    }
+  }
 
   const handleGenerateSuggestions = async (service: "openai" | "gemini") => {
     setIsGenerating(true)
     setError("")
-    setSuggestions(null)
+    updateSuggestions(null)
 
     try {
       if (!contentPreview.title || !contentPreview.content) {
@@ -98,7 +109,7 @@ export function SEOEditor({
 
       const data = await response.json()
       console.log(`[v0] Successfully generated SEO suggestions using ${service}`)
-      setSuggestions(data)
+      updateSuggestions(data)
 
       toast({
         title: "Suggestions Generated",

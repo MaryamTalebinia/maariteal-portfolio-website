@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Sparkles, Loader2, Wand2, AlertCircle, CheckCircle2 } from "lucide-react"
+import { Sparkles, Loader2, Wand2, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useToast } from "@/hooks/use-toast"
 
 interface AIContentGeneratorProps {
@@ -16,6 +16,8 @@ interface AIContentGeneratorProps {
     content: string
   }
   onApplySuggestion: (field: "title" | "excerpt" | "content", value: string) => void
+  savedSuggestions?: any
+  onSuggestionsChange?: (suggestions: any) => void
 }
 
 export function AIContentGenerator({
@@ -23,19 +25,28 @@ export function AIContentGenerator({
   galleryImages,
   existingContent,
   onApplySuggestion,
+  savedSuggestions,
+  onSuggestionsChange,
 }: AIContentGeneratorProps) {
   const { toast } = useToast()
   const [isGenerating, setIsGenerating] = useState(false)
-  const [suggestions, setSuggestions] = useState<any>(null)
+  const [suggestions, setSuggestions] = useState<any>(savedSuggestions || null)
   const [error, setError] = useState<string | null>(null)
   const [validationStatus, setValidationStatus] = useState<{
     isValidating: boolean
     message?: string
   }>({ isValidating: false })
 
+  const updateSuggestions = (newSuggestions: any) => {
+    setSuggestions(newSuggestions)
+    if (onSuggestionsChange) {
+      onSuggestionsChange(newSuggestions)
+    }
+  }
+
   const handleGenerate = async (service: "openai" | "gemini") => {
     setIsGenerating(true)
-    setSuggestions(null)
+    updateSuggestions(null)
     setError(null)
     setValidationStatus({ isValidating: true, message: "Validating images..." })
 
@@ -113,7 +124,7 @@ export function AIContentGenerator({
         throw new Error("AI service returned empty suggestions. Please try again.")
       }
 
-      setSuggestions(validatedSuggestions)
+      updateSuggestions(validatedSuggestions)
 
       toast({
         title: "Content Generated",
