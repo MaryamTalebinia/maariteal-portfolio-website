@@ -1,11 +1,11 @@
-import { notFound } from "next/navigation"
+import { notFound } from 'next/navigation'
 import Link from "next/link"
 import { getPostById } from "@/lib/posts"
 import { getSession } from "@/lib/session"
 import { PostGallery } from "@/components/post-gallery"
 import { PostHeroImage } from "@/components/post-hero-image"
 import { Button } from "@/components/ui/button"
-import { ArrowLeft, Edit } from "lucide-react"
+import { ArrowLeft, Edit } from 'lucide-react'
 import type { Metadata } from "next"
 import { generateArticleSchema, generateBreadcrumbSchema, generateImageGallerySchema } from "@/lib/structured-data"
 
@@ -79,12 +79,12 @@ export default async function PostPage({
     notFound()
   }
 
-  const galleryImages = post.images.map((img) => img.image_url)
-  const allImages = [...(post.cover_image ? [post.cover_image] : []), ...galleryImages]
+  const galleryImages = post.images
+  const allImageUrls = [...(post.cover_image ? [post.cover_image] : []), ...post.images.map((img) => img.image_url)]
 
   const articleSchema = generateArticleSchema(post)
   const breadcrumbSchema = generateBreadcrumbSchema(post)
-  const imageGallerySchema = galleryImages.length > 0 ? generateImageGallerySchema(allImages) : null
+  const imageGallerySchema = galleryImages.length > 0 ? generateImageGallerySchema(allImageUrls) : null
 
   return (
     <>
@@ -95,7 +95,7 @@ export default async function PostPage({
       )}
 
       <div className="min-h-screen bg-background">
-        {post.cover_image && <PostHeroImage image={post.cover_image} title={post.title} allImages={allImages} />}
+        {post.cover_image && <PostHeroImage image={post.cover_image} title={post.title} allImages={allImageUrls} />}
 
         <nav className="fixed top-6 left-6 z-30" aria-label="Navigation">
           <Link href="/">

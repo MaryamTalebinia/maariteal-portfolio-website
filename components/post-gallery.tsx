@@ -5,8 +5,17 @@ import Image from "next/image"
 import { ImageLightbox } from "./image-lightbox"
 import { ImageDiagnostics, validateImageUrl } from "@/lib/image-diagnostics"
 
+interface PostImage {
+  id: number
+  post_id: number
+  image_url: string
+  alt_text?: string | null
+  display_order: number
+  created_at: Date
+}
+
 interface PostGalleryProps {
-  images: string[]
+  images: PostImage[]
   coverImage?: string | null
 }
 
@@ -21,18 +30,18 @@ export function PostGallery({ images, coverImage }: PostGalleryProps) {
 
   useEffect(() => {
     images.forEach((image, index) => {
-      const validation = validateImageUrl(image)
+      const validation = validateImageUrl(image.image_url)
       if (!validation.valid) {
-        console.error(`[v0] Invalid gallery image URL at index ${index}:`, validation.error, image)
+        console.error(`[v0] Invalid gallery image URL at index ${index}:`, validation.error, image.image_url)
         setErrorImages((prev) => ({ ...prev, [index]: true }))
         setLoadingImages((prev) => ({ ...prev, [index]: false }))
       } else {
-        diagnostics.startLoading(image)
+        diagnostics.startLoading(image.image_url)
       }
     })
   }, [images])
 
-  const allImages = [...(coverImage ? [coverImage] : []), ...images]
+  const allImageUrls = [...(coverImage ? [coverImage] : []), ...images.map((img) => img.image_url)]
 
   const openLightbox = (index: number) => {
     if (!errorImages[index]) {
@@ -41,13 +50,13 @@ export function PostGallery({ images, coverImage }: PostGalleryProps) {
     }
   }
 
-  const handleImageLoad = (index: number, image: string) => {
-    diagnostics.recordSuccess(image, Date.now())
+  const handleImageLoad = (index: number, imageUrl: string) => {
+    diagnostics.recordSuccess(imageUrl, Date.now())
     setLoadingImages((prev) => ({ ...prev, [index]: false }))
   }
 
-  const handleImageError = (index: number, image: string) => {
-    diagnostics.recordError(image, "Failed to load gallery image")
+  const handleImageError = (index: number, imageUrl: string) => {
+    diagnostics.recordError(imageUrl, "Failed to load gallery image")
     setLoadingImages((prev) => ({ ...prev, [index]: false }))
     setErrorImages((prev) => ({ ...prev, [index]: true }))
   }
@@ -57,7 +66,7 @@ export function PostGallery({ images, coverImage }: PostGalleryProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {images.map((image, index) => (
           <div
-            key={index}
+            key={image.id || index}
             className={`relative aspect-[4/3] overflow-hidden rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 ${
               errorImages[index] ? "cursor-not-allowed" : "cursor-pointer"
             } group`}
@@ -86,16 +95,16 @@ export function PostGallery({ images, coverImage }: PostGalleryProps) {
               </div>
             ) : (
               <Image
-                src={image || "/placeholder.svg"}
-                alt={`Gallery image ${index + 1}`}
+                src={image.image_url || "/placeholder.svg"}
+                alt={image.alt_text || `Gallery image ${index + 1}`}
                 fill
                 quality={85}
                 sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="object-cover group-hover:scale-110 transition-transform duration-500"
                 loading="lazy"
-                onLoad={() => handleImageLoad(index, image)}
-                onError={() => handleImageError(index, image)}
-                unoptimized={image?.includes("/placeholder.svg")}
+                onLoad={() => handleImageLoad(index, image.image_url)}
+                onError={() => handleImageError(index, image.image_url)}
+                unoptimized={image.image_url?.includes("/placeholder.svg")}
               />
             )}
 
@@ -110,7 +119,7 @@ export function PostGallery({ images, coverImage }: PostGalleryProps) {
 
       {lightboxOpen && (
         <ImageLightbox
-          images={allImages}
+          images={allImageUrls}
           currentIndex={currentImageIndex}
           onClose={() => setLightboxOpen(false)}
           onNavigate={setCurrentImageIndex}

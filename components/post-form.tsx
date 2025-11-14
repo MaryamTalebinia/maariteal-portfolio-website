@@ -33,6 +33,7 @@ interface Post {
     image_url: string
     display_order: number
     created_at: Date
+    alt_text?: string
   }>
 }
 
@@ -43,6 +44,12 @@ interface PostFormProps {
 export function PostForm({ post }: PostFormProps) {
   const [coverImage, setCoverImage] = useState(post?.cover_image || "")
   const [galleryImages, setGalleryImages] = useState<string[]>(post?.images?.map((img) => img.image_url) || [])
+  const [imageDescriptions, setImageDescriptions] = useState<{ [url: string]: string }>(
+    post?.images?.reduce((acc, img) => ({
+      ...acc,
+      [img.image_url]: img.alt_text || ""
+    }), {}) || {}
+  )
   const [formKey, setFormKey] = useState(0)
 
   const [title, setTitle] = useState(post?.title || "")
@@ -80,6 +87,7 @@ export function PostForm({ post }: PostFormProps) {
     if (!post) {
       setCoverImage("")
       setGalleryImages([])
+      setImageDescriptions({})
       setTitle("")
       setExcerpt("")
       setContent("")
@@ -97,6 +105,7 @@ export function PostForm({ post }: PostFormProps) {
       const timer = setTimeout(() => {
         setCoverImage("")
         setGalleryImages([])
+        setImageDescriptions({})
         setTitle("")
         setExcerpt("")
         setContent("")
@@ -169,6 +178,7 @@ export function PostForm({ post }: PostFormProps) {
             {post && <input type="hidden" name="id" value={post.id} />}
             <input type="hidden" name="coverImage" value={coverImage} />
             <input type="hidden" name="galleryImages" value={JSON.stringify(galleryImages)} />
+            <input type="hidden" name="imageDescriptions" value={JSON.stringify(imageDescriptions)} />
             <input type="hidden" name="metaTitle" value={seoData.metaTitle} />
             <input type="hidden" name="metaDescription" value={seoData.metaDescription} />
             <input type="hidden" name="metaKeywords" value={seoData.metaKeywords} />
@@ -251,7 +261,17 @@ export function PostForm({ post }: PostFormProps) {
 
             <div>
               <Label>Gallery Images</Label>
-              <ImageUploadManager images={galleryImages} onChange={setGalleryImages} />
+              <ImageUploadManager 
+                images={galleryImages} 
+                onChange={setGalleryImages}
+                imageDescriptions={imageDescriptions}
+                onDescriptionChange={(url, description) => {
+                  setImageDescriptions(prev => ({
+                    ...prev,
+                    [url]: description
+                  }))
+                }}
+              />
             </div>
 
             <div className="flex items-center gap-3">

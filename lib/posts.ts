@@ -20,6 +20,7 @@ export interface PostImage {
   id: number
   post_id: number
   image_url: string
+  alt_text?: string | null
   display_order: number
   created_at: Date
 }
@@ -102,6 +103,7 @@ export async function createPost(data: {
   coverImage: string
   published: boolean
   images: string[]
+  imageDescriptions?: { [url: string]: string }
   meta_title?: string | null
   meta_description?: string | null
   meta_keywords?: string | null
@@ -122,11 +124,12 @@ export async function createPost(data: {
 
   const postId = result[0].id
 
-  // Insert gallery images
   for (let i = 0; i < data.images.length; i++) {
+    const imageUrl = data.images[i]
+    const altText = data.imageDescriptions?.[imageUrl] || null
     await sql`
-      INSERT INTO post_images (post_id, image_url, display_order)
-      VALUES (${postId}, ${data.images[i]}, ${i})
+      INSERT INTO post_images (post_id, image_url, alt_text, display_order)
+      VALUES (${postId}, ${imageUrl}, ${altText}, ${i})
     `
   }
 
@@ -142,6 +145,7 @@ export async function updatePost(
     coverImage: string
     published: boolean
     images: string[]
+    imageDescriptions?: { [url: string]: string }
     meta_title?: string | null
     meta_description?: string | null
     meta_keywords?: string | null
@@ -168,11 +172,12 @@ export async function updatePost(
   // Delete existing images
   await sql`DELETE FROM post_images WHERE post_id = ${id}`
 
-  // Insert new images
   for (let i = 0; i < data.images.length; i++) {
+    const imageUrl = data.images[i]
+    const altText = data.imageDescriptions?.[imageUrl] || null
     await sql`
-      INSERT INTO post_images (post_id, image_url, display_order)
-      VALUES (${id}, ${data.images[i]}, ${i})
+      INSERT INTO post_images (post_id, image_url, alt_text, display_order)
+      VALUES (${id}, ${imageUrl}, ${altText}, ${i})
     `
   }
 }
@@ -312,8 +317,8 @@ export async function duplicatePost(id: number): Promise<(Post & { images: PostI
   // Duplicate gallery images
   for (let i = 0; i < originalPost.images.length; i++) {
     await sql`
-      INSERT INTO post_images (post_id, image_url, display_order)
-      VALUES (${newPostId}, ${originalPost.images[i].image_url}, ${i})
+      INSERT INTO post_images (post_id, image_url, alt_text, display_order)
+      VALUES (${newPostId}, ${originalPost.images[i].image_url}, ${originalPost.images[i].alt_text}, ${i})
     `
   }
 

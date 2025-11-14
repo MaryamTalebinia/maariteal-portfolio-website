@@ -2,7 +2,7 @@
 
 import { createPost, updatePost, deletePost, batchUpdatePostOrder, duplicatePost } from "@/lib/posts"
 import { revalidatePath } from "next/cache"
-import { redirect } from "next/navigation"
+import { redirect } from 'next/navigation'
 
 export async function createPostAction(prevState: any, formData: FormData) {
   console.log("[v0] Creating new post...")
@@ -15,6 +15,9 @@ export async function createPostAction(prevState: any, formData: FormData) {
     const published = formData.get("published") === "on"
     const galleryImagesJson = formData.get("galleryImages") as string
     const images = galleryImagesJson ? JSON.parse(galleryImagesJson) : []
+    
+    const imageDescriptionsJson = formData.get("imageDescriptions") as string
+    const imageDescriptions = imageDescriptionsJson ? JSON.parse(imageDescriptionsJson) : {}
 
     const metaTitle = formData.get("metaTitle") as string
     const metaDescription = formData.get("metaDescription") as string
@@ -30,6 +33,7 @@ export async function createPostAction(prevState: any, formData: FormData) {
       coverImage,
       published,
       images,
+      imageDescriptions,
       meta_title: metaTitle || null,
       meta_description: metaDescription || null,
       meta_keywords: metaKeywords || null,
@@ -59,6 +63,9 @@ export async function updatePostAction(prevState: any, formData: FormData) {
     const galleryImagesJson = formData.get("galleryImages") as string
     const images = galleryImagesJson ? JSON.parse(galleryImagesJson) : []
 
+    const imageDescriptionsJson = formData.get("imageDescriptions") as string
+    const imageDescriptions = imageDescriptionsJson ? JSON.parse(imageDescriptionsJson) : {}
+
     const metaTitle = formData.get("metaTitle") as string
     const metaDescription = formData.get("metaDescription") as string
     const metaKeywords = formData.get("metaKeywords") as string
@@ -71,6 +78,7 @@ export async function updatePostAction(prevState: any, formData: FormData) {
       coverImage,
       published,
       images,
+      imageDescriptions,
       meta_title: metaTitle || null,
       meta_description: metaDescription || null,
       meta_keywords: metaKeywords || null,
