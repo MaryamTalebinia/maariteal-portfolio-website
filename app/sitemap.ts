@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next"
 import { getAllPosts } from "@/lib/posts"
 
-// Helper function to ensure URL has protocol
 function getSiteUrl(): string {
   const envUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://maariteal.com"
 
@@ -15,7 +14,6 @@ function getSiteUrl(): string {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl()
 
-  // Get all published posts
   const posts = await getAllPosts()
 
   const postEntries: MetadataRoute.Sitemap = posts.map((post) => ({
