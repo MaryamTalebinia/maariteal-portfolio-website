@@ -13,8 +13,9 @@ import { SEOEditor } from "@/components/seo-editor"
 import { AIContentGenerator } from "@/components/ai-content-generator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { Sparkles } from 'lucide-react'
+import { Sparkles, Eye } from 'lucide-react'
 import { ErrorBoundary } from "@/components/error-boundary"
+import { PostPreview } from "@/components/post-preview"
 
 interface Post {
   id: number
@@ -169,6 +170,10 @@ export function PostForm({ post }: PostFormProps) {
       <Tabs defaultValue="content" className="space-y-6">
         <TabsList>
           <TabsTrigger value="content">Content</TabsTrigger>
+          <TabsTrigger value="preview">
+            <Eye className="h-4 w-4 mr-2" />
+            Preview
+          </TabsTrigger>
           <TabsTrigger value="ai">AI Generator</TabsTrigger>
           <TabsTrigger value="seo">SEO</TabsTrigger>
         </TabsList>
@@ -290,6 +295,17 @@ export function PostForm({ post }: PostFormProps) {
               </Button>
             </div>
           </form>
+        </TabsContent>
+
+        <TabsContent value="preview">
+          <PostPreview
+            title={title || "Untitled Post"}
+            excerpt={excerpt || "No excerpt provided"}
+            content={content || "No content yet"}
+            coverImage={coverImage}
+            galleryImages={galleryImages}
+            published={post?.published || false}
+          />
         </TabsContent>
 
         <TabsContent value="ai">

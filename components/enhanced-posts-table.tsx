@@ -6,7 +6,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { deletePostAction, reorderPostsAction, duplicatePostAction } from "@/app/admin/dashboard/actions"
-import { Search, GripVertical, ChevronLeft, ChevronRight, Copy } from "lucide-react"
+import { Search, GripVertical, ChevronLeft, ChevronRight, Copy, Eye } from 'lucide-react'
 import {
   DndContext,
   closestCenter,
@@ -77,7 +77,9 @@ function SortablePostRow({
       </td>
       <td className="p-4">
         <div>
-          <div className="font-medium">{post.title}</div>
+          <Link href={`/posts/${post.id}`} target="_blank" className="font-medium hover:underline">
+            {post.title}
+          </Link>
           <div className="text-sm text-muted-foreground line-clamp-1">{post.excerpt}</div>
         </div>
       </td>
@@ -93,6 +95,11 @@ function SortablePostRow({
       <td className="p-4 text-sm text-muted-foreground">{new Date(post.created_at).toLocaleDateString()}</td>
       <td className="p-4">
         <div className="flex items-center justify-end gap-2">
+          <Link href={`/posts/${post.id}`} target="_blank">
+            <Button variant="ghost" size="sm" title="View post">
+              <Eye className="h-4 w-4" />
+            </Button>
+          </Link>
           <Button
             variant="outline"
             size="sm"
