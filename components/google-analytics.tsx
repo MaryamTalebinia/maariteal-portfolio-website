@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, Suspense } from "react"
 import { usePathname, useSearchParams } from 'next/navigation'
 import Script from "next/script"
 
-export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
+function GoogleAnalyticsTracking({ measurementId }: { measurementId: string }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
@@ -17,6 +17,10 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
     }
   }, [pathname, searchParams, measurementId])
 
+  return null
+}
+
+export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
   return (
     <>
       <Script
@@ -39,6 +43,9 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
           `,
         }}
       />
+      <Suspense fallback={null}>
+        <GoogleAnalyticsTracking measurementId={measurementId} />
+      </Suspense>
     </>
   )
 }
