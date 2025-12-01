@@ -1,8 +1,8 @@
 "use server"
 
-import { createPost, updatePost, deletePost, batchUpdatePostOrder, duplicatePost } from "@/lib/posts"
+import { createPost, updatePost, deletePost, batchUpdatePostOrder, duplicatePost, updatePostOrder } from "@/lib/posts"
 import { revalidatePath } from "next/cache"
-import { redirect } from 'next/navigation'
+import { redirect } from "next/navigation"
 
 export async function createPostAction(prevState: any, formData: FormData) {
   console.log("[v0] Creating new post...")
@@ -15,7 +15,7 @@ export async function createPostAction(prevState: any, formData: FormData) {
     const published = formData.get("published") === "on"
     const galleryImagesJson = formData.get("galleryImages") as string
     const images = galleryImagesJson ? JSON.parse(galleryImagesJson) : []
-    
+
     const imageDescriptionsJson = formData.get("imageDescriptions") as string
     const imageDescriptions = imageDescriptionsJson ? JSON.parse(imageDescriptionsJson) : {}
 
@@ -109,17 +109,29 @@ export async function deletePostAction(postId: number) {
 
 export async function reorderPostsAction(postIds: number[]) {
   try {
-    console.log("[v0] Reordering posts with IDs:", postIds)
     await batchUpdatePostOrder(postIds)
 
     revalidatePath("/admin/dashboard", "page")
     revalidatePath("/", "page")
 
-    console.log("[v0] Posts reordered successfully")
     return { success: true }
   } catch (error) {
     console.error("[v0] Reorder posts error:", error)
-    return { error: "Failed to reorder posts" }
+    return { success: false, error: "Failed to reorder posts" }
+  }
+}
+
+export async function updatePostOrderAction(postId: number, newOrder: number) {
+  try {
+    await updatePostOrder(postId, newOrder)
+
+    revalidatePath("/admin/dashboard", "page")
+    revalidatePath("/", "page")
+
+    return { success: true }
+  } catch (error) {
+    console.error("[v0] Update post order error:", error)
+    return { success: false, error: "Failed to update post order" }
   }
 }
 

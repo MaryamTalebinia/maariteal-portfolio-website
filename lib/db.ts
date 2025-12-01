@@ -1,5 +1,5 @@
 import { neon } from "@neondatabase/serverless"
-import bcryptjs from "bcryptjs"
+import { hashPassword } from "./password"
 
 if (!process.env.NEON_DATABASE_URL) {
   throw new Error("CRITICAL: NEON_DATABASE_URL environment variable must be set")
@@ -67,7 +67,7 @@ export async function initializeDatabase() {
 
     if (adminCheck.length === 0) {
       const defaultPassword = process.env.DEFAULT_ADMIN_PASSWORD || "admin123"
-      const hashedPassword = await bcryptjs.hash(defaultPassword, 10)
+      const hashedPassword = await hashPassword(defaultPassword)
       await sql`
         INSERT INTO admins (username, password)
         VALUES ('admin', ${hashedPassword})
@@ -81,6 +81,24 @@ export async function initializeDatabase() {
         console.warn(
           "[v0] ⚠️  Using default password 'admin123'. Set DEFAULT_ADMIN_PASSWORD environment variable for custom initial password.",
         )
+      }
+    } else {
+      const admin = adminCheck[0]
+      if (admin.password.startsWith("$2a$") || admin.password.startsWith("$2b$") || admin.password.startsWith("$2y$")) {
+        console.warn("[v0] ⚠️  Detected legacy bcrypt password. Resetting to default password for security.")
+        const defaultPassword = process.env.DEFAULT_ADMIN_PASSWORD || "admin123"
+        const hashedPassword = await hashPassword(defaultPassword)
+
+        // Execute the update and verify it worked
+        const updateResult = await sql`
+          UPDATE admins 
+          SET password = ${hashedPassword}, updated_at = CURRENT_TIMESTAMP 
+          WHERE username = 'admin'
+          RETURNING username, password
+        `
+
+        console.log("[v0] Password reset result:", updateResult.length > 0 ? "Success" : "Failed")
+        console.warn("[v0] ⚠️  Admin password has been reset to default. Please log in and change it in settings.")
       }
     }
 

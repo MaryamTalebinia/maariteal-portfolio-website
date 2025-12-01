@@ -5,8 +5,13 @@ import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { deletePostAction, reorderPostsAction, duplicatePostAction } from "@/app/admin/dashboard/actions"
-import { Search, GripVertical, ChevronLeft, ChevronRight, Copy, Eye } from 'lucide-react'
+import {
+  deletePostAction,
+  reorderPostsAction,
+  duplicatePostAction,
+  updatePostOrderAction,
+} from "@/app/admin/dashboard/actions"
+import { Search, GripVertical, ChevronLeft, ChevronRight, Copy, Eye } from "lucide-react"
 import {
   DndContext,
   closestCenter,
@@ -19,6 +24,7 @@ import {
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
+import { ADMIN_POSTS_PER_PAGE } from "@/lib/constants"
 
 interface Post {
   id: number
@@ -32,22 +38,24 @@ interface Post {
   images: { id: number; image_url: string }[]
 }
 
-const ITEMS_PER_PAGE = 10
-
 function SortablePostRow({
   post,
   onDelete,
   onDuplicate,
+  onOrderChange,
   deletingId,
   duplicatingId,
 }: {
   post: Post
   onDelete: (id: number) => void
   onDuplicate: (id: number) => void
+  onOrderChange: (id: number, newOrder: number) => void
   deletingId: number | null
   duplicatingId: number | null
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: post.id })
+  const [orderValue, setOrderValue] = useState(post.display_order.toString())
+  const [isEditingOrder, setIsEditingOrder] = useState(false)
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -57,12 +65,49 @@ function SortablePostRow({
 
   const thumbnail = post.cover_image || (post.images.length > 0 ? post.images[0].image_url : null)
 
+  const handleOrderSubmit = () => {
+    const newOrder = Number.parseInt(orderValue, 10)
+    if (!isNaN(newOrder) && newOrder !== post.display_order) {
+      onOrderChange(post.id, newOrder)
+    } else {
+      setOrderValue(post.display_order.toString())
+    }
+    setIsEditingOrder(false)
+  }
+
   return (
     <tr ref={setNodeRef} style={style} className="border-b last:border-0 hover:bg-muted/30">
       <td className="p-4">
         <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing">
           <GripVertical className="h-5 w-5 text-muted-foreground" />
         </div>
+      </td>
+      <td className="p-4">
+        {isEditingOrder ? (
+          <Input
+            type="number"
+            value={orderValue}
+            onChange={(e) => setOrderValue(e.target.value)}
+            onBlur={handleOrderSubmit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleOrderSubmit()
+              if (e.key === "Escape") {
+                setOrderValue(post.display_order.toString())
+                setIsEditingOrder(false)
+              }
+            }}
+            className="w-16 h-8 text-center"
+            autoFocus
+          />
+        ) : (
+          <button
+            onClick={() => setIsEditingOrder(true)}
+            className="w-12 h-8 rounded border bg-muted/50 hover:bg-muted text-sm font-medium flex items-center justify-center"
+            title="Click to edit order"
+          >
+            {post.display_order}
+          </button>
+        )}
       </td>
       <td className="p-4">
         {thumbnail ? (
@@ -107,14 +152,7 @@ function SortablePostRow({
             disabled={duplicatingId === post.id}
             title="Duplicate post"
           >
-            {duplicatingId === post.id ? (
-              "Duplicating..."
-            ) : (
-              <>
-                <Copy className="h-4 w-4 mr-1" />
-                Duplicate
-              </>
-            )}
+            {duplicatingId === post.id ? "..." : <Copy className="h-4 w-4" />}
           </Button>
           <Link href={`/admin/dashboard/edit/${post.id}`}>
             <Button variant="outline" size="sm">
@@ -122,7 +160,7 @@ function SortablePostRow({
             </Button>
           </Link>
           <Button variant="destructive" size="sm" onClick={() => onDelete(post.id)} disabled={deletingId === post.id}>
-            {deletingId === post.id ? "Deleting..." : "Delete"}
+            {deletingId === post.id ? "..." : "Delete"}
           </Button>
         </div>
       </td>
@@ -157,10 +195,10 @@ export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
     )
   }, [posts, searchQuery])
 
-  const totalPages = Math.ceil(filteredPosts.length / ITEMS_PER_PAGE)
+  const totalPages = Math.ceil(filteredPosts.length / ADMIN_POSTS_PER_PAGE)
   const paginatedPosts = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
-    return filteredPosts.slice(startIndex, startIndex + ITEMS_PER_PAGE)
+    const startIndex = (currentPage - 1) * ADMIN_POSTS_PER_PAGE
+    return filteredPosts.slice(startIndex, startIndex + ADMIN_POSTS_PER_PAGE)
   }, [filteredPosts, currentPage])
 
   async function handleDelete(id: number) {
@@ -181,60 +219,59 @@ export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
     setDuplicatingId(null)
   }
 
+  async function handleOrderChange(id: number, newOrder: number) {
+    setIsReordering(true)
+
+    // Update local state immediately
+    setPosts((prev) => {
+      const updated = prev.map((p) => (p.id === id ? { ...p, display_order: newOrder } : p))
+      // Re-sort by display_order
+      return updated.sort((a, b) => a.display_order - b.display_order)
+    })
+
+    // Save to server
+    const result = await updatePostOrderAction(id, newOrder)
+    if (!result.success) {
+      // Revert on error
+      setPosts(initialPosts)
+    }
+
+    setIsReordering(false)
+  }
+
   async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
 
     if (!over || active.id === over.id) return
 
-    console.log("[v0] Drag end - active:", active.id, "over:", over.id)
-
-    // Find indices in the filtered posts array (not paginated, but filtered)
     const oldIndex = filteredPosts.findIndex((p) => p.id === active.id)
     const newIndex = filteredPosts.findIndex((p) => p.id === over.id)
 
-    console.log("[v0] Old index:", oldIndex, "New index:", newIndex)
+    if (oldIndex === -1 || newIndex === -1) return
 
-    if (oldIndex === -1 || newIndex === -1) {
-      console.error("[v0] Could not find post indices")
-      return
-    }
-
-    // Reorder the filtered posts
     const reorderedFiltered = arrayMove(filteredPosts, oldIndex, newIndex)
 
-    // If we're searching, we need to maintain the original posts array
-    // but update the order based on the filtered reorder
     let newPosts: typeof posts
     if (searchQuery.trim()) {
-      // Create a map of post IDs to their new order
       const orderMap = new Map(reorderedFiltered.map((post, index) => [post.id, index]))
-
-      // Sort all posts, putting filtered posts in their new order and keeping others at the end
       newPosts = [...posts].sort((a, b) => {
         const aOrder = orderMap.get(a.id)
         const bOrder = orderMap.get(b.id)
-
-        if (aOrder !== undefined && bOrder !== undefined) {
-          return aOrder - bOrder
-        }
+        if (aOrder !== undefined && bOrder !== undefined) return aOrder - bOrder
         if (aOrder !== undefined) return -1
         if (bOrder !== undefined) return 1
         return 0
       })
     } else {
-      // No search filter, just reorder normally
       newPosts = reorderedFiltered
     }
 
-    setPosts(newPosts)
+    const updatedPosts = newPosts.map((p, index) => ({ ...p, display_order: index + 1 }))
+    setPosts(updatedPosts)
 
     setIsReordering(true)
-    const postIds = newPosts.map((p) => p.id)
-    console.log("[v0] Saving new order:", postIds)
-
-    const result = await reorderPostsAction(postIds)
-    console.log("[v0] Reorder result:", result)
-
+    const postIds = updatedPosts.map((p) => p.id)
+    await reorderPostsAction(postIds)
     setIsReordering(false)
   }
 
@@ -273,11 +310,12 @@ export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
             <thead className="bg-muted/50 border-b">
               <tr>
                 <th className="text-left p-4 font-medium w-12"></th>
+                <th className="text-left p-4 font-medium w-16">Order</th>
                 <th className="text-left p-4 font-medium w-20">Preview</th>
                 <th className="text-left p-4 font-medium">Title</th>
                 <th className="text-left p-4 font-medium w-28">Status</th>
                 <th className="text-left p-4 font-medium w-32">Created</th>
-                <th className="text-right p-4 font-medium w-64">Actions</th>
+                <th className="text-right p-4 font-medium w-48">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -288,6 +326,7 @@ export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
                     post={post}
                     onDelete={handleDelete}
                     onDuplicate={handleDuplicate}
+                    onOrderChange={handleOrderChange}
                     deletingId={deletingId}
                     duplicatingId={duplicatingId}
                   />
@@ -298,12 +337,18 @@ export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
         </DndContext>
       </div>
 
-      {totalPages > 1 && (
-        <div className="p-4 border-t bg-muted/30 flex items-center justify-between">
-          <div className="text-sm text-muted-foreground">
-            Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1} to{" "}
-            {Math.min(currentPage * ITEMS_PER_PAGE, filteredPosts.length)} of {filteredPosts.length} posts
-          </div>
+      <div className="p-4 border-t bg-muted/30 flex items-center justify-between">
+        <div className="text-sm text-muted-foreground">
+          {filteredPosts.length > 0 ? (
+            <>
+              Showing {(currentPage - 1) * ADMIN_POSTS_PER_PAGE + 1} to{" "}
+              {Math.min(currentPage * ADMIN_POSTS_PER_PAGE, filteredPosts.length)} of {filteredPosts.length} posts
+            </>
+          ) : (
+            "No posts found"
+          )}
+        </div>
+        {totalPages > 1 && (
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -327,8 +372,8 @@ export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }
