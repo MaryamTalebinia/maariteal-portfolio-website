@@ -40,22 +40,29 @@ export async function POST(request: Request) {
     if (generateBoth) {
       console.log(`[v0] Generating both content and SEO suggestions...`)
 
+      const contentForSEO = {
+        title: existingContent?.title || "",
+        excerpt: existingContent?.excerpt || "",
+        content: existingContent?.content || "",
+      }
+
+      const imagesForSEO = {
+        coverImage: images?.coverImage,
+        galleryImages: images?.galleryImages || [],
+      }
+
+      console.log(`[v0] Content for SEO:`, contentForSEO)
+      console.log(`[v0] Images for SEO:`, imagesForSEO)
+
       const [contentSuggestions, seoSuggestions] = await Promise.all([
         generateContentSuggestions(service, images, existingContent),
-        generateSEOSuggestions(
-          service,
-          existingContent?.title || "",
-          existingContent?.excerpt || "",
-          existingContent?.content || "",
-          images?.coverImage,
-          images?.galleryImages || [],
-        ),
+        generateSEOSuggestions(service, contentForSEO, imagesForSEO),
       ])
 
       const unifiedSuggestions = {
         ...contentSuggestions,
         ...seoSuggestions,
-        seoScore: seoSuggestions.seoScore || 70,
+        seoScore: seoSuggestions.contentScore || 70,
       }
 
       console.log(`[v0] Successfully generated unified suggestions`)
