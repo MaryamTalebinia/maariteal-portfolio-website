@@ -9,13 +9,13 @@ import { Switch } from "@/components/ui/switch"
 import { createPostAction, updatePostAction } from "@/app/admin/dashboard/actions"
 import { CoverImageSelector } from "@/components/cover-image-selector"
 import { ImageUploadManager } from "@/components/image-upload-manager"
-import { SEOEditor } from "@/components/seo-editor"
-import { AIContentGenerator } from "@/components/ai-content-generator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { Sparkles, Eye } from 'lucide-react'
+import { Sparkles, Eye } from "lucide-react"
 import { ErrorBoundary } from "@/components/error-boundary"
 import { PostPreview } from "@/components/post-preview"
+import { UnifiedAIGenerator } from "@/components/unified-ai-generator"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 interface Post {
   id: number
@@ -46,10 +46,13 @@ export function PostForm({ post }: PostFormProps) {
   const [coverImage, setCoverImage] = useState(post?.cover_image || "")
   const [galleryImages, setGalleryImages] = useState<string[]>(post?.images?.map((img) => img.image_url) || [])
   const [imageDescriptions, setImageDescriptions] = useState<{ [url: string]: string }>(
-    post?.images?.reduce((acc, img) => ({
-      ...acc,
-      [img.image_url]: img.alt_text || ""
-    }), {}) || {}
+    post?.images?.reduce(
+      (acc, img) => ({
+        ...acc,
+        [img.image_url]: img.alt_text || "",
+      }),
+      {},
+    ) || {},
   )
   const [formKey, setFormKey] = useState(0)
 
@@ -169,13 +172,15 @@ export function PostForm({ post }: PostFormProps) {
 
       <Tabs defaultValue="content" className="space-y-6">
         <TabsList>
-          <TabsTrigger value="content">Content</TabsTrigger>
+          <TabsTrigger value="content">Content & SEO</TabsTrigger>
           <TabsTrigger value="preview">
             <Eye className="h-4 w-4 mr-2" />
             Preview
           </TabsTrigger>
-          <TabsTrigger value="ai">AI Generator</TabsTrigger>
-          <TabsTrigger value="seo">SEO</TabsTrigger>
+          <TabsTrigger value="ai">
+            <Sparkles className="h-4 w-4 mr-2" />
+            AI Generator
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="content">
@@ -189,94 +194,180 @@ export function PostForm({ post }: PostFormProps) {
             <input type="hidden" name="metaKeywords" value={seoData.metaKeywords} />
             <input type="hidden" name="seoLanguage" value={seoData.language} />
 
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <Label htmlFor="title">Title</Label>
-                {aiGenerated.title && (
-                  <Badge variant="secondary" className="gap-1 text-xs">
-                    <Sparkles className="h-3 w-3" />
-                    AI Generated
-                  </Badge>
-                )}
+            {/* Content Section */}
+            <div className="space-y-6 pb-6 border-b">
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Post Content</h3>
               </div>
-              <Input
-                id="title"
-                name="title"
-                value={title}
-                onChange={(e) => {
-                  setTitle(e.target.value)
-                  setAiGenerated((prev) => ({ ...prev, title: false }))
-                }}
-                required
-                className="mt-2"
-              />
-            </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <Label htmlFor="excerpt">Excerpt</Label>
-                {aiGenerated.excerpt && (
-                  <Badge variant="secondary" className="gap-1 text-xs">
-                    <Sparkles className="h-3 w-3" />
-                    AI Generated
-                  </Badge>
-                )}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <Label htmlFor="title">Title</Label>
+                  {aiGenerated.title && (
+                    <Badge variant="secondary" className="gap-1 text-xs">
+                      <Sparkles className="h-3 w-3" />
+                      AI Generated
+                    </Badge>
+                  )}
+                </div>
+                <Input
+                  id="title"
+                  name="title"
+                  value={title}
+                  onChange={(e) => {
+                    setTitle(e.target.value)
+                    setAiGenerated((prev) => ({ ...prev, title: false }))
+                  }}
+                  required
+                  className="mt-2"
+                />
               </div>
-              <Textarea
-                id="excerpt"
-                name="excerpt"
-                value={excerpt}
-                onChange={(e) => {
-                  setExcerpt(e.target.value)
-                  setAiGenerated((prev) => ({ ...prev, excerpt: false }))
-                }}
-                rows={2}
-                className="mt-2"
-              />
-            </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <Label htmlFor="content">Content</Label>
-                {aiGenerated.content && (
-                  <Badge variant="secondary" className="gap-1 text-xs">
-                    <Sparkles className="h-3 w-3" />
-                    AI Generated
-                  </Badge>
-                )}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <Label htmlFor="excerpt">Excerpt</Label>
+                  {aiGenerated.excerpt && (
+                    <Badge variant="secondary" className="gap-1 text-xs">
+                      <Sparkles className="h-3 w-3" />
+                      AI Generated
+                    </Badge>
+                  )}
+                </div>
+                <Textarea
+                  id="excerpt"
+                  name="excerpt"
+                  value={excerpt}
+                  onChange={(e) => {
+                    setExcerpt(e.target.value)
+                    setAiGenerated((prev) => ({ ...prev, excerpt: false }))
+                  }}
+                  rows={2}
+                  className="mt-2"
+                />
               </div>
-              <Textarea
-                id="content"
-                name="content"
-                value={content}
-                onChange={(e) => {
-                  setContent(e.target.value)
-                  setAiGenerated((prev) => ({ ...prev, content: false }))
-                }}
-                rows={8}
-                required
-                className="mt-2"
-              />
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <Label htmlFor="content">Content</Label>
+                  {aiGenerated.content && (
+                    <Badge variant="secondary" className="gap-1 text-xs">
+                      <Sparkles className="h-3 w-3" />
+                      AI Generated
+                    </Badge>
+                  )}
+                </div>
+                <Textarea
+                  id="content"
+                  name="content"
+                  value={content}
+                  onChange={(e) => {
+                    setContent(e.target.value)
+                    setAiGenerated((prev) => ({ ...prev, content: false }))
+                  }}
+                  rows={8}
+                  required
+                  className="mt-2"
+                />
+              </div>
+
+              <div>
+                <Label>Cover Image</Label>
+                <CoverImageSelector value={coverImage} onChange={setCoverImage} />
+              </div>
+
+              <div>
+                <Label>Gallery Images</Label>
+                <ImageUploadManager
+                  images={galleryImages}
+                  onChange={setGalleryImages}
+                  imageDescriptions={imageDescriptions}
+                  onDescriptionChange={(url, description) => {
+                    setImageDescriptions((prev) => ({
+                      ...prev,
+                      [url]: description,
+                    }))
+                  }}
+                />
+              </div>
             </div>
 
-            <div>
-              <Label>Cover Image</Label>
-              <CoverImageSelector value={coverImage} onChange={setCoverImage} />
-            </div>
+            {/* SEO Section */}
+            <div className="space-y-6 pb-6 border-b">
+              <div>
+                <h3 className="text-lg font-semibold mb-4">SEO Settings</h3>
+              </div>
 
-            <div>
-              <Label>Gallery Images</Label>
-              <ImageUploadManager 
-                images={galleryImages} 
-                onChange={setGalleryImages}
-                imageDescriptions={imageDescriptions}
-                onDescriptionChange={(url, description) => {
-                  setImageDescriptions(prev => ({
-                    ...prev,
-                    [url]: description
-                  }))
-                }}
-              />
+              <div>
+                <Label htmlFor="seo-language">Language</Label>
+                <Select
+                  value={seoData.language}
+                  onValueChange={(value) => setSeoData((prev) => ({ ...prev, language: value }))}
+                >
+                  <SelectTrigger id="seo-language" className="mt-2">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="en">English</SelectItem>
+                    <SelectItem value="es">Spanish</SelectItem>
+                    <SelectItem value="fr">French</SelectItem>
+                    <SelectItem value="de">German</SelectItem>
+                    <SelectItem value="it">Italian</SelectItem>
+                    <SelectItem value="pt">Portuguese</SelectItem>
+                    <SelectItem value="zh">Chinese</SelectItem>
+                    <SelectItem value="ja">Japanese</SelectItem>
+                    <SelectItem value="ko">Korean</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <Label htmlFor="meta-title">Meta Title</Label>
+                  <span
+                    className={`text-xs ${seoData.metaTitle.length > 60 ? "text-red-500" : "text-muted-foreground"}`}
+                  >
+                    {seoData.metaTitle.length}/60
+                  </span>
+                </div>
+                <Input
+                  id="meta-title"
+                  value={seoData.metaTitle}
+                  onChange={(e) => setSeoData((prev) => ({ ...prev, metaTitle: e.target.value }))}
+                  placeholder="Engaging title for search results"
+                  maxLength={70}
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <Label htmlFor="meta-description">Meta Description</Label>
+                  <span
+                    className={`text-xs ${seoData.metaDescription.length > 160 ? "text-red-500" : "text-muted-foreground"}`}
+                  >
+                    {seoData.metaDescription.length}/160
+                  </span>
+                </div>
+                <Textarea
+                  id="meta-description"
+                  value={seoData.metaDescription}
+                  onChange={(e) => setSeoData((prev) => ({ ...prev, metaDescription: e.target.value }))}
+                  placeholder="Brief description that appears in search results"
+                  rows={3}
+                  maxLength={200}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="meta-keywords">Keywords</Label>
+                <Input
+                  id="meta-keywords"
+                  value={seoData.metaKeywords}
+                  onChange={(e) => setSeoData((prev) => ({ ...prev, metaKeywords: e.target.value }))}
+                  placeholder="keyword1, keyword2, keyword3"
+                  className="mt-2"
+                />
+                <p className="text-xs text-muted-foreground mt-1">Comma-separated list of relevant keywords</p>
+              </div>
             </div>
 
             <div className="flex items-center gap-3">
@@ -310,33 +401,25 @@ export function PostForm({ post }: PostFormProps) {
 
         <TabsContent value="ai">
           <ErrorBoundary>
-            <AIContentGenerator
+            <UnifiedAIGenerator
               coverImage={coverImage}
               galleryImages={galleryImages}
               existingContent={{ title, excerpt, content }}
-              onApplySuggestion={handleApplySuggestion}
+              existingSEO={seoData}
+              onApplyContentSuggestion={handleApplySuggestion}
+              onApplySEOSuggestion={(field, value) => {
+                if (field === "metaTitle") {
+                  setSeoData((prev) => ({ ...prev, metaTitle: value }))
+                } else if (field === "metaDescription") {
+                  setSeoData((prev) => ({ ...prev, metaDescription: value }))
+                } else if (field === "metaKeywords") {
+                  setSeoData((prev) => ({ ...prev, metaKeywords: value }))
+                }
+              }}
               savedSuggestions={aiSuggestions}
               onSuggestionsChange={setAiSuggestions}
             />
           </ErrorBoundary>
-        </TabsContent>
-
-        <TabsContent value="seo">
-          <SEOEditor
-            postId={post?.id}
-            initialData={{
-              metaTitle: seoData.metaTitle || post?.meta_title || "",
-              metaDescription: seoData.metaDescription || post?.meta_description || "",
-              metaKeywords: seoData.metaKeywords || post?.meta_keywords || "",
-              language: seoData.language || post?.seo_language || "en",
-            }}
-            contentPreview={{ title, excerpt, content }}
-            coverImage={coverImage}
-            galleryImages={galleryImages}
-            onUpdate={handleSeoUpdate}
-            savedSuggestions={seoSuggestions}
-            onSuggestionsChange={setSeoSuggestions}
-          />
         </TabsContent>
       </Tabs>
     </div>

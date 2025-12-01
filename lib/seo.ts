@@ -1,22 +1,36 @@
 import { sql, initializeDatabase } from "./db"
-import crypto from "crypto"
+import { Buffer } from "buffer"
 
 const ENCRYPTION_KEY = process.env.API_KEY_ENCRYPTION_KEY || ""
 
-function encryptApiKey(apiKey: string): string {
+async function encryptApiKey(apiKey: string): Promise<string> {
   if (!ENCRYPTION_KEY) {
     console.warn("[v0] ⚠️  API_KEY_ENCRYPTION_KEY not set. Storing API keys in plaintext (NOT RECOMMENDED)")
     return apiKey
   }
 
-  const iv = crypto.randomBytes(16)
-  const cipher = crypto.createCipheriv("aes-256-cbc", Buffer.from(ENCRYPTION_KEY, "hex"), iv)
-  let encrypted = cipher.update(apiKey, "utf8", "hex")
-  encrypted += cipher.final("hex")
-  return iv.toString("hex") + ":" + encrypted
+  const iv = window.crypto.getRandomValues(new Uint8Array(16))
+  const key = await window.crypto.subtle.importKey(
+    "raw",
+    Buffer.from(ENCRYPTION_KEY, "hex"),
+    { name: "AES-CBC" },
+    false,
+    ["encrypt"],
+  )
+
+  const encrypted = await window.crypto.subtle.encrypt({ name: "AES-CBC", iv }, key, new TextEncoder().encode(apiKey))
+
+  const ivHex = Array.from(iv)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+  const encryptedHex = Array.from(new Uint8Array(encrypted))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+
+  return ivHex + ":" + encryptedHex
 }
 
-function decryptApiKey(encryptedKey: string): string {
+async function decryptApiKey(encryptedKey: string): Promise<string> {
   if (!ENCRYPTION_KEY) {
     return encryptedKey
   }
@@ -27,12 +41,20 @@ function decryptApiKey(encryptedKey: string): string {
     return encryptedKey
   }
 
-  const iv = Buffer.from(parts[0], "hex")
-  const encrypted = parts[1]
-  const decipher = crypto.createDecipheriv("aes-256-cbc", Buffer.from(ENCRYPTION_KEY, "hex"), iv)
-  let decrypted = decipher.update(encrypted, "hex", "utf8")
-  decrypted += decipher.final("utf8")
-  return decrypted
+  const iv = new Uint8Array(parts[0].match(/.{1,2}/g)!.map((byte) => Number.parseInt(byte, 16)))
+  const encryptedData = new Uint8Array(parts[1].match(/.{1,2}/g)!.map((byte) => Number.parseInt(byte, 16)))
+
+  const key = await window.crypto.subtle.importKey(
+    "raw",
+    Buffer.from(ENCRYPTION_KEY, "hex"),
+    { name: "AES-CBC" },
+    false,
+    ["decrypt"],
+  )
+
+  const decrypted = await window.crypto.subtle.decrypt({ name: "AES-CBC", iv }, key, encryptedData)
+
+  return new TextDecoder().decode(decrypted)
 }
 
 export interface SEOData {
@@ -58,12 +80,12 @@ export async function getApiKey(service: "openai" | "gemini"): Promise<string | 
   `
   if (result.length === 0) return null
 
-  return decryptApiKey(result[0].setting_value)
+  return await decryptApiKey(result[0].setting_value)
 }
 
 export async function saveApiKey(service: "openai" | "gemini", apiKey: string): Promise<void> {
   await initializeDatabase()
-  const encryptedKey = encryptApiKey(apiKey)
+  const encryptedKey = await encryptApiKey(apiKey)
   await sql`
     INSERT INTO admin_settings (setting_key, setting_value)
     VALUES (${`${service}_api_key`}, ${encryptedKey})

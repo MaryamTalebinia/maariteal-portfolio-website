@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server"
 import { generateContentSuggestions } from "@/lib/content-generator"
+import { generateSEOSuggestions } from "@/lib/seo"
 
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { service, images, existingContent } = body
+    const { service, images, existingContent, existingSEO, generateBoth } = body
 
     if (!service || (service !== "openai" && service !== "gemini")) {
       return NextResponse.json({ error: "Invalid service specified" }, { status: 400 })
@@ -27,25 +28,45 @@ export async function POST(request: Request) {
       }
     }
 
-    console.log(`[v0] Generating content suggestions using ${service}...`)
+    console.log(
+      `[v0] Generating ${generateBoth ? "unified content and SEO" : "content"} suggestions using ${service}...`,
+    )
     console.log(`[v0] Images:`, {
       hasCover: !!images?.coverImage,
       coverImageUrl: images?.coverImage?.substring(0, 50) + "...",
       galleryCount: images?.galleryImages?.length || 0,
     })
-    console.log(`[v0] Existing content:`, {
-      hasTitle: !!existingContent?.title,
-      hasExcerpt: !!existingContent?.excerpt,
-      hasContent: !!existingContent?.content,
-    })
+
+    if (generateBoth) {
+      console.log(`[v0] Generating both content and SEO suggestions...`)
+
+      const [contentSuggestions, seoSuggestions] = await Promise.all([
+        generateContentSuggestions(service, images, existingContent),
+        generateSEOSuggestions(
+          service,
+          existingContent?.title || "",
+          existingContent?.excerpt || "",
+          existingContent?.content || "",
+          images?.coverImage,
+          images?.galleryImages || [],
+        ),
+      ])
+
+      const unifiedSuggestions = {
+        ...contentSuggestions,
+        ...seoSuggestions,
+        seoScore: seoSuggestions.seoScore || 70,
+      }
+
+      console.log(`[v0] Successfully generated unified suggestions`)
+      return NextResponse.json(unifiedSuggestions)
+    }
 
     const suggestions = await generateContentSuggestions(service, images, existingContent)
-
     console.log(`[v0] Successfully generated content suggestions`)
-
     return NextResponse.json(suggestions)
   } catch (error: any) {
     console.error("[v0] Content generation error:", error.message)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: error.message || "Unknown error" }, { status: 500 })
   }
 }

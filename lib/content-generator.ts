@@ -5,6 +5,9 @@ export interface ContentSuggestions {
   titleSuggestions: string[]
   excerptSuggestions: string[]
   contentIdeas: string[]
+  seoScore?: number
+  keywordSuggestions?: string[]
+  seoRecommendations?: string[]
 }
 
 async function generateOpenAIContent(
@@ -49,7 +52,7 @@ async function generateOpenAIContent(
   // Build message content array
   const content: any[] = []
 
-  let textPrompt = `You are a creative content writer for a portfolio website. Analyze the provided content and generate engaging suggestions.`
+  let textPrompt = `You are a creative content writer and SEO specialist for a portfolio website. Analyze the provided content and generate engaging, SEO-optimized suggestions.`
 
   if (existingContent?.title || existingContent?.excerpt || existingContent?.content) {
     textPrompt += `\n\nExisting content to improve:`
@@ -64,16 +67,45 @@ async function generateOpenAIContent(
 
   textPrompt += `
 
+Generate SEO-optimized content following these best practices:
+
+**Title Guidelines:**
+- 50-60 characters optimal length
+- Include primary keywords naturally
+- Capture attention and accurately describe content
+- Use action words and power words
+- Make it unique and compelling
+
+**Excerpt Guidelines:**
+- 150-160 characters optimal length
+- Include relevant keywords
+- Provide clear value proposition
+- End with call-to-action or intrigue
+- Summarize key benefits
+
+**Content Guidelines:**
+- Start with engaging hook that includes keywords
+- Use clear, scannable structure
+- Include semantic keywords naturally
+- Address user intent and provide value
+- Use descriptive, benefit-focused language
+
 Generate:
-1. Five creative and engaging title suggestions (under 80 characters, capture the essence of the work)
-2. Three compelling excerpt suggestions (2-3 sentences each, 150-200 characters, highlight key aspects)
-3. Five content structure ideas or opening paragraph suggestions (reference visual elements you see)
+1. Five creative, SEO-optimized title suggestions (50-60 chars, keyword-rich, compelling)
+2. Three engaging excerpt suggestions (150-160 chars, includes keywords, clear value)
+3. Five content opening paragraphs (engaging hooks with natural keyword integration)
+4. A list of 8-10 relevant keywords/phrases based on the content
+5. An SEO quality score (0-100) evaluating content optimization
+6. Three actionable SEO recommendations for improvement
 
 Return ONLY valid JSON with this exact structure:
 {
   "titleSuggestions": ["...", "...", "...", "...", "..."],
   "excerptSuggestions": ["...", "...", "..."],
-  "contentIdeas": ["...", "...", "...", "...", "..."]
+  "contentIdeas": ["...", "...", "...", "...", "..."],
+  "keywordSuggestions": ["...", "...", "...", "..."],
+  "seoScore": 85,
+  "seoRecommendations": ["...", "...", "..."]
 }`
 
   content.push({ type: "text", text: textPrompt })
@@ -114,8 +146,8 @@ Return ONLY valid JSON with this exact structure:
     body: JSON.stringify({
       model,
       messages,
-      temperature: 0.8,
-      max_tokens: 2000,
+      temperature: 0.7,
+      max_tokens: 3000,
     }),
   })
 
@@ -142,11 +174,13 @@ Return ONLY valid JSON with this exact structure:
     throw new Error("Failed to parse AI response. Please try again.")
   }
 
-  // Validate and ensure arrays exist with fallbacks
   return {
     titleSuggestions: Array.isArray(suggestions.titleSuggestions) ? suggestions.titleSuggestions : [],
     excerptSuggestions: Array.isArray(suggestions.excerptSuggestions) ? suggestions.excerptSuggestions : [],
     contentIdeas: Array.isArray(suggestions.contentIdeas) ? suggestions.contentIdeas : [],
+    keywordSuggestions: Array.isArray(suggestions.keywordSuggestions) ? suggestions.keywordSuggestions : [],
+    seoScore: typeof suggestions.seoScore === "number" ? suggestions.seoScore : undefined,
+    seoRecommendations: Array.isArray(suggestions.seoRecommendations) ? suggestions.seoRecommendations : [],
   }
 }
 
@@ -246,7 +280,7 @@ async function generateGeminiContent(
     console.log(`[v0] Encoded ${parts.length - (validImages.coverImage ? 1 : 0)} gallery images`)
   }
 
-  let prompt = `You are a creative content writer for a portfolio website.`
+  let prompt = `You are a creative content writer and SEO specialist for a portfolio website.`
 
   if (hasImages) {
     prompt += ` Analyze the provided images carefully - look at the visual content, themes, colors, composition, mood, and subject matter to inform your suggestions.`
@@ -257,23 +291,49 @@ async function generateGeminiContent(
     if (existingContent.title) prompt += `\nTitle: "${existingContent.title}"`
     if (existingContent.excerpt) prompt += `\nExcerpt: "${existingContent.excerpt}"`
     if (existingContent.content) prompt += `\nContent: "${existingContent.content}"`
-    prompt += `\n\nProvide creative alternatives and improvements based on this content.`
+    prompt += `\n\nProvide creative alternatives and improvements based on this content with SEO best practices.`
   } else {
-    prompt += `\n\nGenerate creative content suggestions for this portfolio post.`
+    prompt += `\n\nGenerate SEO-optimized content suggestions for this portfolio post.`
   }
 
   prompt += `
 
+Follow these SEO best practices:
+
+**Title Guidelines:**
+- 50-60 characters optimal length
+- Include primary keywords naturally
+- Compelling and descriptive
+- Use engaging language
+
+**Excerpt Guidelines:**
+- 150-160 characters
+- Include relevant keywords
+- Clear value proposition
+- Engaging summary
+
+**Content Guidelines:**
+- Strong opening with keywords
+- Clear structure and flow
+- Natural keyword integration
+- User-focused value
+
 Generate:
-1. Five creative and engaging title suggestions (under 80 characters, capture the essence)
-2. Three compelling excerpt suggestions (2-3 sentences each, 150-200 characters)
-3. Five content structure ideas or opening paragraph suggestions (engaging and professional)
+1. Five SEO-optimized title suggestions (50-60 chars, keyword-rich)
+2. Three engaging excerpt suggestions (150-160 chars, keyword-integrated)
+3. Five content opening paragraphs (keyword-rich, engaging hooks)
+4. A list of 8-10 relevant keywords/phrases
+5. An SEO quality score (0-100)
+6. Three actionable SEO recommendations
 
 Return ONLY valid JSON with this exact structure:
 {
   "titleSuggestions": ["...", "...", "...", "...", "..."],
   "excerptSuggestions": ["...", "...", "..."],
-  "contentIdeas": ["...", "...", "...", "...", "..."]
+  "contentIdeas": ["...", "...", "...", "...", "..."],
+  "keywordSuggestions": ["...", "...", "...", "..."],
+  "seoScore": 85,
+  "seoRecommendations": ["...", "...", "..."]
 }`
 
   // Add the text prompt
@@ -298,10 +358,10 @@ Return ONLY valid JSON with this exact structure:
         },
       ],
       generationConfig: {
-        temperature: 0.8,
+        temperature: 0.7,
         topK: 40,
         topP: 0.95,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 3000,
         responseMimeType: "application/json",
       },
     }),
@@ -333,11 +393,13 @@ Return ONLY valid JSON with this exact structure:
     throw new Error("Failed to parse AI response. Please try again.")
   }
 
-  // Validate and ensure arrays exist with fallbacks
   return {
     titleSuggestions: Array.isArray(suggestions.titleSuggestions) ? suggestions.titleSuggestions : [],
     excerptSuggestions: Array.isArray(suggestions.excerptSuggestions) ? suggestions.excerptSuggestions : [],
     contentIdeas: Array.isArray(suggestions.contentIdeas) ? suggestions.contentIdeas : [],
+    keywordSuggestions: Array.isArray(suggestions.keywordSuggestions) ? suggestions.keywordSuggestions : [],
+    seoScore: typeof suggestions.seoScore === "number" ? suggestions.seoScore : undefined,
+    seoRecommendations: Array.isArray(suggestions.seoRecommendations) ? suggestions.seoRecommendations : [],
   }
 }
 

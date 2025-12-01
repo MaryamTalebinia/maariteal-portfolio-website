@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Sparkles, Loader2, Wand2, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Sparkles, Loader2, Wand2, AlertCircle, CheckCircle2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
 interface AIContentGeneratorProps {
@@ -113,6 +113,9 @@ export function AIContentGenerator({
         titleSuggestions: Array.isArray(data.titleSuggestions) ? data.titleSuggestions : [],
         excerptSuggestions: Array.isArray(data.excerptSuggestions) ? data.excerptSuggestions : [],
         contentIdeas: Array.isArray(data.contentIdeas) ? data.contentIdeas : [],
+        seoScore: typeof data.seoScore === "number" ? data.seoScore : undefined,
+        keywordSuggestions: Array.isArray(data.keywordSuggestions) ? data.keywordSuggestions : [],
+        seoRecommendations: Array.isArray(data.seoRecommendations) ? data.seoRecommendations : [],
       }
 
       const totalSuggestions =
@@ -183,11 +186,14 @@ export function AIContentGenerator({
           <div className="flex items-center gap-2">
             <Wand2 className="h-5 w-5 text-primary" />
             <h3 className="text-lg font-semibold">AI Content Generator</h3>
+            <Badge variant="outline" className="text-xs">
+              SEO-Optimized
+            </Badge>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
             {hasImages
-              ? `Generate content based on ${imageCount} image${imageCount > 1 ? "s" : ""} and existing content`
-              : "Generate creative content suggestions"}
+              ? `Generate SEO-optimized content based on ${imageCount} image${imageCount > 1 ? "s" : ""} and existing content`
+              : "Generate creative, search-friendly content suggestions"}
           </p>
         </div>
         <div className="flex gap-2">
@@ -242,15 +248,34 @@ export function AIContentGenerator({
         </div>
       )}
 
+      {suggestions && suggestions.seoScore !== undefined && (
+        <div className="p-4 bg-gradient-to-r from-primary/10 to-primary/5 rounded-lg border border-primary/20">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-primary" />
+              <span className="font-semibold text-primary">SEO Score</span>
+            </div>
+            <Badge
+              variant={
+                suggestions.seoScore >= 80 ? "default" : suggestions.seoScore >= 60 ? "secondary" : "destructive"
+              }
+              className="text-lg px-3 py-1"
+            >
+              {suggestions.seoScore}/100
+            </Badge>
+          </div>
+        </div>
+      )}
+
       {suggestions && (
         <div className="space-y-6 pt-4 border-t">
           {suggestions.titleSuggestions?.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-semibold">Title Suggestions</h4>
+                <h4 className="text-sm font-semibold">SEO-Optimized Titles</h4>
                 <Badge variant="secondary" className="gap-1">
                   <Sparkles className="h-3 w-3" />
-                  AI Generated
+                  50-60 chars
                 </Badge>
               </div>
               <div className="space-y-2">
@@ -259,10 +284,11 @@ export function AIContentGenerator({
                     key={i}
                     variant="outline"
                     size="sm"
-                    className="w-full justify-start text-left h-auto py-3 bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10"
+                    className="w-full justify-between text-left h-auto py-3 bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10"
                     onClick={() => applySuggestion("title", suggestion)}
                   >
-                    <span className="line-clamp-2">{suggestion}</span>
+                    <span className="line-clamp-2 flex-1">{suggestion}</span>
+                    <span className="text-xs text-muted-foreground ml-2 flex-shrink-0">{suggestion.length} chars</span>
                   </Button>
                 ))}
               </div>
@@ -272,10 +298,10 @@ export function AIContentGenerator({
           {suggestions.excerptSuggestions?.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-semibold">Excerpt Suggestions</h4>
+                <h4 className="text-sm font-semibold">SEO-Optimized Excerpts</h4>
                 <Badge variant="secondary" className="gap-1">
                   <Sparkles className="h-3 w-3" />
-                  AI Generated
+                  150-160 chars
                 </Badge>
               </div>
               <div className="space-y-2">
@@ -284,10 +310,11 @@ export function AIContentGenerator({
                     key={i}
                     variant="outline"
                     size="sm"
-                    className="w-full justify-start text-left h-auto py-3 whitespace-normal bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10"
+                    className="w-full justify-between text-left h-auto py-3 whitespace-normal bg-gradient-to-r from-primary/5 to-transparent hover:from-primary/10"
                     onClick={() => applySuggestion("excerpt", suggestion)}
                   >
-                    {suggestion}
+                    <span className="flex-1">{suggestion}</span>
+                    <span className="text-xs text-muted-foreground ml-2 flex-shrink-0">{suggestion.length} chars</span>
                   </Button>
                 ))}
               </div>
@@ -300,7 +327,7 @@ export function AIContentGenerator({
                 <h4 className="text-sm font-semibold">Content Ideas</h4>
                 <Badge variant="secondary" className="gap-1">
                   <Sparkles className="h-3 w-3" />
-                  AI Generated
+                  Keyword-Rich
                 </Badge>
               </div>
               <div className="space-y-2">
@@ -314,6 +341,57 @@ export function AIContentGenerator({
                   >
                     {idea}
                   </Button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {suggestions.keywordSuggestions?.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-sm font-semibold">Relevant Keywords</h4>
+                <Badge variant="secondary" className="gap-1">
+                  <Sparkles className="h-3 w-3" />
+                  SEO Keywords
+                </Badge>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {suggestions.keywordSuggestions.map((keyword: string, i: number) => (
+                  <Badge
+                    key={i}
+                    variant="outline"
+                    className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+                    onClick={() => {
+                      navigator.clipboard.writeText(keyword)
+                      toast({
+                        title: "Keyword Copied",
+                        description: `"${keyword}" copied to clipboard`,
+                      })
+                    }}
+                  >
+                    {keyword}
+                  </Badge>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">Click to copy keywords</p>
+            </div>
+          )}
+
+          {suggestions.seoRecommendations?.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-sm font-semibold">SEO Recommendations</h4>
+                <Badge variant="secondary" className="gap-1">
+                  <CheckCircle2 className="h-3 w-3" />
+                  Best Practices
+                </Badge>
+              </div>
+              <div className="space-y-2">
+                {suggestions.seoRecommendations.map((rec: string, i: number) => (
+                  <div key={i} className="flex gap-2 p-3 bg-muted/50 rounded-lg text-sm">
+                    <span className="text-primary font-bold flex-shrink-0">{i + 1}.</span>
+                    <span className="text-foreground/80">{rec}</span>
+                  </div>
                 ))}
               </div>
             </div>
