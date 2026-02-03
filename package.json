@@ -56,7 +56,7 @@
     "input-otp": "1.4.1",
     "jose": "latest",
     "lucide-react": "^0.454.0",
-    "next": "16.0.0",
+    "next": "16.0.10",
     "next-themes": "latest",
     "nuxt": "latest",
     "react": "19.2.0",
