@@ -1,22 +1,30 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Cormorant, DM_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { GoogleAnalytics } from "@/components/google-analytics"
 import "./globals.css"
 
-const _geist = Geist({ subsets: ["latin"], display: "swap", preload: true })
-const _geistMono = Geist_Mono({ subsets: ["latin"], display: "swap", preload: true })
+const _cormorant = Cormorant({
+  subsets: ["latin"],
+  weight: ["300", "400", "600", "700"],
+  display: "swap",
+  preload: true,
+})
+
+const _dmMono = DM_Mono({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  display: "swap",
+  preload: true,
+})
 
 function getSiteUrl(): string {
   const envUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://maariteal.com"
-
-  // If the URL doesn't start with http:// or https://, add https://
   if (!/^https?:\/\//i.test(envUrl)) {
     return `https://${envUrl}`
   }
-
   return envUrl
 }
 
@@ -29,21 +37,26 @@ export const metadata: Metadata = {
     template: "%s | Maryam Talebi Nia",
   },
   description:
-    "Portfolio of Maryam Talebi Nia - A generative designer exploring the intersection of computational design, art, and technology. View projects showcasing innovative generative art and computational creativity.",
+    "Portfolio of Maryam Talebi Nia — a generative designer creating computational art at the intersection of algorithms, visual systems, and digital craft. Explore projects spanning generative art, creative coding, and algorithmic design.",
   keywords: [
     "generative design",
     "computational design",
     "digital art",
     "creative coding",
     "algorithmic art",
+    "generative art",
+    "creative technology",
     "Maryam Talebi Nia",
     "maariteal",
     "portfolio",
     "designer",
+    "computational creativity",
   ],
   authors: [{ name: "Maryam Talebi Nia", url: SITE_URL }],
   creator: "Maryam Talebi Nia",
   publisher: "Maryam Talebi Nia",
+  applicationName: "Maryam Talebi Nia Portfolio",
+  category: "Portfolio",
   robots: {
     index: true,
     follow: true,
@@ -62,13 +75,13 @@ export const metadata: Metadata = {
     siteName: "Maryam Talebi Nia Portfolio",
     title: "Maryam Talebi Nia | Generative Designer",
     description:
-      "Portfolio of Maryam Talebi Nia - A generative designer exploring the intersection of computational design, art, and technology",
+      "Portfolio of Maryam Talebi Nia — a generative designer creating computational art at the intersection of algorithms, visual systems, and digital craft.",
     images: [
       {
         url: `${SITE_URL}/web-app-manifest-512x512.png`,
         width: 512,
         height: 512,
-        alt: "Maryam Talebi Nia Portfolio",
+        alt: "Maryam Talebi Nia — Generative Designer",
       },
     ],
   },
@@ -76,7 +89,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Maryam Talebi Nia | Generative Designer",
     description:
-      "Portfolio of Maryam Talebi Nia - A generative designer exploring the intersection of computational design, art, and technology",
+      "Portfolio of Maryam Talebi Nia — a generative designer creating computational art at the intersection of algorithms, visual systems, and digital craft.",
     creator: "@maritfuckinteal",
     images: [`${SITE_URL}/web-app-manifest-512x512.png`],
   },
@@ -86,13 +99,11 @@ export const metadata: Metadata = {
         url: "/web-app-manifest-192x192.png",
         sizes: "192x192",
         type: "image/png",
-        purpose: "maskable",
       },
       {
         url: "/web-app-manifest-512x512.png",
         sizes: "512x512",
         type: "image/png",
-        purpose: "maskable",
       },
       {
         url: "/favicon.svg",
@@ -108,7 +119,6 @@ export const metadata: Metadata = {
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
   },
-  generator: "v0.app",
 }
 
 export const viewport: Viewport = {
@@ -116,10 +126,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-  ],
+  themeColor: "#0e0e0e",
 }
 
 export default function RootLayout({
@@ -136,7 +143,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className={`font-sans antialiased`}>
+      <body className="font-sans antialiased">
         {children}
         <Analytics />
         <SpeedInsights />

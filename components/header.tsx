@@ -2,18 +2,30 @@ import Link from "next/link"
 
 export function Header() {
   return (
-    <header className="py-8 px-4 border-b border-border" role="banner">
+    <header className="relative py-14 px-6 md:px-8 border-b border-border" role="banner">
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col items-center gap-2">
-          <Link
-            href="/"
-            className="text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg px-4 py-2"
-            aria-label="Home - Maryam Talebi Nia Portfolio"
-          >
-            <h1 className="text-4xl font-black uppercase tracking-tight">Maryam Talebi Nia</h1>
-            <p className="text-sm text-muted-foreground mt-1 font-medium tracking-wide">Generative Designer</p>
-          </Link>
-        </div>
+        <Link
+          href="/"
+          className="block w-fit group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm"
+          aria-label="Maryam Talebi Nia — Portfolio Home"
+        >
+          <p className="text-[0.6rem] font-mono tracking-[0.45em] text-primary uppercase mb-5 opacity-80">
+            Portfolio
+          </p>
+
+          <h1 className="font-display font-light leading-[0.88] tracking-tight">
+            <span className="block text-[clamp(2.8rem,9vw,7.5rem)] text-foreground">
+              Maryam
+            </span>
+            <span className="block text-[clamp(2.8rem,9vw,7.5rem)] text-primary transition-colors duration-500 group-hover:text-foreground">
+              Talebi Nia
+            </span>
+          </h1>
+
+          <p className="mt-5 text-[0.6rem] font-mono tracking-[0.45em] text-muted-foreground uppercase">
+            Generative&nbsp;Designer
+          </p>
+        </Link>
       </div>
     </header>
   )

@@ -6,11 +6,27 @@ export function generatePersonSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": `${SITE_URL}/#person`,
     name: "Maryam Talebi Nia",
-    alternateName: "Maariteal",
+    alternateName: ["Maariteal", "maari teal"],
     url: SITE_URL,
     jobTitle: "Generative Designer",
-    description: "A generative designer exploring the intersection of computational design, art, and technology",
+    description:
+      "A generative designer creating computational art at the intersection of algorithms, visual systems, and digital craft",
+    knowsAbout: [
+      "Generative Design",
+      "Computational Art",
+      "Creative Coding",
+      "Algorithmic Art",
+      "Digital Art",
+      "Visual Design",
+      "Computational Creativity",
+    ],
+    hasOccupation: {
+      "@type": "Occupation",
+      name: "Generative Designer",
+      description: "Creating computational art and generative design systems",
+    },
     sameAs: [
       "https://www.instagram.com/maaritealnstuff",
       "https://x.com/maritfuckinteal",
@@ -26,11 +42,12 @@ export function generateWebsiteSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
     name: "Maryam Talebi Nia Portfolio",
     url: SITE_URL,
     description:
-      "Portfolio of Maryam Talebi Nia - A generative designer exploring the intersection of computational design, art, and technology",
-    author: generatePersonSchema(),
+      "Portfolio of Maryam Talebi Nia — a generative designer creating computational art at the intersection of algorithms, visual systems, and digital craft",
+    author: { "@id": `${SITE_URL}/#person` },
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -42,27 +59,52 @@ export function generateWebsiteSchema() {
   }
 }
 
+export function generateProfilePageSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": `${SITE_URL}/#profile`,
+    url: SITE_URL,
+    name: "Maryam Talebi Nia — Generative Designer Portfolio",
+    description:
+      "Portfolio showcasing generative design and computational art by Maryam Talebi Nia",
+    mainEntity: { "@id": `${SITE_URL}/#person` },
+    author: { "@id": `${SITE_URL}/#person` },
+    dateModified: new Date().toISOString(),
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+  }
+}
+
 export function generateArticleSchema(post: Post & { images: { image_url: string }[] }) {
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "CreativeWork",
+    "@id": `${SITE_URL}/posts/${post.id}#work`,
+    name: post.meta_title || post.title,
     headline: post.meta_title || post.title,
     description: post.meta_description || post.excerpt || undefined,
-    image: post.cover_image || undefined,
+    image: post.cover_image
+      ? {
+          "@type": "ImageObject",
+          url: post.cover_image,
+          contentUrl: post.cover_image,
+        }
+      : undefined,
     datePublished: post.created_at.toISOString(),
     dateModified: post.updated_at.toISOString(),
-    author: generatePersonSchema(),
-    publisher: {
-      "@type": "Organization",
-      name: "Maryam Talebi Nia Portfolio",
-      url: SITE_URL,
-    },
+    author: { "@id": `${SITE_URL}/#person` },
+    creator: { "@id": `${SITE_URL}/#person` },
+    publisher: { "@id": `${SITE_URL}/#person` },
+    url: `${SITE_URL}/posts/${post.id}`,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `${SITE_URL}/posts/${post.id}`,
     },
     keywords: post.meta_keywords || undefined,
     inLanguage: post.seo_language || "en",
+    genre: "Generative Design",
+    artMedium: "Digital",
+    isPartOf: { "@id": `${SITE_URL}/#website` },
   }
 }
 
@@ -95,6 +137,8 @@ export function generateImageGallerySchema(images: string[]) {
       "@type": "ImageObject",
       url,
       contentUrl: url,
+      author: { "@id": `${SITE_URL}/#person` },
     })),
+    author: { "@id": `${SITE_URL}/#person` },
   }
 }

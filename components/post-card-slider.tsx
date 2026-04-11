@@ -34,17 +34,14 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
     [post.cover_image, post.images],
   )
 
-  // Only enable slider if there are multiple images
   const hasMultipleImages = allImages.length > 1
 
   useEffect(() => {
     if (isHovering && hasMultipleImages) {
-      // Start sliding through images on hover
       intervalRef.current = setInterval(() => {
         setCurrentImageIndex((prev) => (prev + 1) % allImages.length)
-      }, 1000) // Change image every 1 second
+      }, 1000)
     } else {
-      // Reset to first image when not hovering
       if (intervalRef.current) {
         clearInterval(intervalRef.current)
         intervalRef.current = null
@@ -62,14 +59,14 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
   return (
     <Link
       href={`/posts/${post.id}`}
-      className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-2xl"
+      className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-xl"
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
       onTouchStart={() => setIsHovering(true)}
       onTouchEnd={() => setIsHovering(false)}
       aria-label={`View project: ${post.title}`}
     >
-      <div className="relative overflow-hidden rounded-2xl shadow-md hover:shadow-xl transition-shadow bg-white">
+      <div className="relative overflow-hidden rounded-xl border border-border/40 transition-colors duration-500 group-hover:border-primary/40">
         {allImages.length > 0 ? (
           <>
             <div className="relative w-full aspect-[4/5]">
@@ -77,10 +74,10 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
                 <Image
                   key={index}
                   src={image || "/placeholder.svg"}
-                  alt={index === 0 ? post.title : `${post.title} - Additional view ${index}`}
+                  alt={index === 0 ? post.title : `${post.title} — view ${index + 1}`}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                  className={`object-cover transition-opacity duration-500 ${
+                  className={`object-cover transition-all duration-700 group-hover:scale-[1.04] ${
                     index === currentImageIndex ? "opacity-100" : "opacity-0"
                   }`}
                   priority={index === 0}
@@ -91,39 +88,51 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
 
             {hasMultipleImages && (
               <div
-                className="absolute top-3 right-3 bg-black/70 text-white text-xs px-2 py-1 rounded-full"
+                className="absolute top-3 right-3 font-mono text-[0.55rem] tracking-wider bg-background/80 backdrop-blur-sm text-primary border border-primary/20 px-2 py-0.5 rounded-full"
                 aria-live="polite"
                 aria-atomic="true"
               >
                 <span className="sr-only">Image </span>
-                {currentImageIndex + 1} <span className="sr-only">of</span> / {allImages.length}
+                {currentImageIndex + 1}
+                <span className="text-muted-foreground" aria-hidden="true">/</span>
+                <span className="sr-only"> of </span>
+                {allImages.length}
               </div>
             )}
           </>
         ) : (
           <div className="w-full aspect-[4/5] bg-muted flex items-center justify-center">
-            <span className="text-muted-foreground">No image</span>
+            <span className="text-xs font-mono text-muted-foreground tracking-wider">No image</span>
           </div>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-            <h3 className="font-bold text-lg mb-1 line-clamp-2 text-balance">{post.title}</h3>
-            {post.excerpt && <p className="text-sm text-white line-clamp-2">{post.excerpt}</p>}
+        {/* Hover overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400">
+          <div className="absolute bottom-0 left-0 right-0 p-5">
+            <div className="w-6 h-px bg-primary mb-3 transition-all duration-500 group-hover:w-10" />
+            <h3 className="font-display font-light text-xl leading-tight text-foreground mb-1.5 line-clamp-2">
+              {post.title}
+            </h3>
+            {post.excerpt && (
+              <p className="text-[0.65rem] font-mono text-muted-foreground line-clamp-2 leading-relaxed tracking-wide">
+                {post.excerpt}
+              </p>
+            )}
           </div>
         </div>
 
+        {/* Image progress indicators */}
         {hasMultipleImages && isHovering && (
           <div
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5"
+            className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 items-center"
             role="status"
             aria-label="Image progress"
           >
             {allImages.map((_, index) => (
               <div
                 key={index}
-                className={`w-1.5 h-1.5 rounded-full transition-all ${
-                  index === currentImageIndex ? "bg-white w-4" : "bg-white/50"
+                className={`h-px rounded-full transition-all duration-300 ${
+                  index === currentImageIndex ? "bg-primary w-5" : "bg-foreground/25 w-2"
                 }`}
                 aria-current={index === currentImageIndex ? "true" : "false"}
               />

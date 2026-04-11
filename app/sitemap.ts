@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: post.updated_at,
     changeFrequency: "weekly",
     priority: 0.8,
+    images: post.cover_image ? [post.cover_image] : undefined,
     alternates: post.seo_language
       ? {
           languages: {
