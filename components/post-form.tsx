@@ -23,6 +23,7 @@ interface Post {
   excerpt: string
   content: string
   cover_image: string | null
+  youtube_url?: string | null
   published: boolean
   meta_title?: string | null
   meta_description?: string | null
@@ -44,6 +45,7 @@ interface PostFormProps {
 
 export function PostForm({ post }: PostFormProps) {
   const [coverImage, setCoverImage] = useState(post?.cover_image || "")
+  const [youtubeUrl, setYoutubeUrl] = useState(post?.youtube_url || "")
   const [galleryImages, setGalleryImages] = useState<string[]>(post?.images?.map((img) => img.image_url) || [])
   const [imageDescriptions, setImageDescriptions] = useState<{ [url: string]: string }>(
     post?.images?.reduce(
@@ -90,6 +92,7 @@ export function PostForm({ post }: PostFormProps) {
   useEffect(() => {
     if (!post) {
       setCoverImage("")
+      setYoutubeUrl("")
       setGalleryImages([])
       setImageDescriptions({})
       setTitle("")
@@ -108,6 +111,7 @@ export function PostForm({ post }: PostFormProps) {
     if (state.message && state.message.includes("success") && !post) {
       const timer = setTimeout(() => {
         setCoverImage("")
+        setYoutubeUrl("")
         setGalleryImages([])
         setImageDescriptions({})
         setTitle("")
@@ -187,6 +191,7 @@ export function PostForm({ post }: PostFormProps) {
           <form key={formKey} action={formAction} className="space-y-6">
             {post && <input type="hidden" name="id" value={post.id} />}
             <input type="hidden" name="coverImage" value={coverImage} />
+            <input type="hidden" name="youtubeUrl" value={youtubeUrl} />
             <input type="hidden" name="galleryImages" value={JSON.stringify(galleryImages)} />
             <input type="hidden" name="imageDescriptions" value={JSON.stringify(imageDescriptions)} />
             <input type="hidden" name="metaTitle" value={seoData.metaTitle} />
@@ -273,6 +278,20 @@ export function PostForm({ post }: PostFormProps) {
               <div>
                 <Label>Cover Image</Label>
                 <CoverImageSelector value={coverImage} onChange={setCoverImage} />
+              </div>
+
+              <div>
+                <Label htmlFor="youtube-url">YouTube URL</Label>
+                <Input
+                  id="youtube-url"
+                  value={youtubeUrl}
+                  onChange={(e) => setYoutubeUrl(e.target.value)}
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  className="mt-2"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Optional. If set, a play button will appear on the post card and detail page.
+                </p>
               </div>
 
               <div>

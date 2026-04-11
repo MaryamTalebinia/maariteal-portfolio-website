@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { ArrowLeft, Edit } from 'lucide-react'
 import type { Metadata } from "next"
 import { generateArticleSchema, generateBreadcrumbSchema, generateImageGallerySchema } from "@/lib/structured-data"
+import { getYouTubeThumbnail } from "@/lib/youtube"
 
 export async function generateMetadata({
   params,
@@ -80,7 +81,9 @@ export default async function PostPage({
   }
 
   const galleryImages = post.images
-  const allImageUrls = [...(post.cover_image ? [post.cover_image] : []), ...post.images.map((img) => img.image_url)]
+  const ytThumb = post.youtube_url ? getYouTubeThumbnail(post.youtube_url) : null
+  const heroImage = post.cover_image || ytThumb
+  const allImageUrls = [...(heroImage ? [heroImage] : []), ...post.images.map((img) => img.image_url)]
 
   const articleSchema = generateArticleSchema(post)
   const breadcrumbSchema = generateBreadcrumbSchema(post)
@@ -95,7 +98,14 @@ export default async function PostPage({
       )}
 
       <div className="min-h-screen bg-background">
-        {post.cover_image && <PostHeroImage image={post.cover_image} title={post.title} allImages={allImageUrls} />}
+        {heroImage && (
+          <PostHeroImage
+            image={heroImage}
+            title={post.title}
+            allImages={allImageUrls}
+            youtubeUrl={post.youtube_url}
+          />
+        )}
 
         <nav className="fixed top-6 left-6 z-30" aria-label="Navigation">
           <Link href="/">

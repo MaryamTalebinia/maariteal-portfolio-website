@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { getYouTubeThumbnail } from "@/lib/youtube"
 
 interface PostImage {
   id: number
@@ -17,6 +18,7 @@ interface Post {
   title: string
   excerpt: string | null
   cover_image: string | null
+  youtube_url?: string | null
   images: PostImage[]
 }
 
@@ -29,10 +31,13 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
   const [isHovering, setIsHovering] = useState(false)
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
 
-  const allImages = useMemo(
-    () => [...(post.cover_image ? [post.cover_image] : []), ...post.images.map((img) => img.image_url)],
-    [post.cover_image, post.images],
-  )
+  const allImages = useMemo(() => {
+    const ytThumb = post.youtube_url ? getYouTubeThumbnail(post.youtube_url) : null
+    return [
+      ...(post.cover_image ? [post.cover_image] : ytThumb ? [ytThumb] : []),
+      ...post.images.map((img) => img.image_url),
+    ]
+  }, [post.cover_image, post.youtube_url, post.images])
 
   const hasMultipleImages = allImages.length > 1
 
@@ -85,6 +90,15 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
                 />
               ))}
             </div>
+
+            {post.youtube_url && (
+              <div className="absolute top-3 left-3 flex items-center gap-1 font-mono text-[0.55rem] tracking-wider bg-background/80 backdrop-blur-sm text-primary border border-primary/20 px-2 py-0.5 rounded-full">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true">
+                  <path d="M1 1l6 3-6 3z" />
+                </svg>
+                Video
+              </div>
+            )}
 
             {hasMultipleImages && (
               <div

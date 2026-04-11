@@ -19,6 +19,7 @@ export async function createPostAction(prevState: any, formData: FormData) {
     const imageDescriptionsJson = formData.get("imageDescriptions") as string
     const imageDescriptions = imageDescriptionsJson ? JSON.parse(imageDescriptionsJson) : {}
 
+    const youtubeUrl = formData.get("youtubeUrl") as string
     const metaTitle = formData.get("metaTitle") as string
     const metaDescription = formData.get("metaDescription") as string
     const metaKeywords = formData.get("metaKeywords") as string
@@ -31,6 +32,7 @@ export async function createPostAction(prevState: any, formData: FormData) {
       excerpt,
       content,
       coverImage,
+      youtubeUrl: youtubeUrl || null,
       published,
       images,
       imageDescriptions,
@@ -59,6 +61,7 @@ export async function updatePostAction(prevState: any, formData: FormData) {
     const excerpt = formData.get("excerpt") as string
     const content = formData.get("content") as string
     const coverImage = formData.get("coverImage") as string
+    const youtubeUrl = formData.get("youtubeUrl") as string
     const published = formData.get("published") === "on"
     const galleryImagesJson = formData.get("galleryImages") as string
     const images = galleryImagesJson ? JSON.parse(galleryImagesJson) : []
@@ -76,6 +79,7 @@ export async function updatePostAction(prevState: any, formData: FormData) {
       excerpt,
       content,
       coverImage,
+      youtubeUrl: youtubeUrl || null,
       published,
       images,
       imageDescriptions,
