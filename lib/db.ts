@@ -202,14 +202,14 @@ export async function initializeDatabase() {
 
     try {
       await sql`
-        ALTER TABLE posts 
+        ALTER TABLE posts
         ADD COLUMN IF NOT EXISTS display_order INTEGER DEFAULT 0
       `
 
       // Update existing posts to have sequential display_order
       await sql`
-        UPDATE posts 
-        SET display_order = id 
+        UPDATE posts
+        SET display_order = id
         WHERE display_order = 0 OR display_order IS NULL
       `
 
@@ -217,6 +217,16 @@ export async function initializeDatabase() {
     } catch (error) {
       // Column might already exist, ignore error
       console.log("[v0] display_order column already exists or error:", error)
+    }
+
+    try {
+      await sql`
+        ALTER TABLE posts
+        ADD COLUMN IF NOT EXISTS youtube_url TEXT
+      `
+      console.log("[v0] Added youtube_url column to posts table")
+    } catch (error) {
+      console.log("[v0] youtube_url column already exists or error:", error)
     }
 
     dbInitialized = true

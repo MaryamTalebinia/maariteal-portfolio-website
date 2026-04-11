@@ -6,6 +6,7 @@ export interface Post {
   excerpt: string | null
   content: string
   cover_image: string | null
+  youtube_url?: string | null
   published: boolean
   display_order: number
   meta_title?: string | null
@@ -101,6 +102,7 @@ export async function createPost(data: {
   excerpt: string
   content: string
   coverImage: string
+  youtubeUrl?: string | null
   published: boolean
   images: string[]
   imageDescriptions?: { [url: string]: string }
@@ -117,8 +119,8 @@ export async function createPost(data: {
   const nextOrder = maxOrderResult[0].max_order + 1
 
   const result = await sql`
-    INSERT INTO posts (title, excerpt, content, cover_image, published, display_order, meta_title, meta_description, meta_keywords, seo_language)
-    VALUES (${data.title}, ${data.excerpt}, ${data.content}, ${data.coverImage}, ${data.published}, ${nextOrder}, ${data.meta_title}, ${data.meta_description}, ${data.meta_keywords}, ${data.seo_language})
+    INSERT INTO posts (title, excerpt, content, cover_image, youtube_url, published, display_order, meta_title, meta_description, meta_keywords, seo_language)
+    VALUES (${data.title}, ${data.excerpt}, ${data.content}, ${data.coverImage}, ${data.youtubeUrl ?? null}, ${data.published}, ${nextOrder}, ${data.meta_title}, ${data.meta_description}, ${data.meta_keywords}, ${data.seo_language})
     RETURNING id
   `
 
@@ -143,6 +145,7 @@ export async function updatePost(
     excerpt: string
     content: string
     coverImage: string
+    youtubeUrl?: string | null
     published: boolean
     images: string[]
     imageDescriptions?: { [url: string]: string }
@@ -155,11 +158,12 @@ export async function updatePost(
   await initializeDatabase()
 
   await sql`
-    UPDATE posts 
+    UPDATE posts
     SET title = ${data.title},
         excerpt = ${data.excerpt},
         content = ${data.content},
         cover_image = ${data.coverImage},
+        youtube_url = ${data.youtubeUrl ?? null},
         published = ${data.published},
         updated_at = CURRENT_TIMESTAMP,
         meta_title = ${data.meta_title},
@@ -296,12 +300,13 @@ export async function duplicatePost(id: number): Promise<(Post & { images: PostI
 
   // Create new post with "(Copy)" appended to title
   const result = await sql`
-    INSERT INTO posts (title, excerpt, content, cover_image, published, display_order, meta_title, meta_description, meta_keywords, seo_language)
+    INSERT INTO posts (title, excerpt, content, cover_image, youtube_url, published, display_order, meta_title, meta_description, meta_keywords, seo_language)
     VALUES (
-      ${originalPost.title + " (Copy)"}, 
-      ${originalPost.excerpt}, 
-      ${originalPost.content}, 
-      ${originalPost.cover_image}, 
+      ${originalPost.title + " (Copy)"},
+      ${originalPost.excerpt},
+      ${originalPost.content},
+      ${originalPost.cover_image},
+      ${originalPost.youtube_url ?? null},
       false,
       ${nextOrder},
       ${originalPost.meta_title},
