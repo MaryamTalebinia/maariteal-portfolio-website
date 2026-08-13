@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og"
 
-export const runtime = "edge"
 export const alt = "Maryam Talebi Nia — Generative Designer and AI Visual Artist"
 export const size = {
   width: 1200,
