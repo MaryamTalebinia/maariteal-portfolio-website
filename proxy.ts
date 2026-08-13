@@ -10,7 +10,7 @@ const SECRET_KEY = (() => {
   return new TextEncoder().encode(secret)
 })()
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const token = request.cookies.get("session")?.value
   const isAdminRoute = request.nextUrl.pathname.startsWith("/admin")
   const isLoginPage = request.nextUrl.pathname === "/admin"
