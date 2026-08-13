@@ -1,26 +1,19 @@
 import type { MetadataRoute } from "next"
 import { getAllPosts } from "@/lib/posts"
-
-function getSiteUrl(): string {
-  const envUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://maariteal.com"
-
-  if (!/^https?:\/\//i.test(envUrl)) {
-    return `https://${envUrl}`
-  }
-
-  return envUrl
-}
+import { getSiteUrl } from "@/lib/site-url"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl()
 
   const posts = await getAllPosts()
+  const homepageLastModified = posts.reduce<Date | undefined>((latest, post) => {
+    if (!latest || post.updated_at > latest) return post.updated_at
+    return latest
+  }, undefined)
 
   const postEntries: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${baseUrl}/posts/${post.id}`,
     lastModified: post.updated_at,
-    changeFrequency: "weekly",
-    priority: 0.8,
     images: post.cover_image ? [post.cover_image] : undefined,
     alternates: post.seo_language
       ? {
@@ -34,9 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     {
       url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1,
+      lastModified: homepageLastModified,
     },
     ...postEntries,
   ]

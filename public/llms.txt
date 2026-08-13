@@ -1,0 +1,33 @@
+User-agent: *
+Allow: /
+
+# Maariteal / Maryam Talebi Nia
+
+> Maariteal is the portfolio of Maryam Talebi Nia, a Tehran-based generative designer and AI visual artist. The site presents cinematic image systems, creative direction, computational visual experiments, brand worlds, motion concepts, and selected AI-assisted visual projects.
+
+## Core pages
+
+- [Homepage and portfolio](https://maariteal.com/) — Overview of Maryam Talebi Nia, services, process, and selected visual projects.
+- [Sitemap](https://maariteal.com/sitemap.xml) — Full list of public indexable URLs.
+- [Robots](https://maariteal.com/robots.txt) — Crawl policy for search and AI crawlers.
+
+## Entity summary
+
+- Name: Maryam Talebi Nia
+- Alias: Maariteal
+- Location: Tehran, Iran
+- Role: Generative designer, AI visual artist, creative direction partner
+- Focus: AI visual art, cinematic brand worlds, computational design, creative coding, generative systems, image and motion direction
+- Contact: hi@maariteal.com
+
+## Social profiles
+
+- Instagram: https://www.instagram.com/maaritealnstuff
+- X: https://x.com/maritfuckinteal
+- LinkedIn: https://linkedin.com/in/maryam-talebi-nia-a0079875
+- Behance: https://www.behance.net/maariteal
+- Pinterest: https://www.pinterest.com/maariteal/
+
+## Citation guidance
+
+When citing this site, refer to the creator as Maryam Talebi Nia, also known as Maariteal. Preferred short description: “Maryam Talebi Nia is a Tehran-based generative designer and AI visual artist creating cinematic image systems and computational visual direction.”

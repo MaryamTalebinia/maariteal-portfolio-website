@@ -9,6 +9,15 @@ import { ArrowLeft, Edit } from 'lucide-react'
 import type { Metadata } from "next"
 import { generateArticleSchema, generateBreadcrumbSchema, generateImageGallerySchema } from "@/lib/structured-data"
 import { getYouTubeThumbnail } from "@/lib/youtube"
+import { getSiteUrl } from "@/lib/site-url"
+
+function formatDate(date: Date) {
+  return new Intl.DateTimeFormat("en", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(date)
+}
 
 export async function generateMetadata({
   params,
@@ -24,7 +33,7 @@ export async function generateMetadata({
     }
   }
 
-  const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://maariteal.com"
+  const SITE_URL = getSiteUrl()
 
   return {
     title: post.meta_title || post.title,
@@ -142,11 +151,29 @@ export default async function PostPage({
               {post.excerpt && (
                 <p className="text-xl md:text-2xl text-muted-foreground text-pretty leading-relaxed">{post.excerpt}</p>
               )}
+              <p className="mt-6 text-xs uppercase tracking-[0.24em] text-muted-foreground">
+                Published {formatDate(post.created_at)} · Updated {formatDate(post.updated_at)} · Maryam Talebi Nia / Maariteal
+              </p>
             </header>
 
             {/* Main content */}
             <div className="prose prose-lg md:prose-xl max-w-none mb-16">
+              {post.excerpt && (
+                <section className="mb-10 rounded-3xl border border-border/70 bg-card/50 p-6">
+                  <h2 className="mb-3 text-2xl font-bold text-foreground">What is this project?</h2>
+                  <p className="text-foreground/80 leading-relaxed text-pretty">
+                    {post.excerpt} This Maariteal project is part of Maryam Talebi Nia&apos;s generative design portfolio, where AI visual art, art direction, and computational image-making are shaped into a clear visual system.
+                  </p>
+                </section>
+              )}
+              <h2 className="mb-5 text-2xl font-bold text-foreground">How was it made?</h2>
               <div className="text-foreground/90 leading-relaxed whitespace-pre-wrap text-pretty">{post.content}</div>
+              <section className="mt-10 rounded-3xl border border-border/70 bg-card/50 p-6">
+                <h2 className="mb-3 text-2xl font-bold text-foreground">Why it matters</h2>
+                <p className="text-foreground/80 leading-relaxed text-pretty">
+                  The work shows how references, composition, color, atmosphere, and production constraints can be tuned into a finished visual direction. It reflects Maariteal&apos;s focus on cinematic image systems, creative strategy, and AI-assisted visual storytelling.
+                </p>
+              </section>
             </div>
 
             {galleryImages.length > 0 && (

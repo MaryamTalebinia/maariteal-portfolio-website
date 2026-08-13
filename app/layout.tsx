@@ -4,6 +4,7 @@ import { Cormorant, DM_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { GoogleAnalytics } from "@/components/google-analytics"
+import { getSiteUrl } from "@/lib/site-url"
 import "./globals.css"
 
 const _cormorant = Cormorant({
@@ -20,14 +21,6 @@ const _dmMono = DM_Mono({
   preload: true,
 })
 
-function getSiteUrl(): string {
-  const envUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://maariteal.com"
-  if (!/^https?:\/\//i.test(envUrl)) {
-    return `https://${envUrl}`
-  }
-  return envUrl
-}
-
 const SITE_URL = getSiteUrl()
 
 export const metadata: Metadata = {
@@ -37,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s | Maryam Talebi Nia",
   },
   description:
-    "Portfolio of Maryam Talebi Nia — a generative designer creating computational art at the intersection of algorithms, visual systems, and digital craft. Explore projects spanning generative art, creative coding, and algorithmic design.",
+    "Maryam Talebi Nia, also known as Maariteal, is a Tehran-based generative designer and AI visual artist creating cinematic image systems, brand worlds, computational design, and visual strategy.",
   keywords: [
     "generative design",
     "computational design",
@@ -73,15 +66,15 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: "Maryam Talebi Nia Portfolio",
-    title: "Maryam Talebi Nia | Generative Designer",
+    title: "Maryam Talebi Nia | Maariteal — Generative Designer",
     description:
-      "Portfolio of Maryam Talebi Nia — a generative designer creating computational art at the intersection of algorithms, visual systems, and digital craft.",
+      "Portfolio of Maryam Talebi Nia — a Tehran-based generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy.",
     images: [
       {
-        url: `${SITE_URL}/web-app-manifest-512x512.png`,
-        width: 512,
-        height: 512,
-        alt: "Maryam Talebi Nia — Generative Designer",
+        url: `${SITE_URL}/og-image`,
+        width: 1200,
+        height: 630,
+        alt: "Maryam Talebi Nia — Generative Designer and AI Visual Artist",
       },
     ],
   },
@@ -89,9 +82,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Maryam Talebi Nia | Generative Designer",
     description:
-      "Portfolio of Maryam Talebi Nia — a generative designer creating computational art at the intersection of algorithms, visual systems, and digital craft.",
+      "Portfolio of Maryam Talebi Nia — a Tehran-based generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy.",
     creator: "@maritfuckinteal",
-    images: [`${SITE_URL}/web-app-manifest-512x512.png`],
+    images: [`${SITE_URL}/og-image`],
   },
   icons: {
     icon: [
