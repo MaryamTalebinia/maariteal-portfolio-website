@@ -8,7 +8,7 @@ The following environment variables MUST be set before deploying to production:
 
 \`\`\`bash
 # Database connection (required)
-NEON_DATABASE_URL=postgresql://user:password@host/database
+DATABASE_URL=postgresql://user:password@host/database?sslmode=require
 
 # JWT secret for session management (required)
 # Generate using: openssl rand -base64 32

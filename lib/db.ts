@@ -1,11 +1,13 @@
 import { neon } from "@neondatabase/serverless"
 import { hashPassword } from "./password"
 
-if (!process.env.NEON_DATABASE_URL) {
-  throw new Error("CRITICAL: NEON_DATABASE_URL environment variable must be set")
+const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL
+
+if (!databaseUrl) {
+  throw new Error("CRITICAL: DATABASE_URL environment variable must be set")
 }
 
-const sql = neon(process.env.NEON_DATABASE_URL)
+const sql = neon(databaseUrl)
 
 let dbInitialized = false
 
