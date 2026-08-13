@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s | Maryam Talebi Nia",
   },
   description:
-    "Maryam Talebi Nia, also known as Maariteal, is a Tehran-based generative designer and AI visual artist creating cinematic image systems, brand worlds, computational design, and visual strategy.",
+    "Maryam Talebi Nia, also known as Maariteal, is a Westerlo, Belgium-based generative designer and AI visual artist creating cinematic image systems, brand worlds, computational design, and visual strategy.",
   keywords: [
     "generative design",
     "computational design",
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     siteName: "Maryam Talebi Nia Portfolio",
     title: "Maryam Talebi Nia | Maariteal — Generative Designer",
     description:
-      "Portfolio of Maryam Talebi Nia — a Tehran-based generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy.",
+      "Portfolio of Maryam Talebi Nia — a Westerlo, Belgium-based generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy.",
     images: [
       {
         url: `${SITE_URL}/opengraph-image`,
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Maryam Talebi Nia | Generative Designer",
     description:
-      "Portfolio of Maryam Talebi Nia — a Tehran-based generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy.",
+      "Portfolio of Maryam Talebi Nia — a Westerlo, Belgium-based generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy.",
     creator: "@maritfuckinteal",
     images: [`${SITE_URL}/opengraph-image`],
   },

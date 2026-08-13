@@ -14,7 +14,7 @@ export function generatePersonSchema() {
     url: SITE_URL,
     jobTitle: "Generative Designer and AI Visual Artist",
     description:
-      "Maryam Talebi Nia, also known as Maariteal, is a Tehran-based generative designer and AI visual artist creating cinematic image systems, brand worlds, computational design, and visual strategy.",
+      "Maryam Talebi Nia, also known as Maariteal, is a Westerlo, Belgium-based generative designer and AI visual artist creating cinematic image systems, brand worlds, computational design, and visual strategy.",
     knowsAbout: [
       "Generative Design",
       "Computational Art",
@@ -53,7 +53,7 @@ export function generateWebsiteSchema() {
     name: "Maryam Talebi Nia Portfolio",
     url: SITE_URL,
     description:
-      "Portfolio of Maryam Talebi Nia, also known as Maariteal — a Tehran-based generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy",
+      "Portfolio of Maryam Talebi Nia, also known as Maariteal — a Westerlo, Belgium-based generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy",
     author: { "@id": `${SITE_URL}/#person` },
     potentialAction: {
       "@type": "SearchAction",
