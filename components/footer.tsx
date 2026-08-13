@@ -1,4 +1,4 @@
-import { Linkedin, Mail } from "lucide-react"
+import { Calendar, Linkedin, Mail } from "lucide-react"
 import Link from "next/link"
 
 const socialLinks = [
@@ -65,6 +65,17 @@ export function Footer() {
             >
               <Mail className="w-3.5 h-3.5" aria-hidden="true" />
               hi@maariteal.com
+            </a>
+
+            <a
+              href="https://cal.com/maryam-talebinia-6fmgmq/15min"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 text-xs font-mono text-primary hover:text-foreground transition-colors duration-200"
+              aria-label="Book a 15 minute call with Maryam"
+            >
+              <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+              Book a call
             </a>
 
             <nav aria-label="Social media links">
