@@ -39,6 +39,7 @@ export function generatePersonSchema() {
       "https://linkedin.com/in/maryam-talebi-nia-a0079875",
       "https://www.behance.net/maariteal",
       "https://www.pinterest.com/maariteal/",
+      "https://www.youtube.com/@maariteal",
     ],
     email: "hi@maariteal.com",
   }

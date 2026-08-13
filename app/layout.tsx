@@ -71,7 +71,7 @@ export const metadata: Metadata = {
       "Portfolio of Maryam Talebi Nia — a Tehran-based generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy.",
     images: [
       {
-        url: `${SITE_URL}/og-image`,
+        url: `${SITE_URL}/opengraph-image`,
         width: 1200,
         height: 630,
         alt: "Maryam Talebi Nia — Generative Designer and AI Visual Artist",
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
     description:
       "Portfolio of Maryam Talebi Nia — a Tehran-based generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy.",
     creator: "@maritfuckinteal",
-    images: [`${SITE_URL}/og-image`],
+    images: [`${SITE_URL}/opengraph-image`],
   },
   icons: {
     icon: [

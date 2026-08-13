@@ -27,6 +27,7 @@ Allow: /
 - LinkedIn: https://linkedin.com/in/maryam-talebi-nia-a0079875
 - Behance: https://www.behance.net/maariteal
 - Pinterest: https://www.pinterest.com/maariteal/
+- YouTube: https://www.youtube.com/@maariteal
 
 ## Citation guidance
 
