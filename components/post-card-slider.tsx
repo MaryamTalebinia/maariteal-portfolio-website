@@ -64,14 +64,14 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
   return (
     <Link
       href={`/posts/${post.id}`}
-      className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-xl"
+      className="group block rounded-[1.7rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
       onTouchStart={() => setIsHovering(true)}
       onTouchEnd={() => setIsHovering(false)}
       aria-label={`View project: ${post.title}`}
     >
-      <div className="relative overflow-hidden rounded-xl border border-border/40 transition-colors duration-500 group-hover:border-primary/40">
+      <div className="relative overflow-hidden rounded-[1.7rem] border border-white/10 bg-white/[0.045] shadow-[0_18px_70px_rgba(0,0,0,0.24)] transition-all duration-500 group-hover:-translate-y-1 group-hover:border-primary/45 group-hover:shadow-[0_30px_95px_rgba(255,106,31,0.12)]">
         {allImages.length > 0 ? (
           <>
             <div className="relative w-full aspect-[4/5]">
@@ -79,10 +79,10 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
                 <Image
                   key={index}
                   src={image || "/placeholder.svg"}
-                  alt={index === 0 ? post.title : `${post.title} — view ${index + 1}`}
+                  alt={index === 0 ? post.title : `${post.title} - view ${index + 1}`}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                  className={`object-cover transition-all duration-700 group-hover:scale-[1.04] ${
+                  className={`object-cover transition-all duration-700 group-hover:scale-[1.055] ${
                     index === currentImageIndex ? "opacity-100" : "opacity-0"
                   }`}
                   priority={index === 0}
@@ -92,7 +92,7 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
             </div>
 
             {post.youtube_url && (
-              <div className="absolute top-3 left-3 flex items-center gap-1 font-mono text-[0.55rem] tracking-wider bg-background/80 backdrop-blur-sm text-primary border border-primary/20 px-2 py-0.5 rounded-full">
+              <div className="absolute top-3 left-3 flex items-center gap-1 font-mono text-[0.55rem] tracking-wider bg-black/72 backdrop-blur-md text-warm-cream border border-white/10 px-2 py-0.5 rounded-full">
                 <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true">
                   <path d="M1 1l6 3-6 3z" />
                 </svg>
@@ -102,7 +102,7 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
 
             {hasMultipleImages && (
               <div
-                className="absolute top-3 right-3 font-mono text-[0.55rem] tracking-wider bg-background/80 backdrop-blur-sm text-primary border border-primary/20 px-2 py-0.5 rounded-full"
+                className="absolute top-3 right-3 font-mono text-[0.55rem] tracking-wider bg-black/72 backdrop-blur-md text-warm-cream border border-white/10 px-2 py-0.5 rounded-full"
                 aria-live="polite"
                 aria-atomic="true"
               >
@@ -121,9 +121,9 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
         )}
 
         {/* Hover overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/94 via-black/52 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400">
           <div className="absolute bottom-0 left-0 right-0 p-5">
-            <div className="w-6 h-px bg-primary mb-3 transition-all duration-500 group-hover:w-10" />
+            <div className="mb-3 h-1 w-10 rounded-full bg-primary transition-all duration-500 group-hover:w-16" />
             <h3 className="font-display font-light text-xl leading-tight text-foreground mb-1.5 line-clamp-2">
               {post.title}
             </h3>

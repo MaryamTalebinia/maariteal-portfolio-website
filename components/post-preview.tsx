@@ -3,17 +3,19 @@
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
+import { YouTubeEmbed } from "@/components/youtube-embed"
 
 interface PostPreviewProps {
   title: string
   excerpt: string
   content: string
   coverImage: string | null
+  youtubeUrl?: string | null
   galleryImages: string[]
   published: boolean
 }
 
-export function PostPreview({ title, excerpt, content, coverImage, galleryImages, published }: PostPreviewProps) {
+export function PostPreview({ title, excerpt, content, coverImage, youtubeUrl, galleryImages, published }: PostPreviewProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
@@ -66,6 +68,13 @@ export function PostPreview({ title, excerpt, content, coverImage, galleryImages
           <div className="prose prose-lg max-w-none">
             <div className="whitespace-pre-wrap">{content}</div>
           </div>
+
+          {youtubeUrl && (
+            <div className="mt-12">
+              <h2 className="text-2xl font-bold mb-6">Video Showcase</h2>
+              <YouTubeEmbed url={youtubeUrl} title={`${title} video showcase`} />
+            </div>
+          )}
 
           {/* Gallery Preview */}
           {galleryImages.length > 0 && (

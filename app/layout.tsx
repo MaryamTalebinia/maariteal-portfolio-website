@@ -1,24 +1,18 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Cormorant, DM_Mono } from "next/font/google"
+import { Inter } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { GoogleAnalytics } from "@/components/google-analytics"
 import { getSiteUrl } from "@/lib/site-url"
 import "./globals.css"
 
-const _cormorant = Cormorant({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "600", "700"],
+  weight: ["300", "400", "500", "600"],
   display: "swap",
   preload: true,
-})
-
-const _dmMono = DM_Mono({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  display: "swap",
-  preload: true,
+  variable: "--font-inter",
 })
 
 const SITE_URL = getSiteUrl()
@@ -26,29 +20,27 @@ const SITE_URL = getSiteUrl()
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Maryam Talebi Nia | Generative Designer",
-    template: "%s | Maryam Talebi Nia",
+    default: "Maariteal | Generative Designer & Art Director",
+    template: "%s | Maariteal",
   },
   description:
-    "Maryam Talebi Nia, also known as Maariteal, is a Westerlo, Belgium-based generative designer and AI visual artist creating cinematic image systems, brand worlds, computational design, and visual strategy.",
+    "Portfolio of Maariteal, an independent generative designer and art director working across AI, fashion, branding, visual direction, and experimental image-making.",
   keywords: [
     "generative design",
-    "computational design",
-    "digital art",
-    "creative coding",
-    "algorithmic art",
-    "generative art",
-    "creative technology",
+    "AI art direction",
+    "fashion imagery",
+    "visual direction",
+    "creative direction",
+    "branding",
+    "experimental image making",
     "Maryam Talebi Nia",
-    "maariteal",
+    "Maariteal",
     "portfolio",
-    "designer",
-    "computational creativity",
   ],
   authors: [{ name: "Maryam Talebi Nia", url: SITE_URL }],
   creator: "Maryam Talebi Nia",
   publisher: "Maryam Talebi Nia",
-  applicationName: "Maryam Talebi Nia Portfolio",
+  applicationName: "Maariteal Portfolio",
   category: "Portfolio",
   robots: {
     index: true,
@@ -65,53 +57,38 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: SITE_URL,
-    siteName: "Maryam Talebi Nia Portfolio",
-    title: "Maryam Talebi Nia | Maariteal — Generative Designer",
+    siteName: "Maariteal Portfolio",
+    title: "Maariteal | Generative Designer & Art Director",
     description:
-      "Portfolio of Maryam Talebi Nia — a Westerlo, Belgium-based generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy.",
+      "Editorial portfolio of an independent generative designer and art director creating AI image systems, fashion imagery, brand worlds and experimental visual direction.",
     images: [
       {
         url: `${SITE_URL}/opengraph-image`,
         width: 1200,
         height: 630,
-        alt: "Maryam Talebi Nia — Generative Designer and AI Visual Artist",
+        alt: "Maariteal - Generative Designer and Art Director",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Maryam Talebi Nia | Generative Designer",
+    title: "Maariteal | Generative Designer & Art Director",
     description:
-      "Portfolio of Maryam Talebi Nia — a Westerlo, Belgium-based generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy.",
+      "Editorial portfolio of generative design, AI art direction, fashion imagery and visual culture.",
     creator: "@maritfuckinteal",
     images: [`${SITE_URL}/opengraph-image`],
   },
   icons: {
     icon: [
-      {
-        url: "/web-app-manifest-192x192.png",
-        sizes: "192x192",
-        type: "image/png",
-      },
-      {
-        url: "/web-app-manifest-512x512.png",
-        sizes: "512x512",
-        type: "image/png",
-      },
-      {
-        url: "/favicon.svg",
-        type: "image/svg+xml",
-      },
+      { url: "/web-app-manifest-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/web-app-manifest-512x512.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
     ],
     apple: "/apple-touch-icon.png",
   },
   manifest: "/manifest.json",
-  alternates: {
-    canonical: SITE_URL,
-  },
-  verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-  },
+  alternates: { canonical: SITE_URL },
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
 }
 
 export const viewport: Viewport = {
@@ -119,24 +96,20 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  themeColor: "#0e0e0e",
+  themeColor: "#eeeee9",
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className="font-sans antialiased">
+      <body className={`${inter.variable} font-sans antialiased`}>
         {children}
         <Analytics />
         <SpeedInsights />

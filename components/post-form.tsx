@@ -413,6 +413,7 @@ export function PostForm({ post }: PostFormProps) {
             excerpt={excerpt || "No excerpt provided"}
             content={content || "No content yet"}
             coverImage={coverImage}
+            youtubeUrl={youtubeUrl}
             galleryImages={galleryImages}
             published={post?.published || false}
           />
