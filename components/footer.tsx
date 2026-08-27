@@ -4,9 +4,10 @@ import Link from "next/link"
 const socialLinks = [
   { label: "Instagram", href: "https://www.instagram.com/maaritealnstuff" },
   { label: "X", href: "https://x.com/maritfuckinteal" },
-  { label: "LinkedIn", href: "http://linkedin.com/in/maryam-talebi-nia-a0079875" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/maryam-talebi-nia-a0079875" },
   { label: "Behance", href: "https://www.behance.net/maariteal" },
   { label: "Pinterest", href: "https://www.pinterest.com/maariteal/" },
+  { label: "YouTube", href: "https://www.youtube.com/@maariteal" },
 ]
 
 export function Footer() {
@@ -24,7 +25,7 @@ export function Footer() {
           <a href="mailto:hi@maariteal.com" className="flex items-center gap-2 transition-opacity hover:opacity-45">
             <Mail className="h-3 w-3" aria-hidden="true" /> hi@maariteal.com
           </a>
-          <a href="http://linkedin.com/in/maryam-talebi-nia-a0079875" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 transition-opacity hover:opacity-45">
+          <a href="https://www.linkedin.com/in/maryam-talebi-nia-a0079875" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 transition-opacity hover:opacity-45">
             <Linkedin className="h-3 w-3" aria-hidden="true" /> LinkedIn
           </a>
         </div>

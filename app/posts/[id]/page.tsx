@@ -6,6 +6,7 @@ import { PostGallery } from "@/components/post-gallery"
 import { PostHeroImage } from "@/components/post-hero-image"
 import { Header } from "@/components/header"
 import { YouTubeEmbed } from "@/components/youtube-embed"
+import { SocialLinks } from "@/components/social-links"
 import { Button } from "@/components/ui/button"
 import { Edit } from 'lucide-react'
 import type { Metadata } from "next"
@@ -181,6 +182,8 @@ export default async function PostPage({
                 <PostGallery images={galleryImages} coverImage={post.cover_image} />
               </section>
             )}
+
+            <SocialLinks className="mt-20 border-t border-ink/16 pt-6" />
           </div>
         </article>
       </div>
