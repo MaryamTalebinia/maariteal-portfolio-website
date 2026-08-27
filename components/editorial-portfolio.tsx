@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import { SocialLinks } from "@/components/social-links"
 
 type Project = {
   id: number
@@ -82,6 +83,8 @@ export function EditorialPortfolio({ projects }: { projects: Project[] }) {
             MEETS OPPORTUNITY
           </h2>
         </div>
+
+        <SocialLinks className="absolute bottom-5 left-5 right-5 md:left-7 md:right-auto md:max-w-[34rem]" />
       </section>
 
     </>
