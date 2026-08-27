@@ -2,14 +2,92 @@ import { neon } from "@neondatabase/serverless"
 import { hashPassword } from "./password"
 
 const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL
+const previewFallback = process.env.PORTFOLIO_PREVIEW_FALLBACK === "1"
+const isValidDatabaseUrl = databaseUrl?.startsWith("postgres://") || databaseUrl?.startsWith("postgresql://")
 
-if (!databaseUrl) {
+if (!isValidDatabaseUrl && !previewFallback) {
   throw new Error("CRITICAL: DATABASE_URL environment variable must be set")
 }
 
-const sql = neon(databaseUrl)
+const previewPosts = [
+  {
+    id: 1,
+    title: "DORSA",
+    excerpt: "Generative campaign direction and refined brand imagery.",
+    content: "Portfolio preview item.",
+    cover_image: "https://picsum.photos/seed/maariteal-fashion-01/900/1200",
+    published: true,
+    display_order: 0,
+    created_at: new Date(),
+    updated_at: new Date(),
+  },
+  {
+    id: 2,
+    title: "FASHION STUDIES",
+    excerpt: "Editorial AI image-making for styling, form and atmosphere.",
+    content: "Portfolio preview item.",
+    cover_image: "https://picsum.photos/seed/maariteal-fashion-02/900/1200",
+    published: true,
+    display_order: 1,
+    created_at: new Date(),
+    updated_at: new Date(),
+  },
+  {
+    id: 3,
+    title: "BRAND WORLDS",
+    excerpt: "Identity-led visual systems shaped through generative production.",
+    content: "Portfolio preview item.",
+    cover_image: "https://picsum.photos/seed/maariteal-brand-03/900/1200",
+    published: true,
+    display_order: 2,
+    created_at: new Date(),
+    updated_at: new Date(),
+  },
+  {
+    id: 4,
+    title: "ARCHIVE TESTS",
+    excerpt: "Studies, visual research and experimental image systems.",
+    content: "Portfolio preview item.",
+    cover_image: "https://picsum.photos/seed/maariteal-archive-04/900/1200",
+    published: true,
+    display_order: 3,
+    created_at: new Date(),
+    updated_at: new Date(),
+  },
+  {
+    id: 5,
+    title: "PRODUCT IMAGERY",
+    excerpt: "Composed product visuals with quiet luxury direction.",
+    content: "Portfolio preview item.",
+    cover_image: "https://picsum.photos/seed/maariteal-product-05/900/1200",
+    published: true,
+    display_order: 4,
+    created_at: new Date(),
+    updated_at: new Date(),
+  },
+  {
+    id: 6,
+    title: "VISUAL CULTURE",
+    excerpt: "Experimental image-making across fashion, AI and graphics.",
+    content: "Portfolio preview item.",
+    cover_image: "https://picsum.photos/seed/maariteal-culture-06/900/1200",
+    published: true,
+    display_order: 5,
+    created_at: new Date(),
+    updated_at: new Date(),
+  },
+]
 
-let dbInitialized = false
+const previewSql = async (strings: TemplateStringsArray) => {
+  const query = strings.join(" ").toLowerCase()
+  if (query.includes("from posts")) return previewPosts
+  if (query.includes("from post_images")) return []
+  return []
+}
+
+const sql = previewFallback ? previewSql : neon(databaseUrl!)
+
+let dbInitialized = previewFallback
 
 export async function initializeDatabase() {
   if (dbInitialized) return

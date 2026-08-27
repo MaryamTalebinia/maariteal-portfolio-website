@@ -52,7 +52,7 @@ export function PostHeroImage({ image, title, allImages, youtubeUrl }: PostHeroI
   return (
     <>
       <div
-        className="relative w-full h-[70vh] md:h-[85vh] overflow-hidden cursor-pointer group"
+        className="relative h-[58vh] min-h-[360px] w-full cursor-pointer overflow-hidden bg-neutral-200 group md:h-[68vh]"
         onClick={handleClick}
         role="button"
         tabIndex={0}
@@ -65,13 +65,13 @@ export function PostHeroImage({ image, title, allImages, youtubeUrl }: PostHeroI
         aria-label={embedUrl ? "Play video" : "Open full size image"}
       >
         {imageLoading && !imageError && (
-          <div className="absolute inset-0 flex items-center justify-center bg-muted z-10">
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-neutral-200">
             <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
           </div>
         )}
 
         {imageError ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-muted">
+          <div className="absolute inset-0 flex items-center justify-center bg-neutral-200">
             <div className="text-center p-8">
               <p className="text-lg mb-2">Image unavailable</p>
               <p className="text-sm text-muted-foreground">Unable to load hero image</p>
@@ -85,20 +85,19 @@ export function PostHeroImage({ image, title, allImages, youtubeUrl }: PostHeroI
             priority
             quality={90}
             sizes="100vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-700"
+            className="object-cover transition-transform duration-700 group-hover:scale-[1.025]"
             onLoad={handleImageLoad}
             onError={handleImageError}
             unoptimized={image?.includes("/placeholder.svg")}
           />
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
+        <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/10" />
 
         {/* Play button — always visible when youtube_url is set */}
         {embedUrl && !imageError && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="flex items-center justify-center w-20 h-20 rounded-full bg-background/30 backdrop-blur-sm border border-foreground/20 transition-transform duration-300 group-hover:scale-110">
+            <div className="flex h-20 w-20 items-center justify-center bg-background/55 backdrop-blur-sm transition-transform duration-300 group-hover:scale-105">
               <svg
                 width="28"
                 height="28"
@@ -116,7 +115,7 @@ export function PostHeroImage({ image, title, allImages, youtubeUrl }: PostHeroI
         {/* "Click to view" hint — only for image posts */}
         {!embedUrl && (
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            <div className="bg-white/20 backdrop-blur-sm px-6 py-3 rounded-full text-white text-sm font-medium">
+            <div className="bg-white/25 px-6 py-3 text-sm font-medium text-white backdrop-blur-sm">
               Click to view full size
             </div>
           </div>
@@ -156,7 +155,7 @@ export function PostHeroImage({ image, title, allImages, youtubeUrl }: PostHeroI
               title={title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
-              className="w-full h-full rounded-lg"
+              className="h-full w-full"
             />
           </div>
         </div>

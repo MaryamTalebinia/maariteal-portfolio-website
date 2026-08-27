@@ -4,8 +4,10 @@ import { getPostById } from "@/lib/posts"
 import { getSession } from "@/lib/session"
 import { PostGallery } from "@/components/post-gallery"
 import { PostHeroImage } from "@/components/post-hero-image"
+import { Header } from "@/components/header"
+import { YouTubeEmbed } from "@/components/youtube-embed"
 import { Button } from "@/components/ui/button"
-import { ArrowLeft, Edit } from 'lucide-react'
+import { Edit } from 'lucide-react'
 import type { Metadata } from "next"
 import { generateArticleSchema, generateBreadcrumbSchema, generateImageGallerySchema } from "@/lib/structured-data"
 import { getYouTubeThumbnail } from "@/lib/youtube"
@@ -106,29 +108,8 @@ export default async function PostPage({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(imageGallerySchema) }} />
       )}
 
-      <div className="min-h-screen bg-background">
-        {heroImage && (
-          <PostHeroImage
-            image={heroImage}
-            title={post.title}
-            allImages={allImageUrls}
-            youtubeUrl={post.youtube_url}
-          />
-        )}
-
-        <nav className="fixed top-6 left-6 z-30" aria-label="Navigation">
-          <Link href="/">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="shadow-lg backdrop-blur-sm bg-background/80 hover:bg-background/90"
-              aria-label="Back to home"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
-              Back
-            </Button>
-          </Link>
-        </nav>
+      <div className="min-h-screen bg-background text-foreground">
+        <Header />
 
         {session && (
           <div className="fixed top-6 right-6 z-30">
@@ -141,44 +122,62 @@ export default async function PostPage({
           </div>
         )}
 
-        <article className="relative bg-background">
-          <div className="container mx-auto px-6 md:px-12 py-16 max-w-4xl">
-            {/* Title and excerpt */}
-            <header className="mb-12">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-balance leading-tight">
+        <article className="relative bg-background px-3 pb-24 pt-28 md:px-7 md:pt-32">
+          <div className="mx-auto max-w-[94rem]">
+            <Link href="/" className="mb-10 inline-block text-[0.58rem] font-semibold uppercase tracking-[-0.015em] text-ink transition-opacity duration-200 hover:opacity-45">
+              ← Back to work
+            </Link>
+
+            <header className="mb-8 grid gap-8 md:grid-cols-[0.36fr_0.64fr] md:items-end">
+              <div>
+                <p className="text-[0.56rem] font-semibold uppercase leading-none tracking-[0.18em] text-ink/55">
+                  Maariteal / Project
+                </p>
+                <p className="mt-5 max-w-[17rem] text-[0.58rem] font-semibold uppercase leading-[1.2] tracking-[-0.025em] text-ink">
+                  Published {formatDate(post.created_at)} · Updated {formatDate(post.updated_at)}
+                </p>
+              </div>
+
+              <h1 className="text-right font-sans text-[clamp(3.2rem,8vw,10.4rem)] font-[260] uppercase leading-[0.82] tracking-[-0.08em] text-ink text-balance">
                 {post.title}
               </h1>
-              {post.excerpt && (
-                <p className="text-xl md:text-2xl text-muted-foreground text-pretty leading-relaxed">{post.excerpt}</p>
-              )}
-              <p className="mt-6 text-xs uppercase tracking-[0.24em] text-muted-foreground">
-                Published {formatDate(post.created_at)} · Updated {formatDate(post.updated_at)} · Maryam Talebi Nia / Maariteal
-              </p>
             </header>
 
-            {/* Main content */}
-            <div className="prose prose-lg md:prose-xl max-w-none mb-16">
+            {heroImage && (
+              <PostHeroImage
+                image={heroImage}
+                title={post.title}
+                allImages={allImageUrls}
+                youtubeUrl={post.youtube_url}
+              />
+            )}
+
+            <div className="mx-auto mt-14 max-w-5xl">
               {post.excerpt && (
-                <section className="mb-10 rounded-3xl border border-border/70 bg-card/50 p-6">
-                  <h2 className="mb-3 text-2xl font-bold text-foreground">What is this project?</h2>
-                  <p className="text-foreground/80 leading-relaxed text-pretty">
-                    {post.excerpt} This Maariteal project is part of Maryam Talebi Nia&apos;s generative design portfolio, where AI visual art, art direction, and computational image-making are shaped into a clear visual system.
+                <p className="max-w-3xl text-[clamp(1.4rem,2.6vw,3.2rem)] font-light leading-[1.02] tracking-[-0.06em] text-ink text-pretty">
+                  {post.excerpt}
+                </p>
+              )}
+
+              {post.youtube_url && (
+                <section className="mt-12" aria-label="Video showcase">
+                  <p className="mb-3 text-[0.56rem] font-semibold uppercase leading-none tracking-[0.18em] text-ink/55">
+                    Video Showcase
                   </p>
+                  <YouTubeEmbed url={post.youtube_url} title={`${post.title} video showcase`} />
                 </section>
               )}
-              <h2 className="mb-5 text-2xl font-bold text-foreground">How was it made?</h2>
-              <div className="text-foreground/90 leading-relaxed whitespace-pre-wrap text-pretty">{post.content}</div>
-              <section className="mt-10 rounded-3xl border border-border/70 bg-card/50 p-6">
-                <h2 className="mb-3 text-2xl font-bold text-foreground">Why it matters</h2>
-                <p className="text-foreground/80 leading-relaxed text-pretty">
-                  The work shows how references, composition, color, atmosphere, and production constraints can be tuned into a finished visual direction. It reflects Maariteal&apos;s focus on cinematic image systems, creative strategy, and AI-assisted visual storytelling.
-                </p>
-              </section>
+
+              <div className="mt-12 border-t border-ink/20 pt-8 text-base leading-relaxed text-ink/82 md:text-lg">
+                <div className="whitespace-pre-wrap text-pretty">{post.content}</div>
+              </div>
             </div>
 
             {galleryImages.length > 0 && (
-              <section className="mt-20" aria-label="Image gallery">
-                <h2 className="text-2xl md:text-3xl font-bold mb-8 text-balance">Gallery</h2>
+              <section className="mt-24" aria-label="Image gallery">
+                <h2 className="mb-8 text-right font-sans text-[clamp(2.8rem,7vw,8.5rem)] font-[260] uppercase leading-[0.82] tracking-[-0.08em] text-ink">
+                  Gallery
+                </h2>
                 <PostGallery images={galleryImages} coverImage={post.cover_image} />
               </section>
             )}
