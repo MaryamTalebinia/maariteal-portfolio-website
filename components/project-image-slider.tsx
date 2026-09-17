@@ -56,7 +56,9 @@ export function ProjectImageSlider({ images, title, imageAlts = {} }: { images: 
             onClick={(event) => { opener.current = event.currentTarget; setCurrentIndex(index); setOpen(true) }}>
             {errors[src] ? <span className="p-4 text-sm">Image unavailable</span> :
               <Image src={src} alt={imageAlts[src] || `${title}, image ${index + 1}`} fill
-                sizes="(max-width: 767px) 350px, 430px" priority={index === 0}
+                sizes="(max-width: 767px) calc(85vw - 20.4px), (max-width: 1336px) calc((100vw - 80px) / 3), 418.67px"
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
                 className="object-contain object-center"
                 onError={() => setErrors(previous => ({ ...previous, [src]: true }))} />}
           </button>
