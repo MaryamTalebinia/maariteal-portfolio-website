@@ -37,6 +37,7 @@ export function ProjectImageSlider({ images, title }: { images: string[]; title:
   if (!items.length) return null
   return (
     <section aria-label="Project images" className="mx-auto w-full max-w-[1280px]">
+      <div className="relative">
       <div ref={strip} data-project-slider onScroll={updateEdges}
         className={`flex gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory ${items.length <= 3 ? 'md:justify-center' : ''} ${items.length === 1 ? 'justify-center' : ''}`}
         tabIndex={0} aria-label="Browse project images"
@@ -61,12 +62,13 @@ export function ProjectImageSlider({ images, title }: { images: string[]; title:
           </button>
         ))}
       </div>
+      {edges.overflow && <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-2 md:px-3" data-slider-controls>
+        <button type="button" aria-label="Previous images" disabled={edges.start} onClick={() => move(-1)} className="pointer-events-auto h-11 w-11 border border-black/20 bg-white text-black text-2xl shadow-sm disabled:opacity-30 disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">←</button>
+        <button type="button" aria-label="Next images" disabled={edges.end} onClick={() => move(1)} className="pointer-events-auto h-11 w-11 border border-black/20 bg-white text-black text-2xl shadow-sm disabled:opacity-30 disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">→</button>
+      </div>}
+      </div>
       <div className="mt-3 flex min-h-11 items-center justify-between gap-4 text-sm text-ink/70">
         <p>{items.length} {items.length === 1 ? 'image' : 'images'} · Select to view full size</p>
-        {edges.overflow && <div className="flex gap-2">
-          <button type="button" aria-label="Previous images" disabled={edges.start} onClick={() => move(-1)} className="h-11 w-11 border border-ink/20 text-xl disabled:opacity-25 focus-visible:outline focus-visible:outline-2">←</button>
-          <button type="button" aria-label="Next images" disabled={edges.end} onClick={() => move(1)} className="h-11 w-11 border border-ink/20 text-xl disabled:opacity-25 focus-visible:outline focus-visible:outline-2">→</button>
-        </div>}
       </div>
       {open && <ImageLightbox images={items} currentIndex={currentIndex} onNavigate={setCurrentIndex}
         onClose={() => { setOpen(false); opener.current?.focus() }} />}
