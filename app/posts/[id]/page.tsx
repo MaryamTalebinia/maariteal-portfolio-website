@@ -2,8 +2,7 @@ import { notFound } from 'next/navigation'
 import Link from "next/link"
 import { getPostById } from "@/lib/posts"
 import { getSession } from "@/lib/session"
-import { PostGallery } from "@/components/post-gallery"
-import { PostHeroImage } from "@/components/post-hero-image"
+import { ProjectImageSlider } from "@/components/project-image-slider"
 import { Header } from "@/components/header"
 import { YouTubeEmbed } from "@/components/youtube-embed"
 import { SocialLinks } from "@/components/social-links"
@@ -145,14 +144,7 @@ export default async function PostPage({
               </p>
             </header>
 
-            {heroImage && (
-              <PostHeroImage
-                image={heroImage}
-                title={displayTitle}
-                allImages={allImageUrls}
-                youtubeUrl={post.youtube_url}
-              />
-            )}
+            <ProjectImageSlider images={allImageUrls} title={displayTitle} />
 
             <div className="mx-auto mt-14 max-w-5xl">
               {post.excerpt && (
@@ -175,14 +167,6 @@ export default async function PostPage({
               </div>
             </div>
 
-            {galleryImages.length > 0 && (
-              <section className="mt-24" aria-label="Image gallery">
-                <h2 className="mb-8 text-right font-sans text-[clamp(1.75rem,3vw,3rem)] font-[300] uppercase leading-[1.1] tracking-[-0.045em] text-ink">
-                  Gallery
-                </h2>
-                <PostGallery images={galleryImages} coverImage={post.cover_image} />
-              </section>
-            )}
 
             <SocialLinks className="mt-20 border-t border-ink/16 pt-6" />
           </div>

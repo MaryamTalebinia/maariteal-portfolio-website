@@ -15,7 +15,7 @@ test('project typography is restrained and dates are readable semantic time elem
   assert.match(source, /displayTitle.length > 60/)
   assert.match(source, /modifiedTime: post.updated_at.toISOString\(\)/)
   assert.match(source, /text-\[clamp\(1.125rem,1.5vw,1.5rem\)\]/)
-  assert.match(source, /text-\[clamp\(1.75rem,3vw,3rem\)\]/)
+  assert.match(source, /<ProjectImageSlider/)
   assert.match(source, /projectDisplayText\(post.title, "title"\)/)
   assert.match(source, /projectDisplayText\(post.content\)/)
   assert.match(source, /projectDisplayText\(post.excerpt\)/)
