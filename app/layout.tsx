@@ -58,23 +58,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: "Maariteal Portfolio",
-    title: "Maariteal | Generative Designer & Art Director",
+    title: "Maariteal | Art Director, AI Designer & Brand Designer",
     description:
-      "Editorial portfolio of an independent generative designer and art director creating AI image systems, fashion imagery, brand worlds and experimental visual direction.",
+      "Independent art director, AI designer, and brand designer creating distinctive visual identities, campaign imagery, and brand worlds.",
     images: [
       {
         url: `${SITE_URL}/opengraph-image`,
         width: 1200,
         height: 630,
-        alt: "Maariteal - Generative Designer and Art Director",
+        alt: "Maariteal | Art Director, AI Designer & Brand Designer",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Maariteal | Generative Designer & Art Director",
+    title: "Maariteal | Art Director, AI Designer & Brand Designer",
     description:
-      "Editorial portfolio of generative design, AI art direction, fashion imagery and visual culture.",
+      "Independent art director, AI designer, and brand designer creating distinctive visual identities, campaign imagery, and brand worlds.",
     creator: "@maritfuckinteal",
     images: [`${SITE_URL}/opengraph-image`],
   },
