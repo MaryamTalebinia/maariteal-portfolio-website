@@ -63,8 +63,8 @@ export function ProjectImageSlider({ images, title }: { images: string[]; title:
         ))}
       </div>
       {edges.overflow && <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-2 md:px-3" data-slider-controls>
-        <button type="button" aria-label="Previous images" disabled={edges.start} onClick={() => move(-1)} className="pointer-events-auto h-11 w-11 border border-black/20 bg-white text-black text-2xl shadow-sm disabled:opacity-30 disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">←</button>
-        <button type="button" aria-label="Next images" disabled={edges.end} onClick={() => move(1)} className="pointer-events-auto h-11 w-11 border border-black/20 bg-white text-black text-2xl shadow-sm disabled:opacity-30 disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">→</button>
+        <button type="button" aria-label="Previous images" disabled={edges.start} onClick={() => move(-1)} className="pointer-events-auto h-11 w-11 border-0 bg-transparent text-white mix-blend-difference text-lg font-light opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 disabled:opacity-15 disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">←</button>
+        <button type="button" aria-label="Next images" disabled={edges.end} onClick={() => move(1)} className="pointer-events-auto h-11 w-11 border-0 bg-transparent text-white mix-blend-difference text-lg font-light opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 disabled:opacity-15 disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">→</button>
       </div>}
       </div>
       <div className="mt-3 flex min-h-11 items-center justify-between gap-4 text-sm text-ink/70">
