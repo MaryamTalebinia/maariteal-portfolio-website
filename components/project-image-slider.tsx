@@ -36,9 +36,9 @@ export function ProjectImageSlider({ images, title }: { images: string[]; title:
 
   if (!items.length) return null
   return (
-    <section aria-label="Project images">
+    <section aria-label="Project images" className="mx-auto w-full max-w-[1280px]">
       <div ref={strip} data-project-slider onScroll={updateEdges}
-        className="flex h-[clamp(340px,62svh,520px)] gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory md:h-[clamp(420px,62svh,640px)]"
+        className={`flex gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory ${items.length <= 3 ? 'md:justify-center' : ''} ${items.length === 1 ? 'justify-center' : ''}`}
         tabIndex={0} aria-label="Browse project images"
         onKeyDown={(event) => {
           if (open) return
@@ -49,7 +49,7 @@ export function ProjectImageSlider({ images, title }: { images: string[]; title:
         }}>
         {items.map((src, index) => (
           <button key={src} type="button" disabled={errors[src]}
-            className="relative h-full shrink-0 snap-start overflow-hidden bg-ink/[0.035] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+            className="relative w-[85%] flex-none md:w-[calc((100%-24px)/3)] snap-start overflow-hidden bg-ink/[0.035] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
             style={{ aspectRatio: "853 / 1280" }}
             aria-label={`Open image ${index + 1} of ${items.length}: ${title}`}
             onClick={(event) => { opener.current = event.currentTarget; setCurrentIndex(index); setOpen(true) }}>
