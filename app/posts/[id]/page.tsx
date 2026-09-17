@@ -14,6 +14,14 @@ import { getYouTubeThumbnail } from "@/lib/youtube"
 import { getSiteUrl } from "@/lib/site-url"
 import { projectDisplayText } from "@/lib/project-display-text"
 
+async function getVisiblePost(id: string) {
+  // Reject partial parseInt matches and aliases instead of serving duplicate pages.
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) notFound()
+  const post = await getPostById(Number(id))
+  if (!post || (!post.published && !(await getSession()))) notFound()
+  return post
+}
+
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en", {
     year: "numeric",
@@ -28,18 +36,13 @@ export async function generateMetadata({
   params: Promise<{ id: string }>
 }): Promise<Metadata> {
   const { id } = await params
-  const post = await getPostById(Number.parseInt(id))
-
-  if (!post) {
-    return {
-      title: "Post Not Found",
-    }
-  }
+  const post = await getVisiblePost(id)
 
   const SITE_URL = getSiteUrl()
 
   return {
     title: post.meta_title || post.title,
+    robots: post.published ? undefined : { index: false, follow: false },
     description: post.meta_description || post.excerpt || undefined,
     keywords: post.meta_keywords?.split(",").map((k) => k.trim()) || [],
     authors: [{ name: "Maryam Talebi Nia" }],
@@ -85,7 +88,7 @@ export default async function PostPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const post = await getPostById(Number.parseInt(id))
+  const post = await getVisiblePost(id)
   const session = await getSession()
 
   if (!post) {

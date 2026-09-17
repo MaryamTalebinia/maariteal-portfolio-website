@@ -2,7 +2,7 @@ import type { Post } from "./posts"
 import { getSiteUrl } from "./site-url"
 
 const SITE_URL = getSiteUrl()
-const SITE_DATE_MODIFIED = "2026-08-13T00:00:00.000Z"
+
 
 export function generatePersonSchema() {
   return {
@@ -12,9 +12,9 @@ export function generatePersonSchema() {
     name: "Maryam Talebi Nia",
     alternateName: ["Maariteal", "maari teal"],
     url: SITE_URL,
-    jobTitle: "Generative Designer and AI Visual Artist",
+    jobTitle: "Independent Art Director, AI Designer & Brand Designer",
     description:
-      "Maryam Talebi Nia, also known as Maariteal, is a generative designer and AI visual artist creating cinematic image systems, brand worlds, computational design, and visual strategy.",
+      "Independent art director, AI designer, and brand designer creating distinctive visual identities, campaign imagery, and brand worlds.",
     knowsAbout: [
       "Generative Design",
       "Computational Art",
@@ -30,8 +30,8 @@ export function generatePersonSchema() {
     ],
     hasOccupation: {
       "@type": "Occupation",
-      name: "Generative Designer",
-      description: "Creating cinematic image systems, computational art, and generative design systems",
+      name: "Independent Art Director, AI Designer & Brand Designer",
+      description: "Creating visual identities, campaign imagery, and brand worlds",
     },
     sameAs: [
       "https://www.instagram.com/maaritealnstuff",
@@ -53,16 +53,9 @@ export function generateWebsiteSchema() {
     name: "Maryam Talebi Nia Portfolio",
     url: SITE_URL,
     description:
-      "Portfolio of Maryam Talebi Nia, also known as Maariteal - a generative designer and AI visual artist creating cinematic image systems, brand worlds, and computational visual strategy",
+      "Independent art director, AI designer, and brand designer creating distinctive visual identities, campaign imagery, and brand worlds.",
     author: { "@id": `${SITE_URL}/#person` },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${SITE_URL}/?search={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
+
   }
 }
 
@@ -72,12 +65,12 @@ export function generateProfilePageSchema() {
     "@type": "ProfilePage",
     "@id": `${SITE_URL}/#profile`,
     url: SITE_URL,
-    name: "Maryam Talebi Nia — Generative Designer Portfolio",
+    name: "Maariteal | Art Director, AI Designer & Brand Designer",
     description:
-      "Portfolio showcasing generative design, AI visual art, cinematic image systems, and computational visual strategy by Maryam Talebi Nia, also known as Maariteal",
+      "Independent art director, AI designer, and brand designer creating distinctive visual identities, campaign imagery, and brand worlds.",
     mainEntity: { "@id": `${SITE_URL}/#person` },
     author: { "@id": `${SITE_URL}/#person` },
-    dateModified: SITE_DATE_MODIFIED,
+
     isPartOf: { "@id": `${SITE_URL}/#website` },
   }
 }
@@ -109,8 +102,6 @@ export function generateArticleSchema(post: Post & { images: { image_url: string
     },
     keywords: post.meta_keywords || undefined,
     inLanguage: post.seo_language || "en",
-    genre: "Generative Design",
-    artMedium: "Digital",
     isPartOf: { "@id": `${SITE_URL}/#website` },
   }
 }
