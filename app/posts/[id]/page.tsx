@@ -13,6 +13,7 @@ import type { Metadata } from "next"
 import { generateArticleSchema, generateBreadcrumbSchema, generateImageGallerySchema } from "@/lib/structured-data"
 import { getYouTubeThumbnail } from "@/lib/youtube"
 import { getSiteUrl } from "@/lib/site-url"
+import { projectDisplayText } from "@/lib/project-display-text"
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en", {
@@ -92,6 +93,7 @@ export default async function PostPage({
     notFound()
   }
 
+  const displayTitle = projectDisplayText(post.title, "title")
   const galleryImages = post.images
   const ytThumb = post.youtube_url ? getYouTubeThumbnail(post.youtube_url) : null
   const heroImage = post.cover_image || ytThumb
@@ -129,25 +131,24 @@ export default async function PostPage({
               ← Back to work
             </Link>
 
-            <header className="mb-8 grid gap-8 md:grid-cols-[0.36fr_0.64fr] md:items-end">
+            <header className="mb-8 grid gap-6 md:grid-cols-[minmax(0,0.76fr)_minmax(0,0.24fr)] md:items-end md:gap-8">
               <div>
-                <p className="text-[0.56rem] font-semibold uppercase leading-none tracking-[0.18em] text-ink/55">
+                <p className="mb-5 text-[0.56rem] font-semibold uppercase leading-none tracking-[0.18em] text-ink/55">
                   Maariteal / Project
                 </p>
-                <p className="mt-5 max-w-[17rem] text-[0.58rem] font-semibold uppercase leading-[1.2] tracking-[-0.025em] text-ink">
-                  Published {formatDate(post.created_at)} · Updated {formatDate(post.updated_at)}
-                </p>
+                <h1 className={`text-left font-sans ${displayTitle.length > 60 ? "text-[clamp(2rem,3vw,3rem)]" : "text-[clamp(2rem,4vw,4rem)]"} font-[300] uppercase leading-[1.08] tracking-[-0.045em] text-ink text-balance`}>
+                  {displayTitle}
+                </h1>
               </div>
-
-              <h1 className="text-right font-sans text-[clamp(3.2rem,8vw,10.4rem)] font-[260] uppercase leading-[0.82] tracking-[-0.08em] text-ink text-balance">
-                {post.title}
-              </h1>
+              <p className="text-sm leading-relaxed text-ink md:text-base md:text-right">
+                Published <time className="whitespace-nowrap" dateTime={post.created_at.toISOString()}>{formatDate(post.created_at)}</time>
+              </p>
             </header>
 
             {heroImage && (
               <PostHeroImage
                 image={heroImage}
-                title={post.title}
+                title={displayTitle}
                 allImages={allImageUrls}
                 youtubeUrl={post.youtube_url}
               />
@@ -155,8 +156,8 @@ export default async function PostPage({
 
             <div className="mx-auto mt-14 max-w-5xl">
               {post.excerpt && (
-                <p className="max-w-3xl text-[clamp(1.4rem,2.6vw,3.2rem)] font-light leading-[1.02] tracking-[-0.06em] text-ink text-pretty">
-                  {post.excerpt}
+                <p className="max-w-3xl text-[clamp(1.125rem,1.5vw,1.5rem)] font-normal leading-[1.5] tracking-[-0.02em] text-ink text-pretty">
+                  {projectDisplayText(post.excerpt)}
                 </p>
               )}
 
@@ -165,18 +166,18 @@ export default async function PostPage({
                   <p className="mb-3 text-[0.56rem] font-semibold uppercase leading-none tracking-[0.18em] text-ink/55">
                     Video Showcase
                   </p>
-                  <YouTubeEmbed url={post.youtube_url} title={`${post.title} video showcase`} />
+                  <YouTubeEmbed url={post.youtube_url} title={`${displayTitle} video showcase`} />
                 </section>
               )}
 
               <div className="mt-12 border-t border-ink/20 pt-8 text-base leading-relaxed text-ink/82 md:text-lg">
-                <div className="whitespace-pre-wrap text-pretty">{post.content}</div>
+                <div className="whitespace-pre-wrap text-pretty">{projectDisplayText(post.content)}</div>
               </div>
             </div>
 
             {galleryImages.length > 0 && (
               <section className="mt-24" aria-label="Image gallery">
-                <h2 className="mb-8 text-right font-sans text-[clamp(2.8rem,7vw,8.5rem)] font-[260] uppercase leading-[0.82] tracking-[-0.08em] text-ink">
+                <h2 className="mb-8 text-right font-sans text-[clamp(1.75rem,3vw,3rem)] font-[300] uppercase leading-[1.1] tracking-[-0.045em] text-ink">
                   Gallery
                 </h2>
                 <PostGallery images={galleryImages} coverImage={post.cover_image} />
