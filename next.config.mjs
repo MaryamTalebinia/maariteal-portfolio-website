@@ -27,6 +27,14 @@ const nextConfig = {
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     unoptimized: false,
   },
+  async redirects() {
+    // Exact malformed URLs reported by Search Console; no catch-all to the homepage.
+    return [1, 2, 4, 7].map((id) => ({
+      source: `/www.maariteal.com/posts/${id}`,
+      destination: `/posts/${id}`,
+      permanent: true,
+    }))
+  },
   async headers() {
     return [
       {

@@ -20,11 +20,11 @@ const SITE_URL = getSiteUrl()
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Maariteal | Generative Designer & Art Director",
+    default: "Maariteal | Art Director, AI Designer & Brand Designer",
     template: "%s | Maariteal",
   },
   description:
-    "Portfolio of Maariteal, an independent generative designer and art director working across AI, fashion, branding, visual direction, and experimental image-making.",
+    "Independent art director, AI designer, and brand designer creating distinctive visual identities, campaign imagery, and brand worlds.",
   keywords: [
     "generative design",
     "AI art direction",
