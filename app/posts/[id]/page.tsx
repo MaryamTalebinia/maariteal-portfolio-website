@@ -129,6 +129,7 @@ export default async function PostPage({
           </div>
         )}
 
+        <main>
         <article className="relative bg-background px-3 pb-24 pt-28 md:px-7 md:pt-32">
           <div className="mx-auto max-w-[94rem]">
             <Link href="/" className="mb-10 inline-block text-[0.58rem] font-semibold uppercase tracking-[-0.015em] text-ink transition-opacity duration-200 hover:opacity-45">
@@ -137,13 +138,13 @@ export default async function PostPage({
 
             <header className="mb-8 grid gap-6 md:grid-cols-[minmax(0,0.76fr)_minmax(0,0.24fr)] md:items-end md:gap-8">
               <div>
-                <p className="mb-5 text-[0.56rem] font-semibold uppercase leading-none tracking-[0.18em] text-ink/55">
+                <p className="mb-5 text-[0.56rem] font-semibold uppercase leading-none tracking-[0.18em] text-ink/60">
                   Maariteal / Project
                 </p>
                 <h1 className={`text-left font-sans ${displayTitle.length > 60 ? "text-[clamp(2rem,3vw,3rem)]" : "text-[clamp(2rem,4vw,4rem)]"} font-[300] uppercase leading-[1.08] tracking-[-0.045em] text-ink text-balance`}>
                   {displayTitle}
                 </h1>
-                {post.conceptLabel && <p className="mt-3 text-sm text-ink/55">{post.conceptLabel}</p>}
+                {post.conceptLabel && <p className="mt-3 text-sm text-ink/60">{post.conceptLabel}</p>}
               </div>
               <p className="text-sm leading-relaxed text-ink md:text-base md:text-right">
                 Published <time className="whitespace-nowrap" dateTime={post.created_at.toISOString()}>{formatDate(post.created_at)}</time>
@@ -161,7 +162,7 @@ export default async function PostPage({
 
               {post.youtube_url && (
                 <section className="mt-12" aria-label="Video showcase">
-                  <p className="mb-3 text-[0.56rem] font-semibold uppercase leading-none tracking-[0.18em] text-ink/55">
+                  <p className="mb-3 text-[0.56rem] font-semibold uppercase leading-none tracking-[0.18em] text-ink/60">
                     Video Showcase
                   </p>
                   <YouTubeEmbed url={post.youtube_url} title={`${displayTitle} video showcase`} />
@@ -177,6 +178,7 @@ export default async function PostPage({
             <SocialLinks className="mt-20 border-t border-ink/16 pt-6" />
           </div>
         </article>
+        </main>
       </div>
     </>
   )

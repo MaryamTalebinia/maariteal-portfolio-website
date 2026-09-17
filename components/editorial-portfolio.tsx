@@ -55,9 +55,10 @@ export function EditorialPortfolio({ projects }: { projects: Project[] }) {
                 src={projectImage(project)}
                 alt={resolveImageAlt(project, projectImage(project))}
                 fill
-                sizes="(max-width: 767px) 213px, 320px"
+                sizes="(max-width: 767px) clamp(173.27px, 26.65625svh, 213.25px), clamp(213.25px, 30.6546875svh, 319.875px)"
                 className="object-cover object-center transition-all duration-700 ease-out group-hover:saturate-[0.9]"
-                priority={index < 3}
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
               <p className="absolute bottom-4 left-4 right-4 text-sm font-medium leading-snug text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">

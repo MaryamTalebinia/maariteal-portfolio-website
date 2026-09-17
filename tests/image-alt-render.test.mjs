@@ -27,6 +27,20 @@ function load(path) {
   cache.set(path, module.exports)
   return module.exports
 }
+test('only the first image is eager/high priority and responsive sizes describe actual containers', () => {
+ for (const [file, name, props, expected] of [
+  ['components/editorial-portfolio.tsx', 'EditorialPortfolio', {projects: [1,2,3,4].map(id => ({id,title:'Project',cover_image:`/${id}.jpg`,images:[]}))}, '(max-width: 767px) clamp(173.27px, 26.65625svh, 213.25px), clamp(213.25px, 30.6546875svh, 319.875px)'],
+  ['components/project-image-slider.tsx', 'ProjectImageSlider', {images:['/1.jpg','/2.jpg','/3.jpg','/4.jpg'],title:'Project'}, '(max-width: 767px) calc(85vw - 20.4px), (max-width: 1336px) calc((100vw - 80px) / 3), 418.67px']
+ ]) {
+  const html = renderWithImages(React.createElement(load(resolve(root,file))[name],props))
+  const imgs = html.match(/<img\b[^>]*>/g)
+  assert.equal(imgs.length,4)
+  assert.ok(imgs[0].includes('fetchPriority="high"'), 'first image explicitly high priority')
+  assert.ok(!imgs[0].includes('loading="lazy"'))
+  for (const img of imgs.slice(1)) { assert.ok(img.includes('loading="lazy"')); assert.ok(!img.includes('fetchPriority="high"')) }
+  for (const img of imgs) assert.ok(img.includes(`sizes="${expected}"`))
+ }
+})
 const src = '/cover.jpg'
 const description = 'Authored description of the artwork'
 
