@@ -1,0 +1,80 @@
+[
+  {
+    "id": 1,
+    "source": {
+      "title": "PRADA — AI Couture Campaign: Nature, Light & Emotion",
+      "meta_title": "PRADA AI Couture: Nature, Light & Emotion",
+      "meta_description": "Discover PRADA's AI Couture campaign where generative AI blends luxury fashion with nature, light and surreal storytelling.",
+      "updated_at": "2025-11-27T16:01:45.871Z",
+      "cover_image": "https://s7pjde2xhvzkjg8d.public.blob.vercel-storage.com/x_00563_.jpg"
+    },
+    "meta_title": "PRADA: AI Fashion Concept | Maariteal",
+    "meta_description": "An AI fashion concept combining flowing gowns, birds and botanical forms across four scenes with distinct palettes and dramatic lighting.",
+    "conceptLabel": "Concept"
+  },
+  {
+    "id": 2,
+    "source": {
+      "title": "Dreamy Creature Collection – AI Generated 3D Illustrations of Soft Fantasy Characters",
+      "meta_title": "Dreamy Creature Collection – Soft Fantasy 3D Art",
+      "meta_description": "Discover the Dreamy Creature Collection, an AI-generated 3D series of soft fantasy characters blending pastel whimsy for children's products and brands.",
+      "updated_at": "2025-11-27T16:09:14.223Z",
+      "cover_image": "https://s7pjde2xhvzkjg8d.public.blob.vercel-storage.com/C62B5CD5-0E10-422A-BDBA-21277407394A%203.jpg"
+    },
+    "meta_title": "Dreamy Creature Collection: AI Character Design | Maariteal",
+    "meta_description": "A collection of AI-generated fantasy characters with plush textures, pastel palettes and playful details, from glowing antennae to handheld clouds.",
+    "conceptLabel": null
+  },
+  {
+    "id": 3,
+    "source": {
+      "title": "Porcelain Dreams — AI Still Life Series",
+      "meta_title": "Porcelain Dreams – AI Still Life Series",
+      "meta_description": "Discover 'Porcelain Dreams,' an AI-generated still life series where porcelain merges with natural forms to explore fragility, luxury and surreal realism.",
+      "updated_at": "2025-11-27T16:04:52.290Z",
+      "cover_image": "https://s7pjde2xhvzkjg8d.public.blob.vercel-storage.com/x_00583_.png"
+    },
+    "meta_title": "Porcelain Dreams: AI Still Life | Maariteal",
+    "meta_description": "An AI still life series combining blue-and-white porcelain patterns with flowers, fruit and pastries against dark blue velvet.",
+    "conceptLabel": null
+  },
+  {
+    "id": 4,
+    "source": {
+      "title": "Tom Ford Perfume CampaignAI Photoreal Product Visualization",
+      "meta_title": "Tom Ford AI Perfume Visuals – Bitter Peach & Beyond",
+      "meta_description": "Explore AI-generated visuals of Tom Ford perfumes like Bitter Peach, Lost Cherry and Soleil Blanc, blending sensual minimalism with cinematic style.",
+      "updated_at": "2025-11-27T16:25:33.964Z",
+      "cover_image": "https://s7pjde2xhvzkjg8d.public.blob.vercel-storage.com/IMG_7195.JPG"
+    },
+    "meta_title": "Tom Ford Perfume: AI Visual Concept | Maariteal",
+    "meta_description": "AI perfume imagery featuring Tom Ford fragrances in compositions with fruit, flowers, smoke and textured materials.",
+    "conceptLabel": "Concept"
+  },
+  {
+    "id": 7,
+    "source": {
+      "title": "The Art of Taste — AI Food Motion Series",
+      "meta_title": "The Art of Taste – AI Food Motion Series",
+      "meta_description": "Discover 'The Art of Taste,' an AI-generated food motion series blending cinematic food art, hyperreal textures and sensory storytelling.",
+      "updated_at": "2025-11-27T16:11:35.042Z",
+      "cover_image": "https://s7pjde2xhvzkjg8d.public.blob.vercel-storage.com/2025-11-12%2019.42.21.jpg"
+    },
+    "meta_title": "The Art of Taste: AI Food Imagery | Maariteal",
+    "meta_description": "AI food imagery featuring floating sandwich layers, ramen and breakfast ingredients, with warm lighting and detailed textures.",
+    "conceptLabel": null
+  },
+  {
+    "id": 14,
+    "source": {
+      "title": "CeraVe Therapeutic Hand Cream: Visual Appeal",
+      "meta_title": "CeraVe: Pure & Gentle Hand Care Visuals",
+      "meta_description": "See CeraVe Hand Cream's purity and effectiveness through captivating photography. Discover how visuals convey gentleness, hydration, and protection for your hands.",
+      "updated_at": "2025-11-23T16:19:12.892Z",
+      "cover_image": "https://s7pjde2xhvzkjg8d.public.blob.vercel-storage.com/d2bfc7e316cdd6c04e156412a6e91abe10280d0420c31c0da42253150b009c5c_upscayl_2x_ultramix-balanced-4x.png"
+    },
+    "meta_title": "CeraVe Hand Cream: Product Visual Concept | Maariteal",
+    "meta_description": "A product visual concept featuring CeraVe hand cream in clean compositions with soft lighting and botanical details.",
+    "conceptLabel": "Concept"
+  }
+]

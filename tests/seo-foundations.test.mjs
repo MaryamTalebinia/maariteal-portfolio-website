@@ -48,6 +48,7 @@ function projectPage(record, lookups = []) {
     '@/lib/session': { async getSession() { return null } },
     '@/lib/site-url': { getSiteUrl: () => 'https://maariteal.com' },
     '@/lib/structured-data': schemas,
+    '@/lib/reviewed-project-seo': { resolveReviewedProject: post => post },
   })
 }
 
