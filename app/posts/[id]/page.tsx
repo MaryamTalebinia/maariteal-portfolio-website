@@ -14,13 +14,14 @@ import { getYouTubeThumbnail } from "@/lib/youtube"
 import { getSiteUrl } from "@/lib/site-url"
 import { resolveImageAlt } from "@/lib/image-alt"
 import { projectDisplayText } from "@/lib/project-display-text"
+import { resolveReviewedProject } from "@/lib/reviewed-project-seo"
 
 async function getVisiblePost(id: string) {
   // Reject partial parseInt matches and aliases instead of serving duplicate pages.
   if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) notFound()
   const post = await getPostById(Number(id))
   if (!post || (!post.published && !(await getSession()))) notFound()
-  return post
+  return resolveReviewedProject(post)
 }
 
 function formatDate(date: Date) {
@@ -42,7 +43,7 @@ export async function generateMetadata({
   const SITE_URL = getSiteUrl()
 
   return {
-    title: post.meta_title || post.title,
+    title: post.reviewedSeo ? { absolute: post.meta_title! } : post.meta_title || post.title,
     robots: post.published ? undefined : { index: false, follow: false },
     description: post.meta_description || post.excerpt || undefined,
     keywords: post.meta_keywords?.split(",").map((k) => k.trim()) || [],
@@ -142,6 +143,7 @@ export default async function PostPage({
                 <h1 className={`text-left font-sans ${displayTitle.length > 60 ? "text-[clamp(2rem,3vw,3rem)]" : "text-[clamp(2rem,4vw,4rem)]"} font-[300] uppercase leading-[1.08] tracking-[-0.045em] text-ink text-balance`}>
                   {displayTitle}
                 </h1>
+                {post.conceptLabel && <p className="mt-3 text-sm text-ink/55">{post.conceptLabel}</p>}
               </div>
               <p className="text-sm leading-relaxed text-ink md:text-base md:text-right">
                 Published <time className="whitespace-nowrap" dateTime={post.created_at.toISOString()}>{formatDate(post.created_at)}</time>
