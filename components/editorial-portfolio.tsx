@@ -10,15 +10,6 @@ type Project = {
   images: { image_url: string }[]
 }
 
-const disciplines = [
-  "GENERATIVE CAMPAIGN",
-  "AI ART DIRECTION",
-  "FASHION IMAGERY",
-  "VISUAL IDENTITY",
-  "EXPERIMENTAL IMAGE",
-  "BRAND WORLD",
-]
-
 function projectImage(project: Project) {
   return project.cover_image || project.images?.[0]?.image_url || "/placeholder.jpg"
 }
@@ -31,62 +22,58 @@ export function EditorialPortfolio({ projects }: { projects: Project[] }) {
   const heroProjects = fallbackProjects(projects)
 
   return (
-    <>
-      <section
-        id="work"
-        className="relative flex min-h-[100svh] flex-col overflow-hidden px-0 pb-5 pt-24 md:pt-[10svh]"
-      >
-        <p
-          className="relative z-20 ml-5 max-w-[230px] text-[0.58rem] font-semibold uppercase leading-[1.2] tracking-[-0.025em] text-ink md:ml-7"
-        >
-          MAARITEAL IS AN INDEPENDENT CREATIVE DIRECTION STUDIO FOR GENERATIVE IMAGERY, BRAND WORLDS AND VISUAL CULTURE.
-        </p>
+    <section id="work" className="relative flex min-h-[100svh] flex-col overflow-hidden px-0 pb-5 pt-24">
+      <div className="grid items-end gap-7 px-5 pb-7 md:grid-cols-[1.35fr_1fr] md:gap-12 md:px-7 md:pb-8">
+        <h1 className="font-sans text-[clamp(2.1rem,4.7vw,5.75rem)] font-light leading-[0.98] tracking-[-0.07em] text-ink">
+          <span className="block">Distinctive identities.</span>
+          <span className="block">Compelling imagery.</span>
+        </h1>
 
-        <div className="mb-10 mt-8 md:mt-5">
-          <h1
-            className="relative z-10 ml-auto mr-3 max-w-[64rem] text-right font-sans text-[clamp(1.75rem,8vw,5.8rem)] md:text-[clamp(2.75rem,5.4vw,5.8rem)] font-[260] uppercase leading-[0.86] tracking-[-0.075em] text-ink"
-          >
-            WHERE CREATIVITY
-          </h1>
-
-          <div
-            className="group/strip relative mt-4 flex h-[clamp(260px,40svh,320px)] touch-pan-x snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain md:h-[clamp(320px,46svh,480px)]"
-          >
-            {heroProjects.map((project, index) => (
-              <div
-                key={`${project.id}-${index}`}
-                className="relative h-full shrink-0 snap-start overflow-hidden bg-neutral-200"
-                style={{ aspectRatio: "853 / 1280", flex: "0 0 auto" }}
-              >
-                <Link href={`/posts/${project.id}`} className="group block h-full" aria-label={`Open ${project.title}`}>
-                  <Image
-                    src={projectImage(project)}
-                    alt={project.title}
-                    fill
-                    sizes="(max-width: 767px) 213px, 320px"
-                    className="object-cover object-center transition-all duration-700 ease-out group-hover:saturate-[0.9]"
-                    priority={index < 3}
-                  />
-                  <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/22" />
-                  <div className="absolute bottom-3 left-3 right-3 translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                    <p className="text-[0.58rem] font-medium uppercase leading-tight tracking-[0.12em] text-white">{project.title}</p>
-                    <p className="mt-1 text-[0.5rem] uppercase tracking-[0.14em] text-white/75">{disciplines[index % disciplines.length]} / 2026</p>
-                  </div>
-                </Link>
-              </div>
-            ))}
-          </div>
-
-          <h2
-            className="ml-auto mr-3 mt-4 max-w-[72rem] text-right font-sans text-[clamp(1.55rem,7.5vw,5.55rem)] md:text-[clamp(2.45rem,5.15vw,5.55rem)] font-[260] uppercase leading-[0.86] tracking-[-0.075em] text-ink"
-          >
-            MEETS OPPORTUNITY
-          </h2>
+        <div className="ml-auto max-w-[34rem]">
+          <p id="portfolio-intro" className="text-base md:text-lg font-normal leading-[1.5] tracking-[-0.025em] text-ink">
+            I’m Maariteal, an independent art director, AI designer, and brand designer.
+            I help brands define their visual identity and bring it to life through
+            campaigns, imagery, and digital experiences.
+          </p>
+          <a href="mailto:hi@maariteal.com" className="mt-5 inline-flex min-h-11 items-center justify-center gap-6 bg-ink px-5 py-3 text-sm font-medium text-paper transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+            Start a project <span aria-hidden="true">↗</span>
+          </a>
         </div>
+      </div>
 
-        <SocialLinks className="relative mx-5 mt-auto md:mx-7 md:max-w-[34rem]" />
-      </section>
+      <div
+        className="group/strip relative flex h-[clamp(260px,40svh,320px)] touch-pan-x snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain md:h-[clamp(320px,46svh,480px)]"
+        role="region"
+        aria-label="Selected projects"
+        tabIndex={0}
+      >
+        {heroProjects.map((project, index) => (
+          <div key={project.id} className="relative h-full shrink-0 snap-start overflow-hidden bg-neutral-200" style={{ aspectRatio: "853 / 1280", flex: "0 0 auto" }}>
+            <Link href={`/posts/${project.id}`} className="group block h-full focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white" aria-label={`Open ${project.title}`}>
+              <Image
+                src={projectImage(project)}
+                alt={project.title}
+                fill
+                sizes="(max-width: 767px) 213px, 320px"
+                className="object-cover object-center transition-all duration-700 ease-out group-hover:saturate-[0.9]"
+                priority={index < 3}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
+              <p className="absolute bottom-4 left-4 right-4 text-sm font-medium leading-snug text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                {project.title}
+              </p>
+            </Link>
+          </div>
+        ))}
+      </div>
 
-    </>
+      <div className="flex flex-col gap-2 px-5 py-6 md:flex-row md:items-center md:justify-between md:px-7">
+        <p className="text-base tracking-[-0.025em] text-ink/75">Have a brand to shape or a campaign to create?</p>
+        <a href="mailto:hi@maariteal.com" className="inline-flex min-h-11 w-fit items-center gap-6 text-base font-medium underline underline-offset-4 hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+          Let’s talk <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <SocialLinks className="relative mx-5 mt-auto md:mx-7 md:max-w-[34rem]" />
+    </section>
   )
 }
