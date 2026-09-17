@@ -8,12 +8,13 @@ import { ImageDiagnostics, validateImageUrl } from "@/lib/image-diagnostics"
 
 interface ImageLightboxProps {
   images: string[]
+  imageAlts?: Record<string, string>
   currentIndex: number
   onClose: () => void
   onNavigate: (index: number) => void
 }
 
-export function ImageLightbox({ images, currentIndex, onClose, onNavigate }: ImageLightboxProps) {
+export function ImageLightbox({ images, imageAlts = {}, currentIndex, onClose, onNavigate }: ImageLightboxProps) {
   const [imageLoading, setImageLoading] = useState(true)
   const [imageError, setImageError] = useState(false)
   const [loadStartTime, setLoadStartTime] = useState(Date.now())
@@ -145,7 +146,7 @@ export function ImageLightbox({ images, currentIndex, onClose, onNavigate }: Ima
         ) : (
           <Image
             src={currentImageUrl || "/placeholder.svg"}
-            alt={`Image ${currentIndex + 1}`}
+            alt={imageAlts[currentImageUrl] || `Image ${currentIndex + 1}`}
             fill
             quality={95}
             sizes="90vw"

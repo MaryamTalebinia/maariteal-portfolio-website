@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import { ImageLightbox } from "./image-lightbox"
 
-export function ProjectImageSlider({ images, title }: { images: string[]; title: string }) {
+export function ProjectImageSlider({ images, title, imageAlts = {} }: { images: string[]; title: string; imageAlts?: Record<string, string> }) {
   const items = useMemo(() => [...new Set(images.filter(Boolean))], [images])
   const strip = useRef<HTMLDivElement>(null)
   const opener = useRef<HTMLButtonElement | null>(null)
@@ -55,7 +55,7 @@ export function ProjectImageSlider({ images, title }: { images: string[]; title:
             aria-label={`Open image ${index + 1} of ${items.length}: ${title}`}
             onClick={(event) => { opener.current = event.currentTarget; setCurrentIndex(index); setOpen(true) }}>
             {errors[src] ? <span className="p-4 text-sm">Image unavailable</span> :
-              <Image src={src} alt={`${title}, image ${index + 1}`} fill
+              <Image src={src} alt={imageAlts[src] || `${title}, image ${index + 1}`} fill
                 sizes="(max-width: 767px) 350px, 430px" priority={index === 0}
                 className="object-contain object-center"
                 onError={() => setErrors(previous => ({ ...previous, [src]: true }))} />}
@@ -70,7 +70,7 @@ export function ProjectImageSlider({ images, title }: { images: string[]; title:
       <div className="mt-3 flex min-h-11 items-center justify-between gap-4 text-sm text-ink/70">
         <p>{items.length} {items.length === 1 ? 'image' : 'images'} · Select to view full size</p>
       </div>
-      {open && <ImageLightbox images={items} currentIndex={currentIndex} onNavigate={setCurrentIndex}
+      {open && <ImageLightbox images={items} imageAlts={imageAlts} currentIndex={currentIndex} onNavigate={setCurrentIndex}
         onClose={() => { setOpen(false); opener.current?.focus() }} />}
     </section>
   )

@@ -12,6 +12,7 @@ import type { Metadata } from "next"
 import { generateArticleSchema, generateBreadcrumbSchema, generateImageGallerySchema } from "@/lib/structured-data"
 import { getYouTubeThumbnail } from "@/lib/youtube"
 import { getSiteUrl } from "@/lib/site-url"
+import { resolveImageAlt } from "@/lib/image-alt"
 import { projectDisplayText } from "@/lib/project-display-text"
 
 async function getVisiblePost(id: string) {
@@ -147,7 +148,7 @@ export default async function PostPage({
               </p>
             </header>
 
-            <ProjectImageSlider images={allImageUrls} title={displayTitle} />
+            <ProjectImageSlider images={allImageUrls} title={displayTitle} imageAlts={Object.fromEntries(allImageUrls.map(src => [src, resolveImageAlt(post, src)]))} />
 
             <div className="mx-auto mt-14 max-w-5xl">
               {post.excerpt && (

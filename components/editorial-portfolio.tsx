@@ -1,13 +1,14 @@
 import Image from "next/image"
 import Link from "next/link"
 import { SocialLinks } from "@/components/social-links"
+import { resolveImageAlt } from "@/lib/image-alt"
 
 type Project = {
   id: number
   title: string
   excerpt: string | null
   cover_image: string | null
-  images: { image_url: string }[]
+  images: { image_url: string; alt_text?: string | null }[]
 }
 
 function projectImage(project: Project) {
@@ -52,7 +53,7 @@ export function EditorialPortfolio({ projects }: { projects: Project[] }) {
             <Link href={`/posts/${project.id}`} className="group block h-full focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white" aria-label={`Open ${project.title}`}>
               <Image
                 src={projectImage(project)}
-                alt={project.title}
+                alt={resolveImageAlt(project, projectImage(project))}
                 fill
                 sizes="(max-width: 767px) 213px, 320px"
                 className="object-cover object-center transition-all duration-700 ease-out group-hover:saturate-[0.9]"

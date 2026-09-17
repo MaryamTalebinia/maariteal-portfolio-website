@@ -41,7 +41,7 @@ test('only the four confirmed malformed legacy paths permanently redirect to the
 })
 
 function projectPage(record, lookups = []) {
-  const dependencies = Object.fromEntries(['react/jsx-runtime', 'next/link', '@/components/project-image-slider', '@/components/header', '@/components/youtube-embed', '@/components/social-links', '@/components/ui/button', 'lucide-react', '@/lib/youtube', '@/lib/project-display-text'].map(id => [id, {}]))
+  const dependencies = Object.fromEntries(['react/jsx-runtime', 'next/link', '@/components/project-image-slider', '@/components/header', '@/components/youtube-embed', '@/components/social-links', '@/components/ui/button', 'lucide-react', '@/lib/youtube', '@/lib/image-alt', '@/lib/project-display-text'].map(id => [id, {}]))
   return load('../app/posts/[id]/page.tsx', { ...dependencies,
     'next/navigation': { notFound() { throw new Error('NOT_FOUND') } },
     '@/lib/posts': { async getPostById(id) { lookups.push(id); return record } },
