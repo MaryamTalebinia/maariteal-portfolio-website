@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-const source = readFileSync(new URL('../app/posts/[id]/page.tsx', import.meta.url), 'utf8')
+const source = readFileSync(new URL('../components/project-page.tsx', import.meta.url), 'utf8')
 
 test('project typography is restrained and dates are readable semantic time elements', () => {
   assert.match(source, /text-\[clamp\(2rem,4vw,4rem\)\]/)

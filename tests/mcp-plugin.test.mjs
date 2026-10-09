@@ -1,0 +1,95 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import vm from 'node:vm'
+import ts from 'typescript'
+
+function load(file, deps) {
+  const module = { exports: {} }
+  vm.runInNewContext(ts.transpileModule(readFileSync(new URL(file, import.meta.url), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText, { exports: module.exports, Headers, Request, Response, Promise, Set, Object, require(id) {
+    if (id in deps) return deps[id]
+    throw new Error(`Unexpected dependency: ${id}`)
+  } })
+  return module.exports
+}
+
+class UnauthorizedError extends Error {}
+const loadOptions = authenticateMCP => load('../lib/mcp/plugin.ts', {
+  payload: { UnauthorizedError }, './oauth': { authenticateMCP },
+}).officialMCPOptions
+
+test('official plugin maps OAuth scopes to operations without enabling other collections', async () => {
+  const user = { id: 4, collection: 'cms-users' }
+  const payload = {}
+  let scopes = ['posts:read']
+  const options = loadOptions(async (req, existing) => {
+    assert.equal(req.payload, existing)
+    return { user, scopes }
+  })
+  const resolve = () => options.overrideAuth({ payload }, () => { throw new Error('OAuth must not consult API keys') })
+  let settings = await resolve()
+  assert.equal(settings.user, user)
+  assert.equal(settings.cmsProjects.find, true)
+  assert.equal(settings.cmsProjects.create, false)
+  assert.equal(settings.cmsProjects.update, false)
+  assert.equal(settings.cmsProjects.delete, false)
+  assert.equal(settings.cmsMedia.find, true)
+  assert.equal(settings.pages.find, false)
+  scopes = ['posts:write', 'posts:delete', 'pages:read', 'pages:write']
+  settings = await resolve()
+  assert.equal(settings.cmsProjects.create, true)
+  assert.equal(settings.cmsProjects.update, true)
+  assert.equal(settings.cmsProjects.delete, true)
+  assert.equal(settings.pages.find, true)
+  assert.equal(settings.pages.create, true)
+  assert.equal(settings.pages.delete, false)
+  assert.equal(settings.cmsMedia.create, false)
+  assert.deepEqual(Object.keys(options.collections).sort(), ['cms-media', 'cms-projects', 'pages'])
+  assert.equal(options.mcp.handlerOptions.basePath, '/api/cms')
+})
+
+test('native API-key permissions retain their owner and are limited to configured operations', async () => {
+  const options = loadOptions(async () => null)
+  const user = { id: 8, collection: 'cms-users' }
+  const settings = await options.overrideAuth({}, async () => ({ user, enableAPIKey: true, cmsProjects: { find: true, create: false, delete: true }, pages: { find: true, delete: true }, cmsMedia: { find: true, create: true }, auth: { login: true }, config: { update: true }, custom: { bypass: true } }))
+  assert.equal(settings.user, user)
+  assert.equal(settings.cmsProjects.find, true)
+  assert.equal(settings.cmsProjects.create, false)
+  assert.equal(settings.cmsProjects.delete, true)
+  assert.equal(settings.pages.delete, false)
+  assert.equal(settings.cmsMedia.create, false)
+  assert.equal(settings.auth, undefined)
+  assert.equal(settings.config, undefined)
+  assert.equal(settings.custom, undefined)
+  await assert.rejects(options.overrideAuth({}, async () => ({ user, enableAPIKey: false })), UnauthorizedError)
+  await assert.rejects(options.overrideAuth({}, async () => ({ user: { id: 8, collection: 'payload-mcp-api-keys' } })), UnauthorizedError)
+  await assert.rejects(options.overrideAuth({}, async () => { throw new UnauthorizedError() }), UnauthorizedError)
+})
+
+test('MCP requests delegate to Payload REST; unauthorized responses retain OAuth discovery', async () => {
+  const calls = []
+  let authorized = true
+  const delegate = method => () => async (request, context) => {
+    calls.push({ method, request, params: await context.params })
+    return Response.json(authorized ? { official: true } : { error: 'unauthorized' }, { status: authorized ? 200 : 401 })
+  }
+  const { handleMCP } = load('../lib/mcp/server.ts', {
+    '@payload-config': {}, '@payloadcms/next/routes': { REST_GET: delegate('GET'), REST_POST: delegate('POST') },
+    './oauth': { mcpEnabled: () => true, mcpUnauthorized: () => new Response(null, { status: 401, headers: { 'WWW-Authenticate': 'Bearer resource_metadata="https://cms.example/.well-known/oauth-protected-resource/api/cms/mcp"' } }), oauthJSON: (data, status) => Response.json(data, { status }), oauthOptions: () => new Response(null, { status: 204 }) },
+    './security': { oauthURLs: () => ({ origin: 'https://cms.example' }) },
+  })
+  const request = new Request('https://cms.example/api/cms/mcp', { method: 'POST' })
+  const response = await handleMCP(request)
+  assert.equal((await response.json()).official, true)
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.equal(calls[0].request, request)
+  assert.equal(calls[0].params.slug[0], 'mcp')
+  authorized = false
+  const denied = await handleMCP(request)
+  assert.equal(denied.status, 401)
+  assert.ok(denied.headers.get('www-authenticate').includes('resource_metadata='))
+  assert.equal((await handleMCP(new Request(request.url, { method: 'POST', headers: { origin: 'https://evil.example' } }))).status, 403)
+  assert.equal((await handleMCP(new Request(request.url, { method: 'DELETE' }))).status, 405)
+})

@@ -50,6 +50,27 @@ test('homepage renders authored cover descriptions instead of project titles', (
   assert.match(html, /alt="Authored description of the artwork"/)
 })
 
+test('homepage includes video-only projects and centers play markers on video thumbnails', () => {
+  const { EditorialPortfolio } = load(resolve(root, 'components/editorial-portfolio.tsx'))
+  const projects = [
+    {id: 1, title: 'Image project', cover_image: '/cover.jpg', images: []},
+    {id: 2, title: 'Video only', cover_image: null, images: [], youtube_url: 'https://youtu.be/aqz-KE-bpKQ'},
+    {id: 3, title: 'Custom video cover', cover_image: '/custom.jpg', images: [], youtube_url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ'},
+    {id: 4, title: 'Gallery video', cover_image: null, images: [{image_url: '/gallery.jpg'}], youtube_url: 'https://www.youtube.com/shorts/aqz-KE-bpKQ'},
+    {id: 5, title: 'Invalid video', cover_image: null, images: [], youtube_url: 'https://example.com/video'},
+  ]
+  const html = renderWithImages(React.createElement(EditorialPortfolio, {projects}))
+  assert.equal((html.match(/<img /g) || []).length, 4)
+  assert.equal((html.match(/data-video-play-icon/g) || []).length, 3)
+  assert.match(html, /img.youtube.com%2Fvi%2Faqz-KE-bpKQ%2Fhqdefault.jpg/)
+  assert.match(html, /alt="Video only — video thumbnail"/)
+  assert.match(html, /aria-label="Open Custom video cover video"/)
+  assert.match(html, /%2Fcustom.jpg/)
+  assert.match(html, /%2Fgallery.jpg/)
+  assert.doesNotMatch(html, /Invalid video/)
+  assert.match(html, /data-video-play-icon[^>]*absolute inset-0 flex items-center justify-center/)
+})
+
 test('deduplicated project slider renders URL-matched descriptions', () => {
   const { ProjectImageSlider } = load(resolve(root, 'components/project-image-slider.tsx'))
   const html = renderWithImages(React.createElement(ProjectImageSlider, {images: [src, src, '/second.jpg'], title: 'Project title', imageAlts: {[src]: description, '/second.jpg': 'Second artwork'}}))

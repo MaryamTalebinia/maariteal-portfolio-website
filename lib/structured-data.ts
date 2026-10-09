@@ -1,3 +1,4 @@
+import { projectURL } from "./project-url"
 import type { Post } from "./posts"
 import { getSiteUrl } from "./site-url"
 
@@ -79,7 +80,7 @@ export function generateArticleSchema(post: Post & { images: { image_url: string
   return {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
-    "@id": `${SITE_URL}/posts/${post.id}#work`,
+    "@id": `${SITE_URL}${projectURL(post)}#work`,
     name: post.meta_title || post.title,
     headline: post.meta_title || post.title,
     description: post.meta_description || post.excerpt || undefined,
@@ -95,10 +96,10 @@ export function generateArticleSchema(post: Post & { images: { image_url: string
     author: { "@id": `${SITE_URL}/#person` },
     creator: { "@id": `${SITE_URL}/#person` },
     publisher: { "@id": `${SITE_URL}/#person` },
-    url: `${SITE_URL}/posts/${post.id}`,
+    url: `${SITE_URL}${projectURL(post)}`,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${SITE_URL}/posts/${post.id}`,
+      "@id": `${SITE_URL}${projectURL(post)}`,
     },
     keywords: post.meta_keywords || undefined,
     inLanguage: post.seo_language || "en",
@@ -121,7 +122,7 @@ export function generateBreadcrumbSchema(post: Post) {
         "@type": "ListItem",
         position: 2,
         name: post.title,
-        item: `${SITE_URL}/posts/${post.id}`,
+        item: `${SITE_URL}${projectURL(post)}`,
       },
     ],
   }

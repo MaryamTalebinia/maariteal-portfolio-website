@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react"
 import Link from "next/link"
+import { projectURL } from "@/lib/project-url"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -10,7 +11,7 @@ import {
   reorderPostsAction,
   duplicatePostAction,
   updatePostOrderAction,
-} from "@/app/admin/dashboard/actions"
+} from "@/app/(frontend)/admin/dashboard/actions"
 import { Search, GripVertical, ChevronLeft, ChevronRight, Copy, Eye } from "lucide-react"
 import {
   DndContext,
@@ -28,6 +29,7 @@ import { ADMIN_POSTS_PER_PAGE } from "@/lib/constants"
 
 interface Post {
   id: number
+  slug?: string | null
   title: string
   excerpt: string | null
   content: string
@@ -122,7 +124,7 @@ function SortablePostRow({
       </td>
       <td className="p-4">
         <div>
-          <Link href={`/posts/${post.id}`} target="_blank" className="font-medium hover:underline">
+          <Link href={projectURL(post)} target="_blank" className="font-medium hover:underline">
             {post.title}
           </Link>
           <div className="text-sm text-muted-foreground line-clamp-1">{post.excerpt}</div>
@@ -140,7 +142,7 @@ function SortablePostRow({
       <td className="p-4 text-sm text-muted-foreground">{new Date(post.created_at).toLocaleDateString()}</td>
       <td className="p-4">
         <div className="flex items-center justify-end gap-2">
-          <Link href={`/posts/${post.id}`} target="_blank">
+          <Link href={projectURL(post)} target="_blank">
             <Button variant="ghost" size="sm" title="View post">
               <Eye className="h-4 w-4" />
             </Button>
@@ -213,8 +215,9 @@ export function EnhancedPostsTable({ posts: initialPosts }: { posts: Post[] }) {
   async function handleDuplicate(id: number) {
     setDuplicatingId(id)
     const result = await duplicatePostAction(id)
-    if (result.success && result.newPost) {
-      setPosts((prev) => [...prev, result.newPost])
+    const newPost = result.newPost
+    if (result.success && newPost) {
+      setPosts((prev) => [...prev, newPost])
     }
     setDuplicatingId(null)
   }

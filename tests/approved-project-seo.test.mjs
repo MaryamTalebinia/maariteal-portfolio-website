@@ -12,19 +12,22 @@ function load(path, deps = {}) {
 }
 const dataPath = new URL('../lib/reviewed-project-seo.json', import.meta.url)
 const resolver = existsSync(dataPath) ? load('../lib/reviewed-project-seo.ts', { './reviewed-project-seo.json': { default: JSON.parse(readFileSync(dataPath)) } }) : { resolveReviewedProject: p => p }
-const schemas = load('../lib/structured-data.ts', { './site-url': { getSiteUrl: () => 'https://maariteal.com' } })
+const projectURLs = load('../lib/project-url.ts')
+const schemas = load('../lib/structured-data.ts', { './project-url': projectURLs, './site-url': { getSiteUrl: () => 'https://maariteal.com' } })
 function record(f) { return { id: f.id, ...f.source, updated_at: new Date(f.source.updated_at), created_at: new Date('2025-01-01'), excerpt: 'Unchanged excerpt', content: 'Unchanged body, role, approach and deliverables', published: true, images: [], seo_language: 'en' } }
 function page(post) {
  const jsx = (type, props) => ({type, props})
  const deps = Object.fromEntries(['next/link','@/components/project-image-slider','@/components/header','@/components/youtube-embed','@/components/social-links','@/components/ui/button','lucide-react','@/lib/youtube','@/lib/image-alt'].map(k => [k, {}]))
- return load('../app/posts/[id]/page.tsx', { ...deps, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/navigation': { notFound() { throw Error('NOT_FOUND') } }, '@/lib/posts': { getPostById: async () => post }, '@/lib/session': { getSession: async () => null }, '@/lib/site-url': { getSiteUrl: () => 'https://maariteal.com' }, '@/lib/structured-data': schemas, '@/lib/image-alt': { resolveImageAlt: () => 'Existing image description' }, '@/lib/project-display-text': { projectDisplayText: s => s }, '@/lib/reviewed-project-seo': resolver })
+ deps['@payloadcms/richtext-lexical/react'] = { RichText: () => null }
+ deps['@/lib/cms-pages'] = { getPublicProjectPages: async () => [], pageURL: page => `/${page.slug}` }
+ return load('../components/project-page.tsx', { ...deps, '@/lib/project-url': projectURLs, '@/lib/cms-projects': {}, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/navigation': { notFound() { throw Error('NOT_FOUND') } }, '@/lib/posts': { getPostBySlug: async () => post }, '@/lib/session': { getSession: async () => null }, '@/lib/cms': { cmsEnabled: () => false }, '@/lib/site-url': { getSiteUrl: () => 'https://maariteal.com' }, '@/lib/structured-data': schemas, '@/lib/image-alt': { resolveImageAlt: () => 'Existing image description' }, '@/lib/project-display-text': { projectDisplayText: s => s }, '@/lib/reviewed-project-seo': resolver })
 }
 test('six approved records have exact coherent metadata, schema and only three Concept labels; all bodies preserved', async () => {
  assert.deepEqual(fixtures.map(f => f.id), [1,2,3,4,7,14])
  for (const f of fixtures) {
   const post = record(f)
   const resolved = resolver.resolveReviewedProject(post)
-  const meta = await page(post).generateMetadata({params: Promise.resolve({id: String(f.id)})})
+  const meta = await page(post).generateMetadata({params: Promise.resolve({slug: projectURLs.projectURL(post).slice(1)})})
   assert.equal(meta.title.absolute, f.meta_title)
   assert.equal(meta.description, f.meta_description)
   assert.equal(meta.openGraph.title, f.meta_title)
@@ -36,7 +39,7 @@ test('six approved records have exact coherent metadata, schema and only three C
   assert.equal(schemas.generateArticleSchema(resolved).description, f.meta_description)
   assert.equal(resolved.conceptLabel ?? null, f.conceptLabel)
   for (const key of Object.keys(post).filter(k => !['meta_title','meta_description'].includes(k))) assert.equal(resolved[key], post[key], key)
-  const rendered = JSON.stringify(await page(post).default({params: Promise.resolve({id: String(f.id)})}))
+  const rendered = JSON.stringify(await page(post).default({params: Promise.resolve({slug: projectURLs.projectURL(post).slice(1)})}))
   assert.equal(rendered.includes('"children":"Concept"'), f.conceptLabel === 'Concept')
   assert.equal(post.meta_title, f.source.meta_title)
  }

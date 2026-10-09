@@ -12,7 +12,7 @@ async function encryptApiKey(apiKey: string): Promise<string> {
   const iv = window.crypto.getRandomValues(new Uint8Array(16))
   const key = await window.crypto.subtle.importKey(
     "raw",
-    Buffer.from(ENCRYPTION_KEY, "hex"),
+    Uint8Array.from(Buffer.from(ENCRYPTION_KEY, "hex")),
     { name: "AES-CBC" },
     false,
     ["encrypt"],
@@ -46,7 +46,7 @@ async function decryptApiKey(encryptedKey: string): Promise<string> {
 
   const key = await window.crypto.subtle.importKey(
     "raw",
-    Buffer.from(ENCRYPTION_KEY, "hex"),
+    Uint8Array.from(Buffer.from(ENCRYPTION_KEY, "hex")),
     { name: "AES-CBC" },
     false,
     ["decrypt"],

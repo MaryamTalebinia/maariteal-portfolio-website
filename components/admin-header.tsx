@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { logoutAction } from "@/app/admin/actions"
+import { logoutAction } from "@/app/(frontend)/admin/actions"
 
 export function AdminHeader() {
   return (

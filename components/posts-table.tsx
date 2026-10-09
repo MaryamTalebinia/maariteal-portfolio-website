@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { deletePostAction } from "@/app/admin/dashboard/actions"
+import { deletePostAction } from "@/app/(frontend)/admin/dashboard/actions"
 import { useState } from "react"
 
 interface Post {

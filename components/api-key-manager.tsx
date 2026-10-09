@@ -11,7 +11,7 @@ import {
   saveGeminiKeyAction,
   deleteOpenAIKeyAction,
   deleteGeminiKeyAction,
-} from "@/app/admin/settings/actions"
+} from "@/app/(frontend)/admin/settings/actions"
 
 interface ApiKeyManagerProps {
   hasOpenAIKey: boolean
@@ -22,8 +22,8 @@ export function ApiKeyManager({ hasOpenAIKey, hasGeminiKey }: ApiKeyManagerProps
   const [showOpenAIKey, setShowOpenAIKey] = useState(false)
   const [showGeminiKey, setShowGeminiKey] = useState(false)
 
-  const [openAIState, openAIAction, openAIPending] = useActionState(saveOpenAIKeyAction, { message: "" })
-  const [geminiState, geminiAction, geminiPending] = useActionState(saveGeminiKeyAction, { message: "" })
+  const [openAIState, openAIAction, openAIPending] = useActionState(saveOpenAIKeyAction, { message: "", success: false })
+  const [geminiState, geminiAction, geminiPending] = useActionState(saveGeminiKeyAction, { message: "", success: false })
 
   return (
     <div className="space-y-6">

@@ -32,5 +32,5 @@ test('taller responsive strip retains horizontal scrolling and keeps copy/social
   assert.doesNotMatch(source, /md:absolute|absolute bottom-5/)
   assert.match(source, /<SocialLinks className="relative/)
   assert.match(source, /heroProjects\.map/)
-  assert.match(source, /href=\{`\/posts\/\$\{project.id\}`\}/)
+  assert.match(source, /href=\{projectURL\(project\)\}/)
 })

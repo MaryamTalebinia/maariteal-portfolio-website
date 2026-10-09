@@ -7,6 +7,14 @@
 
 ## Overview
 
+Payload CMS integration and deployment instructions are in
+[docs/payload-cms.md](docs/payload-cms.md). The CMS editor runs at `/cms` and
+supports projects, media, and pages with nested subpages. Enable it after
+initializing the CMS database and importing existing content.
+
+The production cutover and rollback runbook is in
+[docs/cms-migration-plan.md](docs/cms-migration-plan.md).
+
 This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
 Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
 

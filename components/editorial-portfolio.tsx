@@ -1,22 +1,26 @@
+import { projectURL } from "@/lib/project-url"
 import Image from "next/image"
 import Link from "next/link"
 import { SocialLinks } from "@/components/social-links"
 import { resolveImageAlt } from "@/lib/image-alt"
+import { getYouTubeThumbnail } from "@/lib/youtube"
 
 type Project = {
   id: number
+  slug?: string | null
   title: string
   excerpt: string | null
   cover_image: string | null
+  youtube_url?: string | null
   images: { image_url: string; alt_text?: string | null }[]
 }
 
 function projectImage(project: Project) {
-  return project.cover_image || project.images?.[0]?.image_url || "/placeholder.jpg"
+  return project.cover_image || project.images?.[0]?.image_url || (project.youtube_url ? getYouTubeThumbnail(project.youtube_url) : null)
 }
 
 function fallbackProjects(projects: Project[]) {
-  return projects.filter((project) => project.cover_image || project.images?.[0]?.image_url)
+  return projects.filter((project) => projectImage(project))
 }
 
 export function EditorialPortfolio({ projects }: { projects: Project[] }) {
@@ -48,12 +52,16 @@ export function EditorialPortfolio({ projects }: { projects: Project[] }) {
         aria-label="Selected projects"
         tabIndex={0}
       >
-        {heroProjects.map((project, index) => (
+        {heroProjects.map((project, index) => {
+          const thumbnail = projectImage(project)!
+          const videoThumbnail = project.youtube_url ? getYouTubeThumbnail(project.youtube_url) : null
+          const isVideo = Boolean(videoThumbnail)
+          return (
           <div key={project.id} className="relative h-full shrink-0 snap-start overflow-hidden bg-neutral-200" style={{ aspectRatio: "853 / 1280", flex: "0 0 auto" }}>
-            <Link href={`/posts/${project.id}`} className="group block h-full focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white" aria-label={`Open ${project.title}`}>
+            <Link href={projectURL(project)} className="group relative block h-full focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white" aria-label={`Open ${project.title}${isVideo ? " video" : ""}`}>
               <Image
-                src={projectImage(project)}
-                alt={resolveImageAlt(project, projectImage(project))}
+                src={thumbnail}
+                alt={thumbnail === videoThumbnail ? `${project.title} — video thumbnail` : resolveImageAlt(project, thumbnail)}
                 fill
                 sizes="(max-width: 767px) clamp(173.27px, 26.65625svh, 213.25px), clamp(213.25px, 30.6546875svh, 319.875px)"
                 className="object-cover object-center transition-all duration-700 ease-out group-hover:saturate-[0.9]"
@@ -61,12 +69,20 @@ export function EditorialPortfolio({ projects }: { projects: Project[] }) {
                 fetchPriority={index === 0 ? "high" : "auto"}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
+              {isVideo && (
+                <span data-video-play-icon aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-black/35 text-white shadow-lg backdrop-blur-sm transition-colors group-hover:bg-black/50 group-focus-visible:bg-black/50">
+                    <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7" fill="currentColor"><path d="M7 4v16l14-8z" /></svg>
+                  </span>
+                </span>
+              )}
               <p className="absolute bottom-4 left-4 right-4 text-sm font-medium leading-snug text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
                 {project.title}
               </p>
             </Link>
           </div>
-        ))}
+          )
+        })}
       </div>
 
       <div className="flex flex-col gap-2 px-5 py-6 md:flex-row md:items-center md:justify-between md:px-7">

@@ -1,0 +1,53 @@
+.address {
+  margin-bottom: 24px;
+}
+.caption {
+  margin-bottom: 8px;
+  color: var(--theme-elevation-600);
+  font-size: 13px;
+}
+.path {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 5px;
+  background: var(--theme-elevation-50);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.details {
+  margin: 12px 0 24px;
+}
+.details > summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--theme-elevation-700);
+  font-size: 13px;
+}
+.details > summary:focus-visible {
+  outline: 2px solid var(--theme-elevation-700);
+  outline-offset: 4px;
+}
+.details[open] > summary {
+  margin-bottom: 18px;
+}
+.preview {
+  padding: 20px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 6px;
+  margin-bottom: 24px;
+  background: var(--theme-elevation-0);
+}
+.previewTitle {
+  margin: 10px 0 8px;
+  color: var(--theme-elevation-900);
+  font-size: 20px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.previewDescription {
+  margin: 0;
+  color: var(--theme-elevation-600);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}

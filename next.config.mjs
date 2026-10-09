@@ -1,13 +1,18 @@
+import { withPayload } from '@payloadcms/next/withPayload'
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
+    qualities: [75, 95],
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'img.youtube.com',
+        pathname: '/vi/**',
+      },
       {
         protocol: 'https',
         hostname: '**.blob.vercel-storage.com',
@@ -26,14 +31,6 @@ const nextConfig = {
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     unoptimized: false,
-  },
-  async redirects() {
-    // Exact malformed URLs reported by Search Console; no catch-all to the homepage.
-    return [1, 2, 4, 7].map((id) => ({
-      source: `/www.maariteal.com/posts/${id}`,
-      destination: `/posts/${id}`,
-      permanent: true,
-    }))
   },
   async headers() {
     return [
@@ -84,7 +81,8 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "img-src 'self' data: blob: https:",
               "font-src 'self' data: https://fonts.gstatic.com",
-              "connect-src 'self' https://vercel.live https://va.vercel-scripts.com https://*.neon.tech https://*.blob.vercel-storage.com https://www.google-analytics.com https://region1.google-analytics.com",
+              "connect-src 'self' https://vercel.live https://va.vercel-scripts.com https://*.neon.tech https://*.blob.vercel-storage.com https://vercel.com/api/blob https://vercel.com/api/blob/ https://www.google-analytics.com https://region1.google-analytics.com",
+              "worker-src 'self' blob:",
               "frame-ancestors 'self'",
               "base-uri 'self'",
               "form-action 'self'",
@@ -100,4 +98,4 @@ const nextConfig = {
   reactStrictMode: true,
 }
 
-export default nextConfig
+export default withPayload(nextConfig)

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import config from '../next.config.mjs'
 import { readFileSync } from 'node:fs'
-const page = readFileSync(new URL('../app/posts/[id]/page.tsx', import.meta.url), 'utf8')
+const page = readFileSync(new URL('../components/project-page.tsx', import.meta.url), 'utf8')
 test('project content has a main landmark outside its article', () => {
  assert.match(page, /<main>\s*<article/)
  assert.match(page, /<\/article>\s*<\/main>/)

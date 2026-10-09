@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-const page=readFileSync(new URL('../app/posts/[id]/page.tsx',import.meta.url),'utf8')
+const page=readFileSync(new URL('../components/project-page.tsx',import.meta.url),'utf8')
 test('one project slider replaces cropped hero and duplicate gallery; video remains',()=>{
  assert.match(page, /<ProjectImageSlider/)
  assert.doesNotMatch(page, /<PostHeroImage|<PostGallery/)

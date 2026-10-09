@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
-import { createPostAction, updatePostAction } from "@/app/admin/dashboard/actions"
+import { createPostAction, updatePostAction } from "@/app/(frontend)/admin/dashboard/actions"
 import { CoverImageSelector } from "@/components/cover-image-selector"
 import { ImageUploadManager } from "@/components/image-upload-manager"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -20,14 +20,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 interface Post {
   id: number
   title: string
-  excerpt: string
+  excerpt: string | null
   content: string
   cover_image: string | null
   youtube_url?: string | null
   published: boolean
   meta_title?: string | null
   meta_description?: string | null
-  meta_keywords?: string
+  meta_keywords?: string | null
   seo_language?: string
   images?: Array<{
     id: number
@@ -35,7 +35,7 @@ interface Post {
     image_url: string
     display_order: number
     created_at: Date
-    alt_text?: string
+    alt_text?: string | null
   }>
 }
 

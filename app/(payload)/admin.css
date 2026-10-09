@@ -1,0 +1,10 @@
+.cms-title-input input {
+  font-size: 22px;
+  font-weight: 500;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.cms-story-input textarea {
+  line-height: 1.7;
+  resize: vertical;
+}

@@ -9,23 +9,23 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/api"],
+        disallow: ["/admin", "/cms", "/api"],
       },
       // Explicitly allow AI search crawlers for AEO visibility
       {
         userAgent: ["GPTBot", "ChatGPT-User", "OAI-SearchBot"],
         allow: "/",
-        disallow: ["/admin", "/api"],
+        disallow: ["/admin", "/cms", "/api"],
       },
       {
         userAgent: ["PerplexityBot", "YouBot", "Applebot"],
         allow: "/",
-        disallow: ["/admin", "/api"],
+        disallow: ["/admin", "/cms", "/api"],
       },
       {
         userAgent: ["Claude-Web", "ClaudeBot"],
         allow: "/",
-        disallow: ["/admin", "/api"],
+        disallow: ["/admin", "/cms", "/api"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

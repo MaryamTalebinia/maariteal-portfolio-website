@@ -5,7 +5,7 @@ const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || proc
 const previewFallback = process.env.PORTFOLIO_PREVIEW_FALLBACK === "1"
 const isValidDatabaseUrl = databaseUrl?.startsWith("postgres://") || databaseUrl?.startsWith("postgresql://")
 
-if (!isValidDatabaseUrl && !previewFallback) {
+if (!isValidDatabaseUrl && !previewFallback && process.env.CMS_ENABLED !== "1") {
   throw new Error("CRITICAL: DATABASE_URL environment variable must be set")
 }
 
@@ -78,14 +78,14 @@ const previewPosts = [
   },
 ]
 
-const previewSql = async (strings: TemplateStringsArray) => {
+const previewSql = async (strings: TemplateStringsArray): Promise<Record<string, any>[]> => {
   const query = strings.join(" ").toLowerCase()
   if (query.includes("from posts")) return previewPosts
   if (query.includes("from post_images")) return []
   return []
 }
 
-const sql = previewFallback ? previewSql : neon(databaseUrl!)
+const sql = previewFallback ? previewSql : neon(databaseUrl || "postgresql://unused:unused@localhost/unused")
 
 let dbInitialized = previewFallback
 
@@ -232,10 +232,10 @@ export async function initializeDatabase() {
         },
       ]
 
-      for (const post of samplePosts) {
+      for (const [displayOrder, post] of samplePosts.entries()) {
         const result = await sql`
           INSERT INTO posts (title, excerpt, content, cover_image, published, display_order)
-          VALUES (${post.title}, ${post.excerpt}, ${post.content}, ${post.coverImage}, ${post.published}, ${post.display_order})
+          VALUES (${post.title}, ${post.excerpt}, ${post.content}, ${post.coverImage}, ${post.published}, ${displayOrder})
           RETURNING id
         `
 
