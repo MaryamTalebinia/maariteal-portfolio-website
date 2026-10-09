@@ -11,14 +11,21 @@ editor details, see [Payload CMS setup](payload-cms.md).
 - Record the exact release commit, current production deployment, production
   domain, and existing environment configuration in the deployment record.
   Keep credentials in the environment manager, outside this document.
-- Back up the legacy database and confirm that it can be restored. Retain the
-  existing Blob store: imported images continue to reference its URLs.
+- **Before merging `feat/cms` or running any migration**, back up the legacy
+  `DATABASE_URL` database and any existing production `CMS_DATABASE_URL`
+  database. Use the provider's backup/snapshot facility or existing PostgreSQL
+  backup tooling. Store backups privately outside Git, record their timestamps
+  and database targets, and verify recovery into a separate database. A local
+  CMS backup does not cover production. If a new CMS destination is empty,
+  record that explicitly. Retain the existing Blob store: imported images
+  continue to reference its URLs.
 - Capture a source inventory: total projects, published/draft counts, project
   IDs, gallery counts and order, metadata, timestamps, and current public URLs.
 - Preserve the previous working deployment for rollback. Do not delete legacy
   tables, uploads, or authentication configuration during cutover.
 
-**Exit condition:** the source inventory and recovery targets are recorded.
+**Exit condition:** the source inventory and recovery targets are recorded,
+and verified production backups exist before merge and migration.
 
 ## 2. Prepare isolated environments
 
@@ -78,6 +85,11 @@ Apply all checked-in migrations in order:
 6. `20261009_102915_project_rich_text`: converts existing project bodies to
    Lexical paragraphs while preserving text and timestamps. Verify body text
    parity after migration. Down migration returns plain text and loses formatting.
+7. `20261009_103833_project_pages`: adds project-owned pages with unique URLs,
+   a single-location check, and a project deletion constraint. Root page URLs
+   remain unchanged. Verify `/project/page` and deeper paths, breadcrumbs,
+   project page links, and hiding an unpublished project's subtree from routes
+   and the sitemap. Move project pages before attempting a down migration.
 
 The import dry run reports source project and image counts. The write run
 preserves project IDs, publication state, body, excerpt, cover URLs, YouTube

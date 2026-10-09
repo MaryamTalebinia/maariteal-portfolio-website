@@ -79,7 +79,11 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    'cms-projects': {
+      pages: 'pages';
+    };
+  };
   collectionsSelect: {
     'cms-users': CmsUsersSelect<false> | CmsUsersSelect<true>;
     'cms-media': CmsMediaSelect<false> | CmsMediaSelect<true>;
@@ -204,7 +208,7 @@ export interface CmsProject {
   id: number;
   title: string;
   /**
-   * Changing this changes the project link.
+   * Changing this changes the project and its page links.
    */
   slug: string;
   /**
@@ -272,13 +276,21 @@ export interface CmsProject {
    * Use en for English.
    */
   seo_language?: string | null;
+  /**
+   * Add supporting pages to this project. Each page can have its own subpages.
+   */
+  pages?: {
+    docs?: (number | Page)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   legacyCreatedAt?: string | null;
   legacyUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Website pages and subpages. Choose a parent to place a page inside another page.
+ * Website pages and subpages. Place a page inside a project or another page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -291,11 +303,15 @@ export interface Page {
    */
   slug: string;
   /**
-   * Optional. Choose a parent to make this a subpage.
+   * Optional. Places this page under the project’s URL. Leave empty when choosing a parent page.
+   */
+  project?: (number | null) | CmsProject;
+  /**
+   * Optional. Inherits its parent’s project, if any. Choose a page or a project.
    */
   parent?: (number | null) | Page;
   /**
-   * Subpages also need a visible parent.
+   * Subpages also need visible parent pages and a visible project.
    */
   published?: boolean | null;
   breadcrumbs?:
@@ -593,6 +609,7 @@ export interface CmsProjectsSelect<T extends boolean = true> {
   meta_description?: T;
   meta_keywords?: T;
   seo_language?: T;
+  pages?: T;
   legacyCreatedAt?: T;
   legacyUpdatedAt?: T;
   updatedAt?: T;
@@ -605,6 +622,7 @@ export interface CmsProjectsSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  project?: T;
   parent?: T;
   published?: T;
   breadcrumbs?:

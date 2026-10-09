@@ -4,6 +4,7 @@ import * as migration_20261009_094037_mcp_oauth from './20261009_094037_mcp_oaut
 import * as migration_20261009_094808_content_editing from './20261009_094808_content_editing';
 import * as migration_20261009_095650_official_mcp from './20261009_095650_official_mcp';
 import * as migration_20261009_102915_project_rich_text from './20261009_102915_project_rich_text';
+import * as migration_20261009_103833_project_pages from './20261009_103833_project_pages';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261009_102915_project_rich_text.up,
     down: migration_20261009_102915_project_rich_text.down,
-    name: '20261009_102915_project_rich_text'
+    name: '20261009_102915_project_rich_text',
+  },
+  {
+    up: migration_20261009_103833_project_pages.up,
+    down: migration_20261009_103833_project_pages.down,
+    name: '20261009_103833_project_pages'
   },
 ];

@@ -44,6 +44,7 @@ function projectPage(record, lookups = []) {
   const dependencies = Object.fromEntries(['react/jsx-runtime', 'next/link', '@/components/project-image-slider', '@/components/header', '@/components/youtube-embed', '@/components/social-links', '@/components/ui/button', 'lucide-react', '@/lib/youtube', '@/lib/image-alt', '@/lib/project-display-text'].map(id => [id, {}]))
   return load('../components/project-page.tsx', { ...dependencies, '@/lib/project-url': projectURLs, '@/lib/cms-projects': { getCMSProjectBySlug: async () => record?.published ? record : null },
     '@payloadcms/richtext-lexical/react': { RichText: () => null },
+    '@/lib/cms-pages': { getPublicProjectPages: async () => [], pageURL: page => `/${page.slug}` },
     'next/navigation': { notFound() { throw new Error('NOT_FOUND') } },
     '@/lib/posts': { async getPostBySlug(slug) { lookups.push(slug); return record?.published && projectURLs.projectURL(record) === `/${slug}` ? record : null } },
     '@/lib/session': { async getSession() { return null } },

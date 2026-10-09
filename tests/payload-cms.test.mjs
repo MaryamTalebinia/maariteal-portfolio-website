@@ -10,6 +10,7 @@ function load(file, deps = {}, env = {}) {
   }).outputText
   const module = { exports: {} }
   vm.runInNewContext(output, { exports: module.exports, Date, process: { env, cwd: () => '/workspace' }, require(id) {
+    if (id === 'payload') return { APIError: Error }
     if (id === '@payloadcms/plugin-nested-docs') return { createBreadcrumbsField: () => ({ name: 'breadcrumbs', type: 'array', fields: [] }) }
     if (id in deps) return deps[id]
     if (id === './cms-content' || id === '../lib/cms-content') return content
@@ -98,14 +99,14 @@ function matches(doc, clause) {
   })
 }
 
-function mockPayload(docs) {
+function mockPayload(docs, projects = []) {
   return {
     async find(args) {
-      if (args.collection === 'cms-projects') return { docs: [] }
-      const visible = args.overrideAccess === false ? docs.filter(doc => doc.published) : docs
+      const records = args.collection === 'cms-projects' ? projects : docs
+      const visible = args.overrideAccess === false ? records.filter(doc => doc.published) : records
       return { docs: visible.filter(doc => !args.where || matches(doc, args.where)) }
     },
-    async findByID({ id }) { return docs.find(doc => doc.id === id) },
+    async findByID({ id, collection }) { return (collection === 'cms-projects' ? projects : docs).find(doc => doc.id === id) },
   }
 }
 
@@ -126,6 +127,44 @@ test('nested page routing requires each ancestor to be published; sitemap hides 
   assert.equal(await getCMSPage(['services', 'draft']), null)
   assert.equal(await getCMSPage(['services', 'missing']), null)
   assert.equal(JSON.stringify((await getPublicCMSPages()).map(doc => doc.id)), '[1,2]')
+})
+
+test('project page routing, sibling scopes, current breadcrumbs and hidden project subtrees', async () => {
+  const projects = [{id: 10, slug: 'artwork', title: 'Artwork', published: true}, {id: 11, slug: 'draft-work', published: false}]
+  const docs = [
+    {id: 1, title: 'Process', slug: 'process', project: 10, published: true},
+    {id: 2, title: 'Sketches', slug: 'sketches', parent: 1, published: true},
+    {id: 3, slug: 'process', project: 11, published: true},
+    {id: 4, slug: 'secret', parent: 3, published: true},
+    {id: 5, slug: 'process', published: true},
+  ]
+  const payload = mockPayload(docs, projects)
+  const {getCMSPage, getPublicCMSPages, getPublicProjectPages} = load('../lib/cms-pages.ts', {
+    './cms': {cmsEnabled: () => true, getCMS: async () => payload},
+  })
+  assert.equal((await getCMSPage(['artwork','process'])).id, 1)
+  assert.equal((await getCMSPage(['artwork','process','sketches'])).id, 2)
+  assert.equal((await getCMSPage(['process'])).id, 5)
+  assert.equal(await getCMSPage(['draft-work','process']), null)
+  assert.equal(await getCMSPage(['draft-work','process','secret']), null)
+  assert.equal(await getCMSPage(['artwork']), null)
+  assert.equal(JSON.stringify((await getPublicCMSPages()).map(doc => doc.id)), '[1,2,5]')
+  assert.equal(JSON.stringify((await getPublicProjectPages(10)).map(doc => doc.id)), '[1]')
+  assert.equal((await getPublicProjectPages(11)).length, 0)
+  const {Pages} = load('../collections/Pages.ts', {'./access': access, './Projects': {seoFields: []}, '../lib/project-url': projectURLs})
+  const req = {payload, context: {}}
+  const hook = Pages.hooks.beforeValidate[0]
+  await assert.rejects(hook({data: {slug: 'process', project: 10}, req}), /already exists/)
+  await assert.rejects(hook({data: {slug: 'other', project: 10, parent: 1}, req}), /either/)
+  assert.equal((await hook({data: {title: 'Process', project: 10}, req})).slug, 'process-2')
+  assert.equal((await hook({data: {slug: 'process', project: 12}, req})).slug, 'process')
+  const read = Pages.hooks.afterRead[0]
+  const page = await read({doc: docs[1], req, context: {}})
+  assert.equal(JSON.stringify(page.breadcrumbs.map(crumb => crumb.url)), '["/artwork","/artwork/process","/artwork/process/sketches"]')
+  projects[0].slug = 'new-artwork'
+  assert.equal((await read({doc: docs[1], req, context: {}})).breadcrumbs.at(-1).url, '/new-artwork/process/sketches')
+  const {Projects} = load('../collections/Projects.ts', {'./access': access, '../lib/project-url': projectURLs})
+  await assert.rejects(Projects.hooks.beforeDelete[0]({id: 10, req}), /Move or delete/)
 })
 
 test('hierarchy rejects cycles, duplicate siblings and reserved roots but permits matching slugs under different parents', async () => {

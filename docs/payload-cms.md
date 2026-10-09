@@ -92,10 +92,15 @@ in the old database.
 - **Projects:** slugs are generated from titles for new/imported projects and stay stable when titles change. You can edit the slug; previous slug paths are not automatically redirected. Slugs cannot conflict with root CMS pages or reserved routes. Edit title, description, body, SEO, publication, YouTube link,
   display order, and gallery order. Uploaded cover/gallery images take
   precedence over imported URL fields.
-- **Pages:** leave the URL blank to generate it from the title, select an optional parent, and
+- **Pages:** leave the URL blank to generate it from the title, select an optional project or parent page, and
   compose rich text. Duplicate sibling slugs and circular ancestry are rejected.
   Reserved top-level routes cannot be used for pages. Changing a parent's slug
   updates descendant breadcrumbs; old page paths are not automatically redirected.
+  A project's **Pages** tab lists its pages and lets you add more. Project pages
+  use `/project-slug/page-slug`; their subpages inherit that project. Public
+  project views link to published pages. Unpublishing a project hides all its
+  pages from public routes and the sitemap. Move or delete its pages before
+  deleting the project.
 - **Images:** upload to Blob and provide an image description.
 
 The public site fetches current CMS content per request; no redeploy is needed
@@ -150,7 +155,14 @@ POST this example to `/api/cms/pages` with a CMS session, or use the official
 the URL. Replace `12` with an
 existing parent ID, or omit it for a top-level page. PATCH `/api/cms/pages/<id>`
 or call `updatePages` with only the fields to change; `parent: null` moves a
-page to the root. A page's publication also depends on its ancestors.
+page to the root when it has no project. A page's publication also depends on its ancestors.
+
+To create a project page, send `project: <project ID>` instead of `parent`.
+To nest another page beneath it, send only `parent: <page ID>`; it inherits the
+project. Both relationships cannot be set together. When moving a page, clear
+its previous relationship explicitly, for example
+`{ "parent": null, "project": 7 }`. To move it to the website root, clear both.
+Breadcrumb links use the current project slug and title, including after renames.
 
 The `content_editing` migration adds title/homepage-order indexes and unique
 page URL constraints. Duplicate slugs are allowed under different parents,
@@ -158,6 +170,10 @@ but not among siblings or among top-level pages, including concurrent writes.
 It stops if existing duplicates need reconciliation; it does not rename or
 delete content automatically. The root uniqueness constraint is an explicit
 partial SQL index and must be retained in future schema migrations.
+The `project_pages` migration scopes this root index to pages with neither
+parent nor project, adds unique project/slug pairs, and enforces one location
+per page. Retain its SQL check and restrictive project foreign key in future
+migrations. Its down migration refuses to run while any project pages remain.
 
 ## OAuth MCP for managing content
 

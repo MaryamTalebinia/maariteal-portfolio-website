@@ -8,7 +8,7 @@ export const officialMCPOptions: MCPPluginConfig = {
   userCollection: 'cms-users',
   collections: {
     'cms-projects': { enabled: true, description: 'Portfolio posts (Projects). New entries are unpublished by default. Inspect the tool schema for required fields. Confirm deletion with the user; where filters can affect multiple posts.' },
-    pages: { enabled: { find: true, create: true, update: true }, description: 'Website pages and subpages. New entries are unpublished by default. Content accepts plain text or Lexical rich text. For a generated URL, supply slug as an empty string. Use a parent page ID for a subpage. Omit content on updates to preserve formatting. Page deletion is disabled.' },
+    pages: { enabled: { find: true, create: true, update: true }, description: 'Website pages and subpages. New entries are unpublished by default. Content accepts plain text or Lexical rich text. For a generated URL, supply slug as an empty string. Set project to a project ID for /project-slug/page-slug, or parent to a page ID for a nested subpage; choose one. Nested pages inherit the parent project. Clear the previous relationship when moving between a project and a page. Omit content on updates to preserve formatting. Page deletion is disabled.' },
     'cms-media': { enabled: { find: true }, description: 'Read-only media library. Reuse returned media IDs in project covers and galleries.' },
   },
   mcp: {

@@ -18,6 +18,7 @@ import { resolveImageAlt } from "@/lib/image-alt"
 import { projectDisplayText } from "@/lib/project-display-text"
 import { resolveReviewedProject } from "@/lib/reviewed-project-seo"
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { getPublicProjectPages, pageURL } from '@/lib/cms-pages'
 
 async function getVisiblePost(slug: string) {
   if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) notFound()
@@ -100,6 +101,7 @@ export default async function PostPage({
   }
 
   const displayTitle = projectDisplayText(post.title, "title")
+  const pages = await getPublicProjectPages(post.id)
   const galleryImages = post.images
   const ytThumb = post.youtube_url ? getYouTubeThumbnail(post.youtube_url) : null
   const heroImage = post.cover_image || ytThumb
@@ -176,6 +178,12 @@ export default async function PostPage({
                   ? <RichText data={post.rich_content} className="cms-content text-pretty" />
                   : <div className="whitespace-pre-wrap text-pretty">{projectDisplayText(post.content)}</div>}
               </div>
+              {pages.length > 0 && <nav aria-label="Project pages" className="mt-12 border-t border-ink/20 pt-8">
+                <h2 className="mb-4 text-lg">Explore this project</h2>
+                <ul className="space-y-3">
+                  {pages.map(page => <li key={page.id}><Link href={pageURL(page)} className="underline underline-offset-4">{page.title}</Link></li>)}
+                </ul>
+              </nav>}
             </div>
 
 

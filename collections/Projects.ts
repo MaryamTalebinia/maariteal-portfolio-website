@@ -1,4 +1,5 @@
 import type { CollectionConfig, CollectionBeforeValidateHook, Field } from 'payload'
+import { APIError } from 'payload'
 import { contentAccess } from './access'
 import { reservedProjectSlugs, slugFromTitle } from '../lib/project-url'
 import { normalizeBodyHeadings, textToRichText } from '../lib/cms-content'
@@ -20,7 +21,7 @@ const assignSlug: CollectionBeforeValidateHook = async ({ data, originalDoc, req
       where: { and: [{ slug: { equals: slug } }, ...(originalDoc ? [{ id: { not_equals: originalDoc.id } }] : [])] },
     })
     const pages = await req.payload.find({ collection: 'pages', depth: 0, limit: 1, req,
-      where: { and: [{ slug: { equals: slug } }, { parent: { exists: false } }] },
+      where: { and: [{ slug: { equals: slug } }, { parent: { exists: false } }, { project: { exists: false } }] },
     })
     return reservedProjectSlugs.has(slug) || Boolean(projects.docs.length || pages.docs.length)
   }
@@ -50,7 +51,7 @@ export const Projects: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true, index: true, label: 'Project name', admin: { placeholder: 'Give this project a name', className: 'cms-title-input' } },
     { name: 'slug', type: 'text', required: true, unique: true,
-      label: 'URL segment', admin: { position: 'sidebar', components: { Field: '/components/cms-slug-field#CMSSlugField' }, description: 'Changing this changes the project link.' },
+      label: 'URL segment', admin: { position: 'sidebar', components: { Field: '/components/cms-slug-field#CMSSlugField' }, description: 'Changing this changes the project and its page links.' },
       validate: (value: string | null | undefined) =>
         Boolean(value && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) || 'Use lowercase letters, numbers and hyphens.',
     },
@@ -79,6 +80,11 @@ export const Projects: CollectionConfig = {
         ] },
       ] },
       { label: 'SEO', fields: seoFields },
+      { label: 'Pages', fields: [
+        { name: 'pages', type: 'join', collection: 'pages', on: 'project', label: 'Project pages', maxDepth: 0,
+          defaultSort: 'title', admin: { allowCreate: true, defaultColumns: ['title', 'slug', 'published'],
+            description: 'Add supporting pages to this project. Each page can have its own subpages.' } },
+      ] },
     ] },
     { name: 'legacyCreatedAt', type: 'date', admin: { hidden: true } },
     { name: 'legacyUpdatedAt', type: 'date', admin: { hidden: true } },
@@ -87,5 +93,9 @@ export const Projects: CollectionConfig = {
     // Imported timestamps retain reviewed SEO until an editor changes the project.
     if (operation === 'update') data.legacyUpdatedAt = null
     return data
+  }], beforeDelete: [async ({ id, req }) => {
+    const children = await req.payload.find({ collection: 'pages', depth: 0, limit: 1, req,
+      where: { project: { equals: id } } })
+    if (children.docs.length) throw new APIError('Move or delete this project’s pages before deleting the project.', 400)
   }] },
 }

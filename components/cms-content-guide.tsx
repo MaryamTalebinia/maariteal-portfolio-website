@@ -10,7 +10,7 @@ export function CMSContentGuide() {
         <a href="/" target="_blank" rel="noreferrer">View website ↗</a>
       </div>
       <p><strong>Projects:</strong> use Content for the story, Media for thumbnails, videos and galleries, and SEO for search previews.</p>
-      <p><strong>Pages:</strong> choose a parent in the sidebar to create a subpage. Website links are generated automatically; expand Customize link to change one.</p>
+      <p><strong>Pages:</strong> choose a project or parent page in the sidebar to create a subpage. Website links are generated automatically; expand Customize link to change one.</p>
     </section>
   )
 }
