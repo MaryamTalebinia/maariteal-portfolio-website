@@ -1,12 +1,16 @@
 import type { CollectionConfig, CollectionBeforeValidateHook, Field } from 'payload'
 import { contentAccess } from './access'
 import { reservedProjectSlugs, slugFromTitle } from '../lib/project-url'
+import { normalizeBodyHeadings, textToRichText } from '../lib/cms-content'
 
 export const seoFields: Field[] = [
-  { name: 'meta_title', type: 'text', label: 'SEO title' },
-  { name: 'meta_description', type: 'textarea', label: 'SEO description' },
-  { name: 'meta_keywords', type: 'text', label: 'Keywords (comma separated)' },
-  { name: 'seo_language', type: 'text', defaultValue: 'en' },
+  { name: 'searchPreview', type: 'ui', admin: { components: { Field: '/components/cms-search-preview#CMSSearchPreview' } } },
+  { name: 'meta_title', type: 'text', label: 'Search title', admin: { placeholder: 'Uses your title by default' } },
+  { name: 'meta_description', type: 'textarea', label: 'Search description', admin: { rows: 3, placeholder: 'Uses your summary by default' } },
+  { type: 'collapsible', label: 'Advanced search settings', admin: { initCollapsed: true }, fields: [
+    { name: 'meta_keywords', type: 'text', label: 'Keywords', admin: { description: 'Optional. Separate keywords with commas.' } },
+    { name: 'seo_language', type: 'text', defaultValue: 'en', label: 'Language code', admin: { description: 'Use en for English.' } },
+  ] },
 ]
 
 const assignSlug: CollectionBeforeValidateHook = async ({ data, originalDoc, req }) => {
@@ -37,28 +41,45 @@ const assignSlug: CollectionBeforeValidateHook = async ({ data, originalDoc, req
 export const Projects: CollectionConfig = {
   slug: 'cms-projects',
   labels: { singular: 'Project', plural: 'Projects' },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'published', 'display_order'] },
+  admin: { useAsTitle: 'title', group: 'Content', defaultColumns: ['title', 'published', 'slug', 'updatedAt'],
+    listSearchableFields: ['title', 'slug', 'excerpt'], description: 'Portfolio projects. Save as a draft while preparing content; publish when ready.',
+    preview: (doc) => doc.published && doc.slug ? `/${doc.slug}` : null,
+  },
+  defaultSort: 'display_order',
   access: contentAccess,
   fields: [
-    { name: 'title', type: 'text', required: true },
+    { name: 'title', type: 'text', required: true, index: true, label: 'Project name', admin: { placeholder: 'Give this project a name', className: 'cms-title-input' } },
     { name: 'slug', type: 'text', required: true, unique: true,
-      admin: { description: 'Public URL, e.g. sunset-hues becomes /sunset-hues. Generated from the title when left blank. Changing it changes the public URL.' },
+      label: 'URL segment', admin: { position: 'sidebar', components: { Field: '/components/cms-slug-field#CMSSlugField' }, description: 'Changing this changes the project link.' },
       validate: (value: string | null | undefined) =>
         Boolean(value && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) || 'Use lowercase letters, numbers and hyphens.',
     },
-    { name: 'excerpt', type: 'textarea' },
-    { name: 'content', type: 'textarea', required: true },
-    { name: 'cover', type: 'upload', relationTo: 'cms-media', label: 'Cover image', admin: { description: 'Homepage thumbnail. For video projects, use a custom image or leave blank to use a gallery image or the YouTube thumbnail.' } },
-    { name: 'cover_image', type: 'text', label: 'Existing cover URL', admin: { description: 'Used when no cover upload is selected.' } },
-    { name: 'youtube_url', type: 'text', label: 'YouTube URL', admin: { description: 'Video projects automatically show a centered play icon on their homepage thumbnail.' } },
-    { name: 'published', type: 'checkbox', defaultValue: false, index: true },
-    { name: 'display_order', type: 'number', defaultValue: 0, required: true },
-    { name: 'images', type: 'array', label: 'Gallery (drag to reorder)', fields: [
-      { name: 'image', type: 'upload', relationTo: 'cms-media' },
-      { name: 'image_url', type: 'text', label: 'Existing image URL' },
-      { name: 'alt_text', type: 'text', label: 'Image description' },
+    { name: 'published', type: 'checkbox', label: 'Visible on the website', defaultValue: false, index: true, admin: { position: 'sidebar', description: 'Leave off to save as a draft.' } },
+    { type: 'collapsible', label: 'Homepage placement', admin: { position: 'sidebar', initCollapsed: true }, fields: [
+      { name: 'display_order', type: 'number', defaultValue: 0, required: true, index: true, label: 'Position', admin: { description: 'Lower numbers appear first.' } },
     ] },
-    ...seoFields,
+    { type: 'tabs', tabs: [
+      { label: 'Content', fields: [
+        { name: 'content', type: 'richText', required: true, label: 'About the project',
+          typescriptSchema: [({ jsonSchema }) => ({ oneOf: [jsonSchema, { type: 'string', description: 'Plain text; blank lines become paragraphs.' }] })],
+          hooks: { beforeValidate: [({ value }) => normalizeBodyHeadings(typeof value === 'string' ? textToRichText(value) : value)] },
+        },
+        { name: 'excerpt', type: 'textarea', label: 'Short summary', admin: { rows: 2, placeholder: 'A sentence or two to introduce the project', description: 'Optional. Also used as the default search description.' } },
+      ] },
+      { label: 'Media', fields: [
+        { name: 'cover', type: 'upload', relationTo: 'cms-media', label: 'Thumbnail', admin: { description: 'Optional. Uses your first gallery image or YouTube thumbnail when left empty.' } },
+        { name: 'cover_image', type: 'text', label: 'Thumbnail image URL', admin: { components: { Field: '/components/cms-image-url-field#CMSImageURLField' }, description: 'Used when no uploaded thumbnail is selected.' } },
+        { name: 'youtube_url', type: 'text', label: 'Video link', admin: { placeholder: 'Paste a YouTube link', description: 'Optional. Adds a play icon to the thumbnail automatically.' } },
+        { name: 'images', type: 'array', label: 'Gallery', admin: { description: 'Add images, then drag them into the order you want.' }, fields: [
+          { name: 'image', type: 'upload', relationTo: 'cms-media', label: 'Image' },
+          { name: 'image_url', type: 'text', label: 'Image URL', admin: { components: { Field: '/components/cms-image-url-field#CMSImageURLField' } } },
+          { type: 'collapsible', label: 'Custom image description', admin: { initCollapsed: true }, fields: [
+            { name: 'alt_text', type: 'text', label: 'Description', admin: { description: 'Optional override. Uploaded images already have a description in the media library.' } },
+          ] },
+        ] },
+      ] },
+      { label: 'SEO', fields: seoFields },
+    ] },
     { name: 'legacyCreatedAt', type: 'date', admin: { hidden: true } },
     { name: 'legacyUpdatedAt', type: 'date', admin: { hidden: true } },
   ],

@@ -1,8 +1,8 @@
 import type { Access } from 'payload'
 
-export const authenticated: Access = ({ req }) => Boolean(req.user)
+export const authenticated: Access = ({ req }) => req.user?.collection === 'cms-users'
 export const publishedOrAuthenticated: Access = ({ req }) =>
-  req.user ? true : { published: { equals: true } }
+  req.user?.collection === 'cms-users' ? true : { published: { equals: true } }
 
 export const contentAccess = {
   read: publishedOrAuthenticated,

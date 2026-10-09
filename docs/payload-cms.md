@@ -92,7 +92,7 @@ in the old database.
 - **Projects:** slugs are generated from titles for new/imported projects and stay stable when titles change. You can edit the slug; previous slug paths are not automatically redirected. Slugs cannot conflict with root CMS pages or reserved routes. Edit title, description, body, SEO, publication, YouTube link,
   display order, and gallery order. Uploaded cover/gallery images take
   precedence over imported URL fields.
-- **Pages:** enter a lowercase URL segment, select an optional parent, and
+- **Pages:** leave the URL blank to generate it from the title, select an optional parent, and
   compose rich text. Duplicate sibling slugs and circular ancestry are rejected.
   Reserved top-level routes cannot be used for pages. Changing a parent's slug
   updates descendant breadcrumbs; old page paths are not automatically redirected.
@@ -102,6 +102,172 @@ The public site fetches current CMS content per request; no redeploy is needed
 for content edits. Existing project presentation and reviewed SEO behavior are
 preserved, and page entries are included in the sitemap. CMS pages are reachable
 by their URLs and breadcrumbs; the existing portfolio header is unchanged.
+
+### Editor and API workflow
+
+The dashboard offers shortcuts for new projects, pages, and images. Projects
+use **Content**, **Media**, and **SEO** tabs; pages use **Content** and **SEO**.
+Publishing, URL segments, homepage order, and parent selection stay in the
+sidebar. Website links are generated from the title; expand **Customize link**
+only when you want to edit the URL segment. Homepage placement, custom image
+descriptions, and advanced search settings are collapsed by default.
+New documents start unpublished. A saved published document has a
+website preview link. Title edits preserve existing URL segments.
+
+Start with the project/page title and body. A short summary is optional.
+Media uses an uploaded image by default; expand **Use an image link instead**
+to supply a URL. Existing URL values remain visible when opening imported
+content. Uploaded images reuse their media-library descriptions unless you
+provide a custom description. Search title and description are optional;
+the preview follows the content title and summary until you override them.
+
+These tabs are presentational: REST and MCP field names remain flat. A minimal
+project needs `title` and `content`; a minimal page also needs only `title` and
+`content`. Slugs are generated when omitted or blank. For authenticated REST
+project and page writes, `content` accepts either Lexical JSON or plain text. Plain text
+becomes paragraphs separated by blank lines; single line breaks are retained.
+Omit `content` in a partial update to preserve the existing editor formatting.
+
+Projects and pages share the same WYSIWYG editor with bold, italic, links,
+lists, and H2–H4 headings. H1 is reserved for the title: it is excluded from
+the toolbar and any H1 in saved content is converted to H2. The
+`project_rich_text` migration converts existing project bodies to Lexical
+paragraphs without changing their text or timestamps. Its down migration
+returns plain text; formatting added afterward requires a database backup
+to restore.
+
+```json
+{
+  "title": "Illustration services",
+  "content": "An introduction.\n\nWhat I can help with.",
+  "parent": 12,
+  "published": false
+}
+```
+
+POST this example to `/api/cms/pages` with a CMS session, or use the official
+`createPages` MCP tool with page write permission and `slug: ""` to generate
+the URL. Replace `12` with an
+existing parent ID, or omit it for a top-level page. PATCH `/api/cms/pages/<id>`
+or call `updatePages` with only the fields to change; `parent: null` moves a
+page to the root. A page's publication also depends on its ancestors.
+
+The `content_editing` migration adds title/homepage-order indexes and unique
+page URL constraints. Duplicate slugs are allowed under different parents,
+but not among siblings or among top-level pages, including concurrent writes.
+It stops if existing duplicates need reconciliation; it does not rename or
+delete content automatically. The root uniqueness constraint is an explicit
+partial SQL index and must be retained in future schema migrations.
+
+## OAuth MCP for managing content
+
+The official `@payloadcms/plugin-mcp` supplies the MCP transport, tool schemas,
+and content operations at `/api/cms/mcp`. Its version matches Payload's.
+The tools are `findCmsProjects`, `createCmsProjects`, `updateCmsProjects`, and
+`deleteCmsProjects` for portfolio posts; `findPages`, `createPages`, and
+`updatePages` for pages; and `findCmsMedia` for read-only media. Find tools accept
+an ID to read one document. Inspect `tools/list` for required fields and pass
+content fields directly in create/update calls. Page tools use separate
+permissions. Media uploads, CMS users, settings, and experimental tools are not
+exposed. You can find reusable media IDs or use image URLs in post galleries.
+
+The CMS dashboard includes a step-by-step connection guide at
+`/cms#mcp-connection-guide`, with URLs generated from the configured site origin.
+The same guide is also available on the MCP connections page at
+`/cms/collections/mcp-connections#mcp-connection-guide`.
+It explains OAuth approval, permissions, renewal, revocation, and API-key setup.
+Expand **OAuth URLs for manual client setup** for discovery and OAuth endpoints.
+
+For local development, the URLs are:
+
+| Purpose | Method | URL |
+| --- | --- | --- |
+| Admin guide | GET | `http://localhost:3107/cms#mcp-connection-guide` |
+| CMS login | GET | `http://localhost:3107/cms/login` |
+| MCP server / OAuth resource | POST | `http://localhost:3107/api/cms/mcp` |
+| Manage OAuth connections | GET | `http://localhost:3107/cms/collections/mcp-connections` |
+| Manage API keys | GET | `http://localhost:3107/cms/collections/payload-mcp-api-keys` |
+| Protected resource discovery | GET | `http://localhost:3107/.well-known/oauth-protected-resource/api/cms/mcp` |
+| OAuth server discovery | GET | `http://localhost:3107/.well-known/oauth-authorization-server/api/cms/mcp/oauth` |
+| Authorization and consent | GET | `http://localhost:3107/api/cms/mcp/oauth/authorize` |
+| Token exchange / refresh | POST | `http://localhost:3107/api/cms/mcp/oauth/token` |
+| Client registration | POST | `http://localhost:3107/api/cms/mcp/oauth/register` |
+| Token revocation | POST | `http://localhost:3107/api/cms/mcp/oauth/revoke` |
+
+The local OAuth issuer is `http://localhost:3107/api/cms/mcp/oauth`. Authorization
+needs client-generated query parameters; the bare authorization URL cannot be
+used as a login shortcut. The callback URL is supplied by the MCP client and must
+match its registration exactly. Use a public HTTPS origin for hosted clients;
+localhost is reachable by clients on the same computer. Production URLs use
+the same paths with your configured HTTPS origin.
+
+Apply `pnpm cms:migrate`, then configure:
+
+```dotenv
+CMS_ENABLED=1
+MCP_ENABLED=1
+MCP_OAUTH_ORIGIN=https://your-site.example
+```
+
+Use the site's canonical HTTPS origin, without a path. It defaults to
+`NEXT_PUBLIC_SITE_URL`. HTTP loopback origins work only in development. Keep
+`PAYLOAD_SECRET` at least 32 characters. Changing the origin or secret invalidates
+existing OAuth tokens. Deploy the application after setting these variables.
+
+Add `https://your-site.example/api/cms/mcp` as a remote HTTP MCP server in your
+client and select OAuth authentication. Clients discover the authorization server
+automatically; dynamic client registration supports public clients (`none`) and
+confidential clients (`client_secret_post`). No external OAuth provider is needed.
+If a client requires manual setup, register it at
+`POST /api/cms/mcp/oauth/register` with `client_name`, `redirect_uris`, and
+`token_endpoint_auth_method`. Use the returned client ID and optional secret.
+Exact registered callback URLs are required; HTTPS and HTTP loopback callbacks
+are accepted. URL-based client metadata registration is not implemented.
+
+The browser opens the CMS login and then a consent screen. Approve any subset of
+the requested `posts:read`, `posts:write`, `posts:delete`, `pages:read`, and
+`pages:write` permissions. Read access includes drafts and reusable media. Write
+access includes publishing. New posts and pages default to
+unpublished. Deletion uses the official plugin's ID or JSON `where` filter.
+Obtain confirmation before deleting; filters can delete multiple posts.
+Payload collection access rules and validation still apply. Project and page content accepts
+plain text, with blank lines converted into rich-text paragraphs. Omit content
+when changing other page fields to preserve its existing formatting. Page deletion
+is not exposed through MCP.
+
+OAuth permissions are integrated through the official plugin's `overrideAuth`
+hook. Its native API keys also work: open **MCP → API Keys**, create your own key,
+enable API-key authentication, and select allowed collection operations. Send
+`Authorization: Bearer <key>` to the same MCP URL. Delete the key or turn off its
+operation permissions to revoke access. API keys and OAuth connections are
+managed independently. MCP API-key identities cannot mutate ordinary CMS REST
+collections directly; the plugin executes allowed operations as the key's owner.
+
+Each connection appears under **MCP → MCP connections** in `/cms`. Check
+**Revoked** and save, or delete the connection, to immediately reject its access
+and refresh tokens. You can only see and manage your own connections. Connections
+expire after 30 days; reconnect to approve a new one. Access tokens expire after
+one hour, and refresh tokens rotate on every use. Reusing a consumed refresh
+token revokes the entire connection, so clients must serialize refresh requests.
+
+OAuth uses authorization codes with mandatory S256 PKCE and requires the
+`resource` parameter (`https://your-site.example/api/cms/mcp`) on both authorization
+and token requests. Discovery is served at the root and at the path-specific
+`/.well-known/oauth-protected-resource/api/cms/mcp` and
+`/.well-known/oauth-authorization-server/api/cms/mcp/oauth` URLs. Tokens are bound
+to this MCP resource and act as the approving CMS user. Tokens are not CMS browser
+sessions and cannot authorize the ordinary CMS REST API.
+
+Opaque codes and refresh tokens are stored hashed in a private Postgres table;
+the admin panel stores connection metadata only. SQL consumption is atomic across
+instances, and the transport is stateless for serverless hosting. Registration is
+limited to 100 clients per hour across the deployment; expired credentials are
+pruned on subsequent registration. Add host-level rate limiting if needed for a
+high-traffic public deployment. This endpoint rejects cross-origin browser MCP
+requests; clients should connect from their server or desktop transport.
+
+References: [Payload MCP plugin](https://payloadcms.com/docs/plugins/mcp) and
+[MCP authorization specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization).
 
 ## Schema development
 

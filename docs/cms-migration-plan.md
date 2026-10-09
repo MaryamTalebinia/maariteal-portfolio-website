@@ -62,11 +62,22 @@ pnpm test
 pnpm build
 ```
 
-Apply both checked-in migrations in order:
+Apply all checked-in migrations in order:
 
 1. `20261009_082917_initial_payload`: creates the Payload schema.
 2. `20261009_091841_project_slugs`: adds unique project slugs and backfills
    existing Payload projects without changing their timestamps.
+3. `20261009_094037_mcp_oauth`: adds durable OAuth connection and credential
+   storage for MCP. MCP remains optional and needs `MCP_ENABLED=1` to activate.
+4. `20261009_094808_content_editing`: adds content indexes and database checks
+   for duplicate sibling and root page URLs. Resolve existing duplicate URLs
+   before retrying if the migration fails; do not discard page content.
+5. `20261009_095650_official_mcp`: adds the official MCP plugin's API-key
+   and permission schema. Keep native API-key access limited to the intended
+   content collections.
+6. `20261009_102915_project_rich_text`: converts existing project bodies to
+   Lexical paragraphs while preserving text and timestamps. Verify body text
+   parity after migration. Down migration returns plain text and loses formatting.
 
 The import dry run reports source project and image counts. The write run
 preserves project IDs, publication state, body, excerpt, cover URLs, YouTube

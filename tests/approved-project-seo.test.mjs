@@ -18,6 +18,7 @@ function record(f) { return { id: f.id, ...f.source, updated_at: new Date(f.sour
 function page(post) {
  const jsx = (type, props) => ({type, props})
  const deps = Object.fromEntries(['next/link','@/components/project-image-slider','@/components/header','@/components/youtube-embed','@/components/social-links','@/components/ui/button','lucide-react','@/lib/youtube','@/lib/image-alt'].map(k => [k, {}]))
+ deps['@payloadcms/richtext-lexical/react'] = { RichText: () => null }
  return load('../components/project-page.tsx', { ...deps, '@/lib/project-url': projectURLs, '@/lib/cms-projects': {}, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/navigation': { notFound() { throw Error('NOT_FOUND') } }, '@/lib/posts': { getPostBySlug: async () => post }, '@/lib/session': { getSession: async () => null }, '@/lib/cms': { cmsEnabled: () => false }, '@/lib/site-url': { getSiteUrl: () => 'https://maariteal.com' }, '@/lib/structured-data': schemas, '@/lib/image-alt': { resolveImageAlt: () => 'Existing image description' }, '@/lib/project-display-text': { projectDisplayText: s => s }, '@/lib/reviewed-project-seo': resolver })
 }
 test('six approved records have exact coherent metadata, schema and only three Concept labels; all bodies preserved', async () => {

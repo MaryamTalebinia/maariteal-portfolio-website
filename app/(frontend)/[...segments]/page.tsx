@@ -8,6 +8,7 @@ import { Header } from '@/components/header'
 import { SocialLinks } from '@/components/social-links'
 import { getCMSPage } from '@/lib/cms-pages'
 import { getSiteUrl } from '@/lib/site-url'
+import { textToRichText } from '@/lib/cms-content'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,7 +55,7 @@ export default async function ContentPage({ params }: Args) {
       </nav>
       <h1 className="mb-8 text-5xl font-light uppercase tracking-tight">{page.title}</h1>
       {page.excerpt && <p className="mb-10 text-xl leading-relaxed">{page.excerpt}</p>}
-      <RichText data={page.content} className="cms-content text-lg leading-relaxed" />
+      <RichText data={typeof page.content === 'string' ? textToRichText(page.content) : page.content} className="cms-content text-lg leading-relaxed" />
       <SocialLinks className="mt-20 border-t border-ink/16 pt-6" />
     </main>
   </div>

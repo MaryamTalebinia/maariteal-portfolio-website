@@ -1,6 +1,7 @@
 import { sql, initializeDatabase } from "./db"
 import { cmsEnabled } from "./cms"
 import { projectURL } from "./project-url"
+import type { CmsProject } from '@/payload-types'
 
 function requireLegacyCMS() {
   if (cmsEnabled()) throw new Error("Content is now managed in Payload at /cms")
@@ -12,6 +13,7 @@ export interface Post {
   title: string
   excerpt: string | null
   content: string
+  rich_content?: Exclude<CmsProject['content'], string>
   cover_image: string | null
   cover_alt?: string | null
   youtube_url?: string | null

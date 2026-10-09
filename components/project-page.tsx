@@ -17,6 +17,7 @@ import { getSiteUrl } from "@/lib/site-url"
 import { resolveImageAlt } from "@/lib/image-alt"
 import { projectDisplayText } from "@/lib/project-display-text"
 import { resolveReviewedProject } from "@/lib/reviewed-project-seo"
+import { RichText } from '@payloadcms/richtext-lexical/react'
 
 async function getVisiblePost(slug: string) {
   if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) notFound()
@@ -171,7 +172,9 @@ export default async function PostPage({
               )}
 
               <div className="mt-12 border-t border-ink/20 pt-8 text-base leading-relaxed text-ink/82 md:text-lg">
-                <div className="whitespace-pre-wrap text-pretty">{projectDisplayText(post.content)}</div>
+                {post.rich_content
+                  ? <RichText data={post.rich_content} className="cms-content text-pretty" />
+                  : <div className="whitespace-pre-wrap text-pretty">{projectDisplayText(post.content)}</div>}
               </div>
             </div>
 

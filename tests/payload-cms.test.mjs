@@ -10,13 +10,41 @@ function load(file, deps = {}, env = {}) {
   }).outputText
   const module = { exports: {} }
   vm.runInNewContext(output, { exports: module.exports, Date, process: { env, cwd: () => '/workspace' }, require(id) {
+    if (id === '@payloadcms/plugin-nested-docs') return { createBreadcrumbsField: () => ({ name: 'breadcrumbs', type: 'array', fields: [] }) }
     if (id in deps) return deps[id]
+    if (id === './cms-content' || id === '../lib/cms-content') return content
     throw new Error(`Unexpected dependency: ${id}`)
   } })
   return module.exports
 }
 
 const access = load('../collections/access.ts')
+const content = load('../lib/cms-content.ts')
+
+test('projects and pages share rich text, accept plain text and normalize body H1 without losing formatting', () => {
+  const deps = { './access': access, '../lib/project-url': projectURLs, './Projects': { seoFields: [] } }
+  for (const [file, name] of [['../collections/Projects.ts', 'Projects'], ['../collections/Pages.ts', 'Pages']]) {
+    const collection = load(file, deps)[name]
+    const field = collection.fields.find(field => field.type === 'tabs').tabs[0].fields.find(field => field.name === 'content')
+    assert.equal(field.type, 'richText')
+    const plain = 'First line\nSecond line\n\nSecond paragraph'
+    assert.equal(content.richTextToText(field.hooks.beforeValidate[0]({value: plain})), plain)
+    const rich = content.textToRichText('Bold heading')
+    Object.assign(rich.root.children[0], {type: 'heading', tag: 'h1'})
+    rich.root.children[0].children[0].format = 1
+    const saved = field.hooks.beforeValidate[0]({value: rich})
+    assert.equal(saved.root.children[0].tag, 'h2')
+    assert.equal(saved.root.children[0].children[0].format, 1)
+    assert.equal(rich.root.children[0].tag, 'h1', 'normalization leaves its input intact')
+    assert.equal(field.hooks.beforeValidate[0]({value: undefined}), undefined)
+  }
+  const rich = content.textToRichText('Formatted body')
+  rich.root.children[0].children[0].format = 1
+  const { projectToPost } = load('../lib/cms-projects.ts', {'./cms': {}})
+  const post = projectToPost({content: rich, createdAt: '2026-01-01', updatedAt: '2026-01-01'})
+  assert.equal(post.content, 'Formatted body')
+  assert.equal(post.rich_content, rich)
+})
 
 test('local image storage requires an explicit flag and remains disabled on Vercel', () => {
   const deps = { './access': access, 'node:path': { default: { resolve: (...parts) => parts.join('/') } } }
@@ -28,7 +56,8 @@ test('local image storage requires an explicit flag and remains disabled on Verc
 test('anonymous readers can only query published documents and cannot mutate content or users', () => {
   assert.equal(JSON.stringify(access.publishedOrAuthenticated({ req: {} })), '{"published":{"equals":true}}')
   assert.equal(access.authenticated({ req: {} }), false)
-  assert.equal(access.publishedOrAuthenticated({ req: { user: { id: 1 } } }), true)
+  assert.equal(access.publishedOrAuthenticated({ req: { user: { id: 1, collection: 'cms-users' } } }), true)
+  assert.equal(access.authenticated({ req: { user: { id: 1, collection: 'payload-mcp-api-keys' } } }), false)
   const { Users } = load('../collections/Users.ts', { './access': access })
   for (const operation of ['read', 'create', 'update', 'delete']) {
     assert.equal(Users.access[operation]({ req: {} }), false)
@@ -105,7 +134,7 @@ test('hierarchy rejects cycles, duplicate siblings and reserved roots but permit
     { id: 2, slug: 'illustration', parent: 1 },
     { id: 3, slug: 'about' },
   ]
-  const { Pages } = load('../collections/Pages.ts', { './access': access, './Projects': { seoFields: [] } })
+  const { Pages } = load('../collections/Pages.ts', { './access': access, './Projects': { seoFields: [] }, '../lib/project-url': projectURLs, '../lib/cms-content': content })
   const hook = Pages.hooks.beforeValidate[0]
   const req = { payload: mockPayload(docs) }
   await assert.rejects(hook({ data: { parent: 2, slug: 'services' }, originalDoc: docs[0], req }), /ancestor/)
@@ -158,7 +187,7 @@ test('project slugs stay stable and avoid project, page and reserved route colli
   for (const slug of ['cms', 'about', 'sunset-hues']) {
     await assert.rejects(hook({ data: { title: 'Title', slug }, req }), /reserved or already used/)
   }
-  const { Pages } = load('../collections/Pages.ts', { './access': access, './Projects': { seoFields: [] } })
+  const { Pages } = load('../collections/Pages.ts', { './access': access, './Projects': { seoFields: [] }, '../lib/project-url': projectURLs, '../lib/cms-content': content })
   await assert.rejects(Pages.hooks.beforeValidate[0]({ data: { slug: 'sunset-hues' }, req }), /already used by a project/)
 })
 
@@ -176,4 +205,22 @@ test('slug lookup only returns published projects and retains the slug in the ad
   assert.equal((await getCMSProjectBySlug('sunset-hues')).slug, 'sunset-hues')
   assert.equal(await getCMSProjectBySlug('draft'), null)
   assert.equal(await getCMSProjectBySlug('missing'), null)
+})
+
+test('pages generate available slugs, keep URLs stable on title edits, and accept text content', async () => {
+  const docs = [{ id: 1, title: 'About', slug: 'about' }, { id: 2, slug: 'about-2' }]
+  const { Pages } = load('../collections/Pages.ts', { './access': access, './Projects': { seoFields: [] }, '../lib/project-url': projectURLs, '../lib/cms-content': content })
+  const hook = Pages.hooks.beforeValidate[0]
+  const req = { payload: mockPayload(docs) }
+  assert.equal((await hook({ data: { title: 'About' }, req })).slug, 'about-3')
+  assert.equal((await hook({ data: { title: 'New title' }, originalDoc: docs[0], req })).slug, 'about')
+  assert.equal((await hook({ data: { title: 'CMS' }, req })).slug, 'cms-2')
+  assert.equal((await hook({ data: { title: 'About', parent: 1 }, req })).slug, 'about')
+  const field = Pages.fields.find(field => field.type === 'tabs').tabs[0].fields.find(field => field.name === 'content')
+  const rich = field.hooks.beforeValidate[0]({ value: 'First line\nSecond line\n\nSecond paragraph' })
+  assert.equal(rich.root.children.length, 2)
+  assert.equal(rich.root.children[0].children[1].type, 'linebreak')
+  assert.equal(JSON.stringify(field.hooks.beforeValidate[0]({ value: rich })), JSON.stringify(rich), 'existing rich text formatting remains intact')
+  const schema = field.typescriptSchema[0]({jsonSchema: {type: 'object'}})
+  assert.equal(schema.oneOf[1].type, 'string', 'MCP schema advertises plain-text input')
 })

@@ -64,6 +64,7 @@ export type SupportedTimezones =
 export interface Config {
   auth: {
     'cms-users': CmsUserAuthOperations;
+    'payload-mcp-api-keys': PayloadMcpApiKeyAuthOperations;
   };
   blocks: {};
   collections: {
@@ -71,6 +72,8 @@ export interface Config {
     'cms-media': CmsMedia;
     'cms-projects': CmsProject;
     pages: Page;
+    'mcp-connections': McpConnection;
+    'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -82,6 +85,8 @@ export interface Config {
     'cms-media': CmsMediaSelect<false> | CmsMediaSelect<true>;
     'cms-projects': CmsProjectsSelect<false> | CmsProjectsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    'mcp-connections': McpConnectionsSelect<false> | McpConnectionsSelect<true>;
+    'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -97,13 +102,31 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: CmsUser;
+  user: CmsUser | PayloadMcpApiKey;
   jobs: {
     tasks: unknown;
     workflows: unknown;
   };
 }
 export interface CmsUserAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface PayloadMcpApiKeyAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -149,6 +172,8 @@ export interface CmsUser {
   collection: 'cms-users';
 }
 /**
+ * Reusable images for project covers and galleries. Describe each image so editors and tools can find it.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cms-media".
  */
@@ -170,6 +195,8 @@ export interface CmsMedia {
   focalY?: number | null;
 }
 /**
+ * Portfolio projects. Save as a draft while preparing content; publish when ready.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cms-projects".
  */
@@ -177,36 +204,73 @@ export interface CmsProject {
   id: number;
   title: string;
   /**
-   * Public URL, e.g. sunset-hues becomes /sunset-hues. Generated from the title when left blank. Changing it changes the public URL.
+   * Changing this changes the project link.
    */
   slug: string;
-  excerpt?: string | null;
-  content: string;
   /**
-   * Homepage thumbnail. For video projects, use a custom image or leave blank to use a gallery image or the YouTube thumbnail.
+   * Leave off to save as a draft.
+   */
+  published?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  display_order: number;
+  content:
+    | {
+        root: {
+          type: string;
+          children: {
+            type: any;
+            version: number;
+            [k: string]: unknown;
+          }[];
+          direction: ('ltr' | 'rtl') | null;
+          format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+          indent: number;
+          version: number;
+        };
+        [k: string]: unknown;
+      }
+    | string;
+  /**
+   * Optional. Also used as the default search description.
+   */
+  excerpt?: string | null;
+  /**
+   * Optional. Uses your first gallery image or YouTube thumbnail when left empty.
    */
   cover?: (number | null) | CmsMedia;
   /**
-   * Used when no cover upload is selected.
+   * Used when no uploaded thumbnail is selected.
    */
   cover_image?: string | null;
   /**
-   * Video projects automatically show a centered play icon on their homepage thumbnail.
+   * Optional. Adds a play icon to the thumbnail automatically.
    */
   youtube_url?: string | null;
-  published?: boolean | null;
-  display_order: number;
+  /**
+   * Add images, then drag them into the order you want.
+   */
   images?:
     | {
         image?: (number | null) | CmsMedia;
         image_url?: string | null;
+        /**
+         * Optional override. Uploaded images already have a description in the media library.
+         */
         alt_text?: string | null;
         id?: string | null;
       }[]
     | null;
   meta_title?: string | null;
   meta_description?: string | null;
+  /**
+   * Optional. Separate keywords with commas.
+   */
   meta_keywords?: string | null;
+  /**
+   * Use en for English.
+   */
   seo_language?: string | null;
   legacyCreatedAt?: string | null;
   legacyUpdatedAt?: string | null;
@@ -214,6 +278,8 @@ export interface CmsProject {
   createdAt: string;
 }
 /**
+ * Website pages and subpages. Choose a parent to place a page inside another page.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
@@ -221,31 +287,17 @@ export interface Page {
   id: number;
   title: string;
   /**
-   * One URL segment, e.g. illustration. Choose a parent for a subpage.
+   * Changing this changes the page and its subpage links.
    */
   slug: string;
-  excerpt?: string | null;
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  published?: boolean | null;
-  meta_title?: string | null;
-  meta_description?: string | null;
-  meta_keywords?: string | null;
-  seo_language?: string | null;
+  /**
+   * Optional. Choose a parent to make this a subpage.
+   */
   parent?: (number | null) | Page;
+  /**
+   * Subpages also need a visible parent.
+   */
+  published?: boolean | null;
   breadcrumbs?:
     | {
         doc?: (number | null) | Page;
@@ -254,8 +306,122 @@ export interface Page {
         id?: string | null;
       }[]
     | null;
+  content:
+    | {
+        root: {
+          type: string;
+          children: {
+            type: any;
+            version: number;
+            [k: string]: unknown;
+          }[];
+          direction: ('ltr' | 'rtl') | null;
+          format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+          indent: number;
+          version: number;
+        };
+        [k: string]: unknown;
+      }
+    | string;
+  /**
+   * Optional. Also used as the default search description.
+   */
+  excerpt?: string | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  /**
+   * Optional. Separate keywords with commas.
+   */
+  meta_keywords?: string | null;
+  /**
+   * Use en for English.
+   */
+  seo_language?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * OAuth connections approved by you. Check Revoked and save to immediately disconnect a client.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-connections".
+ */
+export interface McpConnection {
+  id: number;
+  name: string;
+  user: number | CmsUser;
+  clientId: string;
+  scope: string;
+  expiresAt: string;
+  revoked?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * API keys control which collections, resources, tools, and prompts MCP clients can access
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys".
+ */
+export interface PayloadMcpApiKey {
+  id: number;
+  /**
+   * The user that the API key is associated with.
+   */
+  user: number | CmsUser;
+  /**
+   * A useful label for the API key.
+   */
+  label?: string | null;
+  /**
+   * The purpose of the API key.
+   */
+  description?: string | null;
+  cmsProjects?: {
+    /**
+     * Allow clients to find cms-projects.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create cms-projects.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update cms-projects.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete cms-projects.
+     */
+    delete?: boolean | null;
+  };
+  pages?: {
+    /**
+     * Allow clients to find pages.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create pages.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update pages.
+     */
+    update?: boolean | null;
+  };
+  cmsMedia?: {
+    /**
+     * Allow clients to find cms-media.
+     */
+    find?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  collection: 'payload-mcp-api-keys';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -296,12 +462,25 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pages';
         value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'mcp-connections';
+        value: number | McpConnection;
+      } | null)
+    | ({
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'cms-users';
-    value: number | CmsUser;
-  };
+  user:
+    | {
+        relationTo: 'cms-users';
+        value: number | CmsUser;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -311,10 +490,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: number;
-  user: {
-    relationTo: 'cms-users';
-    value: number | CmsUser;
-  };
+  user:
+    | {
+        relationTo: 'cms-users';
+        value: number | CmsUser;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   key?: string | null;
   value?:
     | {
@@ -390,13 +574,13 @@ export interface CmsMediaSelect<T extends boolean = true> {
 export interface CmsProjectsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
-  excerpt?: T;
+  published?: T;
+  display_order?: T;
   content?: T;
+  excerpt?: T;
   cover?: T;
   cover_image?: T;
   youtube_url?: T;
-  published?: T;
-  display_order?: T;
   images?:
     | T
     | {
@@ -421,14 +605,8 @@ export interface CmsProjectsSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
-  excerpt?: T;
-  content?: T;
-  published?: T;
-  meta_title?: T;
-  meta_description?: T;
-  meta_keywords?: T;
-  seo_language?: T;
   parent?: T;
+  published?: T;
   breadcrumbs?:
     | T
     | {
@@ -437,8 +615,63 @@ export interface PagesSelect<T extends boolean = true> {
         label?: T;
         id?: T;
       };
+  content?: T;
+  excerpt?: T;
+  meta_title?: T;
+  meta_description?: T;
+  meta_keywords?: T;
+  seo_language?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-connections_select".
+ */
+export interface McpConnectionsSelect<T extends boolean = true> {
+  name?: T;
+  user?: T;
+  clientId?: T;
+  scope?: T;
+  expiresAt?: T;
+  revoked?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys_select".
+ */
+export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
+  user?: T;
+  label?: T;
+  description?: T;
+  cmsProjects?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  pages?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  cmsMedia?:
+    | T
+    | {
+        find?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

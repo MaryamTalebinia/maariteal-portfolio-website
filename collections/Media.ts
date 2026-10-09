@@ -5,6 +5,7 @@ import { authenticated } from './access'
 export const Media: CollectionConfig = {
   slug: 'cms-media',
   labels: { singular: 'Image', plural: 'Images' },
+  admin: { group: 'Content', useAsTitle: 'alt', defaultColumns: ['filename', 'alt', 'updatedAt'], description: 'Reusable images for project covers and galleries. Describe each image so editors and tools can find it.' },
   access: { read: () => true, create: authenticated, update: authenticated, delete: authenticated },
   upload: {
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'],

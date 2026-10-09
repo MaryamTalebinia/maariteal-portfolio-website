@@ -1,6 +1,7 @@
 import type { CmsProject, CmsMedia } from '@/payload-types'
 import type { Post, PostImage } from './posts'
 import { getCMS } from './cms'
+import { richTextToText } from './cms-content'
 
 function mediaURL(media: number | CmsMedia | null | undefined) {
   return media && typeof media === 'object' ? media.url : null
@@ -13,7 +14,8 @@ export function projectToPost(project: CmsProject): Post & { images: PostImage[]
     slug: project.slug,
     title: project.title,
     excerpt: project.excerpt || null,
-    content: project.content,
+    content: richTextToText(project.content),
+    rich_content: typeof project.content === 'object' ? project.content : undefined,
     cover_image: mediaURL(project.cover) || project.cover_image || null,
     cover_alt: typeof project.cover === 'object' ? project.cover?.alt : null,
     youtube_url: project.youtube_url,
