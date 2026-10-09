@@ -1,4 +1,6 @@
 "use client"
+import { projectURL } from "@/lib/project-url"
+
 
 import { useState, useEffect, useRef, useMemo } from "react"
 import Link from "next/link"
@@ -15,6 +17,7 @@ interface PostImage {
 
 interface Post {
   id: number
+  slug?: string | null
   title: string
   excerpt: string | null
   cover_image: string | null
@@ -63,7 +66,7 @@ export function PostCardSlider({ post }: PostCardSliderProps) {
 
   return (
     <Link
-      href={`/posts/${post.id}`}
+      href={projectURL(post)}
       className="group block rounded-[1.7rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}

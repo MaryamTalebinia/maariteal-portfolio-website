@@ -91,7 +91,7 @@ export async function updatePostAction(prevState: any, formData: FormData) {
 
     revalidatePath("/admin/dashboard")
     revalidatePath("/")
-    revalidatePath(`/posts/${id}`)
+    revalidatePath("/", "layout")
   } catch (error) {
     console.error("[v0] Update post error:", error)
     return { message: "Failed to update post" }

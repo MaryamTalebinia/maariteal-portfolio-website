@@ -27,7 +27,7 @@ test('preview card matches editorial paper and approved roles with bundled proje
 
 const title = 'Maariteal | Art Director, AI Designer & Brand Designer'
 const description = 'Independent art director, AI designer, and brand designer creating distinctive visual identities, campaign imagery, and brand worlds.'
-const source = readFileSync(new URL('../app/layout.tsx', import.meta.url), 'utf8')
+const source = readFileSync(new URL('../app/(frontend)/layout.tsx', import.meta.url), 'utf8')
 const ast = ts.createSourceFile('layout.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
 const declaration = ast.statements.flatMap(s => ts.isVariableStatement(s) ? [...s.declarationList.declarations] : []).find(d => d.name.getText(ast) === 'metadata')
 const metadata = vm.runInNewContext(`(${declaration.initializer.getText(ast)})`, { URL, SITE_URL: 'https://maariteal.com', process: { env: {} } })

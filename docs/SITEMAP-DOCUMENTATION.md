@@ -17,7 +17,7 @@ The sitemap is automatically served at: `https://yourdomain.com/sitemap.xml`
 
 ### 2. Post Entries
 Each post in the sitemap includes:
-- **URL**: Direct link to the post (`/posts/{id}`)
+- **URL**: Direct link to the post (`/{slug}`)
 - **Last Modified**: Uses `updated_at` timestamp from database
 - **Change Frequency**: Set to "weekly" for blog posts
 - **Priority**: Set to 0.8 for content pages
@@ -163,8 +163,8 @@ Already supported via `seo_language` field:
 \`\`\`typescript
 alternates: {
   languages: {
-    'en': `${baseUrl}/posts/${post.id}`,
-    'es': `${baseUrl}/es/posts/${post.id}`,
+    'en': `${baseUrl}/${post.slug}`,
+    'es': `${baseUrl}/es/${post.slug}`,
   }
 }
 \`\`\`

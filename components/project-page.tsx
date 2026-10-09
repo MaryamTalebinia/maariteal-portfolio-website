@@ -1,7 +1,9 @@
+import { projectURL } from '@/lib/project-url'
 import { notFound } from 'next/navigation'
 import Link from "next/link"
-import { getPostById } from "@/lib/posts"
+import { getPostBySlug } from "@/lib/posts"
 import { getSession } from "@/lib/session"
+import { cmsEnabled, getCMSUser } from "@/lib/cms"
 import { ProjectImageSlider } from "@/components/project-image-slider"
 import { Header } from "@/components/header"
 import { YouTubeEmbed } from "@/components/youtube-embed"
@@ -16,11 +18,10 @@ import { resolveImageAlt } from "@/lib/image-alt"
 import { projectDisplayText } from "@/lib/project-display-text"
 import { resolveReviewedProject } from "@/lib/reviewed-project-seo"
 
-async function getVisiblePost(id: string) {
-  // Reject partial parseInt matches and aliases instead of serving duplicate pages.
-  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) notFound()
-  const post = await getPostById(Number(id))
-  if (!post || (!post.published && !(await getSession()))) notFound()
+async function getVisiblePost(slug: string) {
+  if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) notFound()
+  const post = await getPostBySlug(slug)
+  if (!post || !post.published) notFound()
   return resolveReviewedProject(post)
 }
 
@@ -35,10 +36,10 @@ function formatDate(date: Date) {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>
+  params: Promise<{ slug: string }>
 }): Promise<Metadata> {
-  const { id } = await params
-  const post = await getVisiblePost(id)
+  const { slug } = await params
+  const post = await getVisiblePost(slug)
 
   const SITE_URL = getSiteUrl()
 
@@ -51,7 +52,7 @@ export async function generateMetadata({
     openGraph: {
       type: "article",
       locale: post.seo_language || "en_US",
-      url: `${SITE_URL}/posts/${post.id}`,
+      url: `${SITE_URL}${projectURL(post)}`,
       title: post.meta_title || post.title,
       description: post.meta_description || post.excerpt || undefined,
       images: post.cover_image
@@ -74,10 +75,10 @@ export async function generateMetadata({
       creator: "@maritfuckinteal",
     },
     alternates: {
-      canonical: `${SITE_URL}/posts/${post.id}`,
+      canonical: `${SITE_URL}${projectURL(post)}`,
       languages: post.seo_language
         ? {
-            [post.seo_language]: `${SITE_URL}/posts/${post.id}`,
+            [post.seo_language]: `${SITE_URL}${projectURL(post)}`,
           }
         : undefined,
     },
@@ -87,11 +88,11 @@ export async function generateMetadata({
 export default async function PostPage({
   params,
 }: {
-  params: Promise<{ id: string }>
+  params: Promise<{ slug: string }>
 }) {
-  const { id } = await params
-  const post = await getVisiblePost(id)
-  const session = await getSession()
+  const { slug } = await params
+  const post = await getVisiblePost(slug)
+  const session = cmsEnabled() ? await getCMSUser() : await getSession()
 
   if (!post) {
     notFound()
@@ -119,8 +120,8 @@ export default async function PostPage({
         <Header />
 
         {session && (
-          <div className="fixed top-6 right-6 z-30">
-            <Link href={`/admin/dashboard/edit/${post.id}`}>
+          <div className="fixed top-16 right-6 z-30">
+            <Link href={cmsEnabled() ? `/cms/collections/cms-projects/${post.id}` : `/admin/dashboard/edit/${post.id}`}>
               <Button size="sm" className="shadow-lg" aria-label="Edit post">
                 <Edit className="w-4 h-4 mr-2" aria-hidden="true" />
                 Edit

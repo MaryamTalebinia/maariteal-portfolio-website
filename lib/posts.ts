@@ -1,11 +1,19 @@
 import { sql, initializeDatabase } from "./db"
+import { cmsEnabled } from "./cms"
+import { projectURL } from "./project-url"
+
+function requireLegacyCMS() {
+  if (cmsEnabled()) throw new Error("Content is now managed in Payload at /cms")
+}
 
 export interface Post {
   id: number
+  slug?: string | null
   title: string
   excerpt: string | null
   content: string
   cover_image: string | null
+  cover_alt?: string | null
   youtube_url?: string | null
   published: boolean
   display_order: number
@@ -27,6 +35,8 @@ export interface PostImage {
 }
 
 export async function getAllPosts(): Promise<(Post & { images: PostImage[] })[]> {
+  if (cmsEnabled()) return (await import("./cms-projects")).getCMSProjects()
+  requireLegacyCMS()
   await initializeDatabase()
   const posts = await sql`
     SELECT * FROM posts 
@@ -53,6 +63,7 @@ export async function getAllPosts(): Promise<(Post & { images: PostImage[] })[]>
 }
 
 export async function getAllPostsForAdmin(): Promise<(Post & { images: PostImage[] })[]> {
+  requireLegacyCMS()
   await initializeDatabase()
   const posts = await sql`
     SELECT * FROM posts 
@@ -76,7 +87,15 @@ export async function getAllPostsForAdmin(): Promise<(Post & { images: PostImage
   return postsWithImages
 }
 
+export async function getPostBySlug(slug: string): Promise<(Post & { images: PostImage[] }) | null> {
+  if (cmsEnabled()) return (await import("./cms-projects")).getCMSProjectBySlug(slug)
+  const posts = await getAllPosts()
+  return posts.find(post => projectURL(post) === `/${slug}`) || null
+}
+
 export async function getPostById(id: number): Promise<(Post & { images: PostImage[] }) | null> {
+  if (cmsEnabled()) return (await import("./cms-projects")).getCMSProject(id)
+  requireLegacyCMS()
   await initializeDatabase()
   const posts = await sql`
     SELECT * FROM posts 
@@ -111,6 +130,7 @@ export async function createPost(data: {
   meta_keywords?: string | null
   seo_language?: string
 }): Promise<number> {
+  requireLegacyCMS()
   await initializeDatabase()
 
   const maxOrderResult = await sql`
@@ -155,6 +175,7 @@ export async function updatePost(
     seo_language?: string
   },
 ): Promise<void> {
+  requireLegacyCMS()
   await initializeDatabase()
 
   await sql`
@@ -187,11 +208,13 @@ export async function updatePost(
 }
 
 export async function deletePost(id: number): Promise<void> {
+  requireLegacyCMS()
   await initializeDatabase()
   await sql`DELETE FROM posts WHERE id = ${id}`
 }
 
 export async function isImageInUse(imageUrl: string): Promise<boolean> {
+  requireLegacyCMS()
   await initializeDatabase()
 
   // Check if image is used as cover image
@@ -212,6 +235,7 @@ export async function isImageInUse(imageUrl: string): Promise<boolean> {
 }
 
 export async function getAllImagesInUse(): Promise<string[]> {
+  requireLegacyCMS()
   await initializeDatabase()
 
   const coverImages = await sql`
@@ -232,6 +256,7 @@ export async function getAllImagesInUse(): Promise<string[]> {
 }
 
 export async function updatePostOrder(postId: number, newOrder: number): Promise<void> {
+  requireLegacyCMS()
   await initializeDatabase()
   await sql`
     UPDATE posts 
@@ -241,6 +266,7 @@ export async function updatePostOrder(postId: number, newOrder: number): Promise
 }
 
 export async function batchUpdatePostOrder(postIds: number[]): Promise<void> {
+  requireLegacyCMS()
   await initializeDatabase()
 
   console.log("[v0] Updating post order in database, total posts:", postIds.length)
@@ -258,6 +284,7 @@ export async function batchUpdatePostOrder(postIds: number[]): Promise<void> {
 }
 
 export async function searchPosts(query: string): Promise<(Post & { images: PostImage[] })[]> {
+  requireLegacyCMS()
   await initializeDatabase()
   const searchTerm = `%${query}%`
 
@@ -287,6 +314,7 @@ export async function searchPosts(query: string): Promise<(Post & { images: Post
 }
 
 export async function duplicatePost(id: number): Promise<(Post & { images: PostImage[] }) | null> {
+  requireLegacyCMS()
   await initializeDatabase()
 
   const originalPost = await getPostById(id)

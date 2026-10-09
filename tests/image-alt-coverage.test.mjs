@@ -18,6 +18,6 @@ test('every inventoried published artwork has a reviewed URL-bound description',
   assert.equal(urls.size, coverage.counts.unique_image_urls)
 })
 test('project page supplies URL descriptions to the gallery', () => {
-  const source = readFileSync(new URL('../app/posts/[id]/page.tsx', import.meta.url), 'utf8')
+  const source = readFileSync(new URL('../components/project-page.tsx', import.meta.url), 'utf8')
   assert.match(source, /imageAlts=\{Object.fromEntries\(allImageUrls.map\(src => \[src, resolveImageAlt\(post, src\)\]\)\)\}/)
 })

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers"
-import { SignJWT, jwtVerify } from "jose"
+import { SignJWT, jwtVerify, type JWTPayload } from "jose"
 
-const SECRET_KEY = (() => {
+const getSecretKey = () => {
   const secret = process.env.JWT_SECRET
   if (!secret || secret === "your-secret-key-change-in-production") {
     throw new Error(
@@ -10,15 +10,16 @@ const SECRET_KEY = (() => {
     )
   }
   return new TextEncoder().encode(secret)
-})()
+}
 
-export interface SessionData {
+export interface SessionData extends JWTPayload {
   adminId: number
   username: string
 }
 
 export async function createSession(data: SessionData) {
-  const token = await new SignJWT(data).setProtectedHeader({ alg: "HS256" }).setExpirationTime("7d").sign(SECRET_KEY)
+  if (process.env.CMS_ENABLED === '1') throw new Error('Sign in using Payload at /cms.')
+  const token = await new SignJWT(data).setProtectedHeader({ alg: "HS256" }).setExpirationTime("7d").sign(getSecretKey())
 
   const cookieStore = await cookies()
   cookieStore.set("session", token, {
@@ -31,13 +32,14 @@ export async function createSession(data: SessionData) {
 }
 
 export async function getSession(): Promise<SessionData | null> {
+  if (process.env.CMS_ENABLED === "1") return null
   const cookieStore = await cookies()
   const token = cookieStore.get("session")?.value
 
   if (!token) return null
 
   try {
-    const { payload } = await jwtVerify(token, SECRET_KEY)
+    const { payload } = await jwtVerify(token, getSecretKey())
     return payload as SessionData
   } catch {
     return null

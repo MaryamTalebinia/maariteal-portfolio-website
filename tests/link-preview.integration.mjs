@@ -40,10 +40,19 @@ test('actual generated route returns a 1200x630 PNG', async () => {
 })
 
 test('project-specific social cards retain their own cover instead of homepage image', async () => {
-  const meta = await tags('/posts/1')
+  const meta = await tags(process.env.PROJECT_PATH || '/dorsa-1')
   const cover = 'https://picsum.photos/seed/maariteal-fashion-01/900/1200'
   assert.equal(meta['og:image'], cover)
   assert.equal(meta['twitter:image'], cover)
   assert.equal(meta['og:title'], 'DORSA')
   assert.equal(meta['twitter:title'], 'DORSA')
+})
+
+
+test('removed numbered project routes return 404 without redirecting', async () => {
+  for (const path of ['/posts/1', '/posts/7', '/www.maariteal.com/posts/1']) {
+    const response = await fetch(new URL(path, base), { redirect: 'manual' })
+    assert.equal(response.status, 404)
+    assert.equal(response.headers.get('location'), null)
+  }
 })
