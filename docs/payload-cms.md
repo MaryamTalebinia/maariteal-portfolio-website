@@ -1,5 +1,8 @@
 # Payload CMS setup
 
+For the production migration sequence, validation gates, and rollback steps,
+see the [CMS migration plan](cms-migration-plan.md).
+
 Payload runs in the Next.js application at `/cms`, with its REST API at
 `/api/cms`. Projects use editable slugs at `/<slug>`. The `/posts/*` routes have been removed and return 404. Pages can select
 a parent page and appear at `/parent/child`, with breadcrumbs. Unpublished
@@ -79,8 +82,10 @@ After cutover, `/admin` redirects to `/cms`, old sessions no longer authorize
 the legacy content/upload APIs, and the public site reads Payload exclusively.
 Legacy AI content/SEO generation tools are not part of the Payload editor; SEO
 fields remain editable manually. Keep the old database for rollback. Setting
-`CMS_ENABLED=0` returns the site to the original content source and admin,
-but edits made only in Payload will not appear in the old database.
+`CMS_ENABLED=0` returns the homepage data and admin to the original source,
+but does not restore the removed `/posts/*` routes. A complete rollback uses
+the previous working deployment. Edits made only in Payload will not appear
+in the old database.
 
 ## Content editing
 
