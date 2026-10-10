@@ -3,6 +3,15 @@ import { getPayload } from 'payload'
 import { sql as pgSQL } from '@payloadcms/db-postgres'
 import config from '../payload.config'
 
+// Legacy timestamps have no time zone. Treat their stored clock time as UTC,
+// regardless of the machine's local time zone used by the Neon Date parser.
+function legacyTimestamp(value: Date): string {
+  return new Date(Date.UTC(
+    value.getFullYear(), value.getMonth(), value.getDate(),
+    value.getHours(), value.getMinutes(), value.getSeconds(), value.getMilliseconds(),
+  )).toISOString()
+}
+
 // Read-only source connection; the old CMS tables and Blob URLs stay intact.
 async function main() {
   const sourceURL = process.env.DATABASE_URL || process.env.POSTGRES_URL
@@ -33,8 +42,8 @@ async function main() {
           published: Boolean(post.published), display_order: post.display_order ?? 0,
           meta_title: post.meta_title, meta_description: post.meta_description,
           meta_keywords: post.meta_keywords, seo_language: post.seo_language || 'en',
-          legacyCreatedAt: new Date(post.created_at).toISOString(),
-          legacyUpdatedAt: new Date(post.updated_at).toISOString(),
+          legacyCreatedAt: legacyTimestamp(post.created_at),
+          legacyUpdatedAt: legacyTimestamp(post.updated_at),
           images: images.filter(image => image.post_id === post.id).map(image => ({ image_url: image.image_url, alt_text: image.alt_text })),
         },
       })
@@ -52,4 +61,4 @@ async function main() {
   }
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1 })
+main().then(() => process.exit(0)).catch(error => { console.error(error); process.exit(1) })

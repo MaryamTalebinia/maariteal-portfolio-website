@@ -4,10 +4,10 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`ALTER TABLE "cms_projects" ADD COLUMN "slug" varchar;`)
   // Backfill previously imported projects without changing their content or timestamps.
-  const pages = await payload.find({ collection: 'pages', depth: 0, pagination: false, req,
-    where: { parent: { exists: false } },
-  })
-  const used = new Set([...reservedProjectSlugs, ...pages.docs.map(page => page.slug)])
+  // The current Pages model includes columns added by later migrations, so query
+  // only the columns available at this point in the migration sequence.
+  const pages = await db.execute(sql`SELECT "slug" FROM "pages" WHERE "parent_id" IS NULL;`)
+  const used = new Set([...reservedProjectSlugs, ...pages.rows.map(page => String(page.slug))])
   const projects = await db.execute(sql`SELECT id, title FROM "cms_projects" ORDER BY id;`)
   for (const project of projects.rows) {
     const base = slugFromTitle(String(project.title))
