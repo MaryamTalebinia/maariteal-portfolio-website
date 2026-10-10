@@ -15,7 +15,7 @@ export const officialMCPOptions: MCPPluginConfig = {
   mcp: {
     handlerOptions: { basePath: '/api/cms', disableSse: true },
     serverOptions: { serverInfo: { name: 'Payload MCP Server', version: '3.90.2' }, instructions: 'Projects are portfolio posts. Inspect tool schemas before editing. New entries default to unpublished. Use uploadMedia to add images, then reuse the returned media ID in project covers or galleries. Obtain explicit user confirmation before deleting posts; deletion filters may affect multiple entries.' },
-    tools: [{ name: 'uploadMedia', description: 'Upload a JPEG, PNG, WebP, GIF, or AVIF image (up to 3 MiB) to the CMS media library. Pass image bytes as base64 and an accessibility description. Returns a media ID and URL for project covers and galleries. Does not attach the image to a project automatically.', parameters: uploadMediaParameters, handler: uploadMedia }],
+    tools: [{ name: 'uploadMedia', description: 'Upload a JPEG, PNG, WebP, GIF, or AVIF image to the CMS media library. Pass either a ChatGPT file attachment (up to 10 MiB) or base64 image bytes (up to 3 MiB), plus an accessibility description. Returns a media ID and URL for project covers and galleries. Does not attach the image to a project automatically.', parameters: uploadMediaParameters, handler: uploadMedia }],
   },
   // The plugin adds a stored checkbox for every custom tool. This tool uses the
   // existing project/page write grants instead, so it needs no new DB column.

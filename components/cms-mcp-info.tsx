@@ -27,7 +27,7 @@ export function CMSMCPInfo() {
             <li>When the browser opens, sign in to the CMS and choose the project and page permissions to allow.</li>
             <li>Select Allow access, then return to your client to manage content.</li>
           </ol>
-          <p>Read access includes drafts and reusable images. Project or page edit access also enables image uploads through the <code>uploadMedia</code> MCP tool. It accepts JPEG, PNG, WebP, GIF, and AVIF images up to 3 MiB as base64, and returns a media ID for project covers and galleries. Edit access includes publishing. Delete access permanently removes projects. New content starts as a draft.</p>
+          <p>Read access includes drafts and reusable images. Project or page edit access also enables image uploads through the <code>uploadMedia</code> MCP tool. It accepts ChatGPT image attachments up to 10 MiB or base64 images up to 3 MiB, and returns a media ID for project covers and galleries. Edit access includes publishing. Delete access permanently removes projects. New content starts as a draft.</p>
           <p>Connections expire after 30 days. Reconnect to renew access or add permissions, including page access.</p>
           <h3>Admin URLs</h3>
           <ul>

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { uploadMedia } from '../lib/mcp/upload-media.ts'
+import { downloadAttachedImage, isPublicIPv4 } from '../lib/mcp/file-download.ts'
 
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg=='
 
@@ -29,4 +30,13 @@ test('uploadMedia rejects malformed, oversized, unsupported, and unauthenticated
   await assert.rejects(uploadMedia({ ...args, base64: Buffer.alloc(3 * 1024 * 1024 + 1).toString('base64') }, req), /3 MiB/)
   await assert.rejects(uploadMedia({ ...args, base64: Buffer.from('<svg></svg>').toString('base64') }, req), /valid JPEG/)
   await assert.rejects(uploadMedia(args, { ...req, user: null }), /CMS sign-in/)
+  await assert.rejects(uploadMedia({ ...args, file: { download_url: 'https://127.0.0.1/image.png', file_id: 'file_1' } }, req), /exactly one/)
+  await assert.rejects(downloadAttachedImage('https://127.0.0.1/image.png'), /public HTTPS/)
+})
+
+test('attached file downloads reject private IPv4 ranges', () => {
+  for (const address of ['127.0.0.1', '10.0.0.1', '169.254.169.254', '172.16.0.1', '192.168.1.1', '100.64.0.1', '198.18.0.1']) {
+    assert.equal(isPublicIPv4(address), false, address)
+  }
+  assert.equal(isPublicIPv4('1.1.1.1'), true)
 })

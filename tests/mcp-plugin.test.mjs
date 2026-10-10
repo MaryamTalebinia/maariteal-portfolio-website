@@ -101,3 +101,24 @@ test('MCP requests delegate to Payload REST; unauthorized responses retain OAuth
   assert.equal((await handleMCP(new Request(request.url, { method: 'POST', headers: { origin: 'https://evil.example' } }))).status, 403)
   assert.equal((await handleMCP(new Request(request.url, { method: 'DELETE' }))).status, 405)
 })
+
+test('MCP tool listing marks uploadMedia as accepting ChatGPT file attachments', async () => {
+  const listing = { jsonrpc: '2.0', id: 1, result: { tools: [
+    { name: 'uploadMedia', inputSchema: { type: 'object' } },
+    { name: 'listProjects', inputSchema: { type: 'object' } },
+  ] } }
+  const { handleMCP } = load('../lib/mcp/server.ts', {
+    '@payload-config': {},
+    '@payloadcms/next/routes': {
+      REST_GET: () => async () => Response.json({}),
+      REST_POST: () => async () => new Response(`event: message\ndata: ${JSON.stringify(listing)}\n\n`, { headers: { 'content-type': 'text/event-stream' } }),
+    },
+    './oauth': { mcpEnabled: () => true, mcpUnauthorized: () => new Response(null, { status: 401 }), oauthJSON: (data, status) => Response.json(data, { status }), oauthOptions: () => new Response(null, { status: 204 }) },
+    './security': { oauthURLs: () => ({ origin: 'https://cms.example' }) },
+  })
+  const request = new Request('https://cms.example/api/cms/mcp', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) })
+  const response = await handleMCP(request)
+  const result = JSON.parse((await response.text()).split('\n').find(line => line.startsWith('data: ')).slice(6))
+  assert.deepEqual(result.result.tools[0]._meta['openai/fileParams'], ['file'])
+  assert.equal(result.result.tools[1]._meta, undefined)
+})
