@@ -18,6 +18,7 @@ function load(file, deps) {
 class UnauthorizedError extends Error {}
 const loadOptions = authenticateMCP => load('../lib/mcp/plugin.ts', {
   payload: { UnauthorizedError }, './oauth': { authenticateMCP },
+  './upload-media': { uploadMedia: async () => ({}), uploadMediaParameters: {} },
 }).officialMCPOptions
 
 test('official plugin maps OAuth scopes to operations without enabling other collections', async () => {
@@ -36,6 +37,7 @@ test('official plugin maps OAuth scopes to operations without enabling other col
   assert.equal(settings.cmsProjects.update, false)
   assert.equal(settings.cmsProjects.delete, false)
   assert.equal(settings.cmsMedia.find, true)
+  assert.equal(settings['payload-mcp-tool'].uploadMedia, false)
   assert.equal(settings.pages.find, false)
   scopes = ['posts:write', 'posts:delete', 'pages:read', 'pages:write']
   settings = await resolve()
@@ -46,6 +48,8 @@ test('official plugin maps OAuth scopes to operations without enabling other col
   assert.equal(settings.pages.create, true)
   assert.equal(settings.pages.delete, false)
   assert.equal(settings.cmsMedia.create, false)
+  assert.equal(settings['payload-mcp-tool'].uploadMedia, true)
+  assert.equal(options.mcp.tools[0].name, 'uploadMedia')
   assert.deepEqual(Object.keys(options.collections).sort(), ['cms-media', 'cms-projects', 'pages'])
   assert.equal(options.mcp.handlerOptions.basePath, '/api/cms')
 })
@@ -60,6 +64,11 @@ test('native API-key permissions retain their owner and are limited to configure
   assert.equal(settings.cmsProjects.delete, true)
   assert.equal(settings.pages.delete, false)
   assert.equal(settings.cmsMedia.create, false)
+  assert.equal(settings['payload-mcp-tool'].uploadMedia, false)
+  const writable = await options.overrideAuth({}, async () => ({ user, cmsProjects: { create: true } }))
+  assert.equal(writable['payload-mcp-tool'].uploadMedia, true)
+  const collection = options.overrideApiKeyCollection({ fields: [{ type: 'collapsible', label: 'Tools', fields: [] }, { type: 'text', name: 'label' }] })
+  assert.deepEqual(collection.fields, [{ type: 'text', name: 'label' }])
   assert.equal(settings.auth, undefined)
   assert.equal(settings.config, undefined)
   assert.equal(settings.custom, undefined)

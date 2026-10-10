@@ -67,7 +67,8 @@ test('homepage includes video-only projects and centers play markers on video th
   assert.match(html, /aria-label="Open Custom video cover video"/)
   assert.match(html, /%2Fcustom.jpg/)
   assert.match(html, /%2Fgallery.jpg/)
-  assert.doesNotMatch(html, /Invalid video/)
+  assert.match(html, /aria-label="Open Invalid video"/)
+  assert.match(html, /<h2[^>]*>Invalid video<\/h2>/)
   assert.match(html, /data-video-play-icon[^>]*absolute inset-0 flex items-center justify-center/)
 })
 

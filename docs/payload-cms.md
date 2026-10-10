@@ -264,6 +264,15 @@ plain text, with blank lines converted into rich-text paragraphs. Omit content
 when changing other page fields to preserve its existing formatting. Page deletion
 is not exposed through MCP.
 
+The `uploadMedia` MCP tool accepts a JPEG, PNG, WebP, GIF, or AVIF image as
+standard base64 (or a base64 image data URL), with a filename and image
+description. The decoded image may be up to 3 MiB. It validates the image bytes,
+stores the image in the CMS media library, and returns the media ID and URL.
+Use that ID as a project's `cover` or an `images[].image` value. Uploading does
+not attach the image to a project automatically. OAuth clients need `posts:write`
+or `pages:write`; API keys need project or page Create permission. MCP clients must send the base64 bytes; attaching a file in a
+chat client does not itself upload it.
+
 OAuth permissions are integrated through the official plugin's `overrideAuth`
 hook. Its native API keys also work: open **MCP → API Keys**, create your own key
 and select allowed collection operations. Send

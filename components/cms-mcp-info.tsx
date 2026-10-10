@@ -27,7 +27,7 @@ export function CMSMCPInfo() {
             <li>When the browser opens, sign in to the CMS and choose the project and page permissions to allow.</li>
             <li>Select Allow access, then return to your client to manage content.</li>
           </ol>
-          <p>Read access includes drafts and reusable images. Edit access includes publishing. Delete access permanently removes projects. New content starts as a draft.</p>
+          <p>Read access includes drafts and reusable images. Project or page edit access also enables image uploads through the <code>uploadMedia</code> MCP tool. It accepts JPEG, PNG, WebP, GIF, and AVIF images up to 3 MiB as base64, and returns a media ID for project covers and galleries. Edit access includes publishing. Delete access permanently removes projects. New content starts as a draft.</p>
           <p>Connections expire after 30 days. Reconnect to renew access or add permissions, including page access.</p>
           <h3>Admin URLs</h3>
           <ul>
@@ -57,7 +57,7 @@ export function CMSMCPInfo() {
             <p>The callback URL comes from your MCP client and must exactly match the URL registered for it. Client registration supports public clients and clients using a secret in the token request.</p>
           </details>
           <h3>Connect using an API key</h3>
-          <p>Open MCP → API Keys, create a key, and select the allowed operations. Use the same MCP server URL with <code>Authorization: Bearer &lt;your-key&gt;</code>. Manage API keys separately from OAuth connections.</p>
+          <p>Open MCP → API Keys, create a key, and select the allowed operations. Project or page Create permission enables image uploads. Use the same MCP server URL with <code>Authorization: Bearer &lt;your-key&gt;</code>. Manage API keys separately from OAuth connections.</p>
           <p>A hosted MCP client needs your site’s public HTTPS URL. A localhost URL works with clients running on this computer.</p>
         </>
       ) : <p>Configure the site’s MCP URL to show the connection guide. Set MCP_OAUTH_ORIGIN and enable MCP_ENABLED after applying the CMS migrations.</p>}

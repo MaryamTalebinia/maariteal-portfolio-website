@@ -1,6 +1,7 @@
 import type { MCPAccessSettings, MCPPluginConfig } from '@payloadcms/plugin-mcp'
 import { UnauthorizedError } from 'payload'
 import { authenticateMCP } from './oauth'
+import { uploadMedia, uploadMediaParameters } from './upload-media'
 
 // Payload supplies transport, tool schemas and CRUD handlers. This adapter maps
 // OAuth grants to the plugin's documented access-control interface.
@@ -13,8 +14,15 @@ export const officialMCPOptions: MCPPluginConfig = {
   },
   mcp: {
     handlerOptions: { basePath: '/api/cms', disableSse: true },
-    serverOptions: { serverInfo: { name: 'Payload MCP Server', version: '3.90.2' }, instructions: 'Projects are portfolio posts. Inspect tool schemas before editing. New entries default to unpublished. Obtain explicit user confirmation before deleting posts; deletion filters may affect multiple entries.' },
+    serverOptions: { serverInfo: { name: 'Payload MCP Server', version: '3.90.2' }, instructions: 'Projects are portfolio posts. Inspect tool schemas before editing. New entries default to unpublished. Use uploadMedia to add images, then reuse the returned media ID in project covers or galleries. Obtain explicit user confirmation before deleting posts; deletion filters may affect multiple entries.' },
+    tools: [{ name: 'uploadMedia', description: 'Upload a JPEG, PNG, WebP, GIF, or AVIF image (up to 3 MiB) to the CMS media library. Pass image bytes as base64 and an accessibility description. Returns a media ID and URL for project covers and galleries. Does not attach the image to a project automatically.', parameters: uploadMediaParameters, handler: uploadMedia }],
   },
+  // The plugin adds a stored checkbox for every custom tool. This tool uses the
+  // existing project/page write grants instead, so it needs no new DB column.
+  overrideApiKeyCollection: collection => ({
+    ...collection,
+    fields: collection.fields.filter(field => field.type !== 'collapsible' || field.label !== 'Tools'),
+  }),
   overrideAuth: async (req, getDefaultAccess) => {
     const auth = await authenticateMCP(req, req.payload)
     if (auth) {
@@ -24,6 +32,7 @@ export const officialMCPOptions: MCPPluginConfig = {
         cmsProjects: { find: allowed.has('posts:read'), create: allowed.has('posts:write'), update: allowed.has('posts:write'), delete: allowed.has('posts:delete') },
         pages: { find: allowed.has('pages:read'), create: allowed.has('pages:write'), update: allowed.has('pages:write'), delete: false },
         cmsMedia: { find: allowed.has('posts:read') || allowed.has('pages:read'), create: false, update: false, delete: false },
+        'payload-mcp-tool': { uploadMedia: allowed.has('posts:write') || allowed.has('pages:write') },
       }
     }
     // Retain native API-key ownership/permissions, with an explicit allowlist.
@@ -35,11 +44,14 @@ export const officialMCPOptions: MCPPluginConfig = {
       const value = settings[name] as Record<string, unknown> | undefined
       return Object.fromEntries(operations.map(operation => [operation, value?.[operation] === true]))
     }
+    const projectFlags = flags('cmsProjects', ['find', 'create', 'update', 'delete'])
+    const pageFlags = flags('pages', ['find', 'create', 'update'])
     return {
       user: settings.user,
-      cmsProjects: flags('cmsProjects', ['find', 'create', 'update', 'delete']),
-      pages: { ...flags('pages', ['find', 'create', 'update']), delete: false },
+      cmsProjects: projectFlags,
+      pages: { ...pageFlags, delete: false },
       cmsMedia: { ...flags('cmsMedia', ['find']), create: false, update: false, delete: false },
+      'payload-mcp-tool': { uploadMedia: projectFlags.create || pageFlags.create },
     } satisfies MCPAccessSettings
   },
 }
