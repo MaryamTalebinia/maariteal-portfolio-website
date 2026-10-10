@@ -90,6 +90,7 @@ function harness() {
     const url = `${base}/oauth/authorize?${new URLSearchParams(args)}`
     const response = await oauth.handleOAuth(new Request(url, { headers: { cookie: 'session=valid' } }), 'authorize')
     assert.equal(response.status, 200)
+    assert.equal(response.headers.get('referrer-policy'), 'origin')
     const html = await response.text()
     assert.ok(html.includes('&lt;script&gt;Untrusted&lt;/script&gt;'))
     assert.ok(!html.includes('<script>Untrusted</script>'))
