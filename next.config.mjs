@@ -91,6 +91,12 @@ const nextConfig = {
           }
         ],
       },
+      {
+        source: '/cms/:path*',
+        headers: [
+          { key: 'Cross-Origin-Embedder-Policy', value: 'unsafe-none' },
+        ],
+      },
     ]
   },
   compress: true,
