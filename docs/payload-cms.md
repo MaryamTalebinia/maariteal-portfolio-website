@@ -30,6 +30,19 @@ On Vercel, the media library requires Blob storage. For local testing, set
 This option is disabled when running on Vercel. Imported images use their original
 URLs, so the original Blob store must remain available.
 
+To make legacy project images available in the **Images** library after the
+project import, run the resumable media backfill against the target CMS database
+and Blob store. It copies each distinct image once, creates media records, and
+links project covers and gallery rows without changing project timestamps:
+
+```sh
+node --env-file=.env.local --env-file=.env.cms.production.local --import tsx scripts/backfill-cms-media.ts
+node --env-file=.env.local --env-file=.env.cms.production.local --import tsx scripts/backfill-cms-media.ts --write
+```
+
+Create a database backup before `--write`. The backfill fills only empty media
+relationships, so images already selected by an editor stay in place.
+
 ## Initialize and import
 
 ```sh
