@@ -19,12 +19,8 @@ function projectImage(project: Project) {
   return project.cover_image || project.images?.[0]?.image_url || (project.youtube_url ? getYouTubeThumbnail(project.youtube_url) : null)
 }
 
-function fallbackProjects(projects: Project[]) {
-  return projects.filter((project) => projectImage(project))
-}
-
 export function EditorialPortfolio({ projects }: { projects: Project[] }) {
-  const heroProjects = fallbackProjects(projects)
+  const heroProjects = projects
 
   return (
     <section id="work" className="relative flex min-h-[100svh] flex-col overflow-hidden px-0 pb-5 pt-24">
@@ -53,13 +49,13 @@ export function EditorialPortfolio({ projects }: { projects: Project[] }) {
         tabIndex={0}
       >
         {heroProjects.map((project, index) => {
-          const thumbnail = projectImage(project)!
+          const thumbnail = projectImage(project)
           const videoThumbnail = project.youtube_url ? getYouTubeThumbnail(project.youtube_url) : null
           const isVideo = Boolean(videoThumbnail)
           return (
           <div key={project.id} className="relative h-full shrink-0 snap-start overflow-hidden bg-neutral-200" style={{ aspectRatio: "853 / 1280", flex: "0 0 auto" }}>
             <Link href={projectURL(project)} className="group relative block h-full focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white" aria-label={`Open ${project.title}${isVideo ? " video" : ""}`}>
-              <Image
+              {thumbnail ? <Image
                 src={thumbnail}
                 alt={thumbnail === videoThumbnail ? `${project.title} — video thumbnail` : resolveImageAlt(project, thumbnail)}
                 fill
@@ -67,8 +63,17 @@ export function EditorialPortfolio({ projects }: { projects: Project[] }) {
                 className="object-cover object-center transition-all duration-700 ease-out group-hover:saturate-[0.9]"
                 loading={index === 0 ? "eager" : "lazy"}
                 fetchPriority={index === 0 ? "high" : "auto"}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
+              /> : (
+                <div className="flex h-full flex-col justify-between bg-ink p-5 text-paper md:p-7">
+                  <span className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-paper/60">Project</span>
+                  <div>
+                    <h2 className="text-[clamp(1.5rem,2.5vw,2.5rem)] font-light leading-tight tracking-[-0.05em]">{project.title}</h2>
+                    {project.excerpt && <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-paper/70">{project.excerpt}</p>}
+                  </div>
+                  <span aria-hidden="true" className="text-right text-xl">↗</span>
+                </div>
+              )}
+              {thumbnail && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />}
               {isVideo && (
                 <span data-video-play-icon aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
                   <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-black/35 text-white shadow-lg backdrop-blur-sm transition-colors group-hover:bg-black/50 group-focus-visible:bg-black/50">
@@ -76,9 +81,9 @@ export function EditorialPortfolio({ projects }: { projects: Project[] }) {
                   </span>
                 </span>
               )}
-              <p className="absolute bottom-4 left-4 right-4 text-sm font-medium leading-snug text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+              {thumbnail && <p className="absolute bottom-4 left-4 right-4 text-sm font-medium leading-snug text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
                 {project.title}
-              </p>
+              </p>}
             </Link>
           </div>
           )
