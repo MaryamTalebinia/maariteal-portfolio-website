@@ -47,7 +47,10 @@ async function currentUser(payload: Payload, request: Request) {
 }
 
 function cookie(nonce: string, maxAge = 600) {
-  return `${cookieName}=${nonce}; HttpOnly; SameSite=Lax; Path=/api/cms/mcp/oauth/authorize; Max-Age=${maxAge}${oauthURLs().origin.startsWith('https:') ? '; Secure' : ''}`
+  // OAuth starts at a separate client origin, so Chrome may treat the consent
+  // form POST as cross-site even though the form submits back to this site.
+  const sameSite = oauthURLs().origin.startsWith('https:') ? '; SameSite=None; Secure' : '; SameSite=Lax'
+  return `${cookieName}=${nonce}; HttpOnly; Path=/api/cms/mcp/oauth/authorize; Max-Age=${maxAge}${sameSite}`
 }
 
 async function signed(data: JWTPayload, audience: string, expires: string | number) {

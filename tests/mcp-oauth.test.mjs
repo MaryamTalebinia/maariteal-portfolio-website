@@ -96,6 +96,7 @@ function harness() {
     assert.ok(!html.includes('<script>Untrusted</script>'))
     const ticket = html.match(/name="ticket" value="([^"]+)"/)[1]
     const consentCookie = response.headers.get('set-cookie').split(';')[0]
+    assert.match(response.headers.get('set-cookie'), /SameSite=None; Secure/)
     const form = new URLSearchParams({ ticket, decision: 'approve' })
     for (const item of scope.split(' ')) form.append('scope', item)
     const approved = await post('authorize', form, { cookie: `session=valid; ${consentCookie}`, origin: env.MCP_OAUTH_ORIGIN })
