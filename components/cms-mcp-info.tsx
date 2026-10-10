@@ -57,7 +57,7 @@ export function CMSMCPInfo() {
             <p>The callback URL comes from your MCP client and must exactly match the URL registered for it. Client registration supports public clients and clients using a secret in the token request.</p>
           </details>
           <h3>Connect using an API key</h3>
-          <p>Open MCP → API Keys, create a key, enable API-key authentication, and select the allowed operations. Use the same MCP server URL with <code>Authorization: Bearer &lt;your-key&gt;</code>. Manage API keys separately from OAuth connections.</p>
+          <p>Open MCP → API Keys, create a key, and select the allowed operations. Use the same MCP server URL with <code>Authorization: Bearer &lt;your-key&gt;</code>. Manage API keys separately from OAuth connections.</p>
           <p>A hosted MCP client needs your site’s public HTTPS URL. A localhost URL works with clients running on this computer.</p>
         </>
       ) : <p>Configure the site’s MCP URL to show the connection guide. Set MCP_OAUTH_ORIGIN and enable MCP_ENABLED after applying the CMS migrations.</p>}

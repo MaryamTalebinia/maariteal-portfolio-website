@@ -53,7 +53,7 @@ test('official plugin maps OAuth scopes to operations without enabling other col
 test('native API-key permissions retain their owner and are limited to configured operations', async () => {
   const options = loadOptions(async () => null)
   const user = { id: 8, collection: 'cms-users' }
-  const settings = await options.overrideAuth({}, async () => ({ user, enableAPIKey: true, cmsProjects: { find: true, create: false, delete: true }, pages: { find: true, delete: true }, cmsMedia: { find: true, create: true }, auth: { login: true }, config: { update: true }, custom: { bypass: true } }))
+  const settings = await options.overrideAuth({}, async () => ({ user, cmsProjects: { find: true, create: false, delete: true }, pages: { find: true, delete: true }, cmsMedia: { find: true, create: true }, auth: { login: true }, config: { update: true }, custom: { bypass: true } }))
   assert.equal(settings.user, user)
   assert.equal(settings.cmsProjects.find, true)
   assert.equal(settings.cmsProjects.create, false)
@@ -63,7 +63,6 @@ test('native API-key permissions retain their owner and are limited to configure
   assert.equal(settings.auth, undefined)
   assert.equal(settings.config, undefined)
   assert.equal(settings.custom, undefined)
-  await assert.rejects(options.overrideAuth({}, async () => ({ user, enableAPIKey: false })), UnauthorizedError)
   await assert.rejects(options.overrideAuth({}, async () => ({ user: { id: 8, collection: 'payload-mcp-api-keys' } })), UnauthorizedError)
   await assert.rejects(options.overrideAuth({}, async () => { throw new UnauthorizedError() }), UnauthorizedError)
 })

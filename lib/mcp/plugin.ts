@@ -28,7 +28,9 @@ export const officialMCPOptions: MCPPluginConfig = {
     }
     // Retain native API-key ownership/permissions, with an explicit allowlist.
     const settings = await getDefaultAccess()
-    if (settings.user?.collection !== 'cms-users' || settings.enableAPIKey !== true) throw new UnauthorizedError()
+    // The plugin's resolver has already validated the active API key by its
+    // index. Payload no longer sets enableAPIKey for newly created keys.
+    if (settings.user?.collection !== 'cms-users') throw new UnauthorizedError()
     const flags = (name: string, operations: string[]) => {
       const value = settings[name] as Record<string, unknown> | undefined
       return Object.fromEntries(operations.map(operation => [operation, value?.[operation] === true]))

@@ -265,8 +265,8 @@ when changing other page fields to preserve its existing formatting. Page deleti
 is not exposed through MCP.
 
 OAuth permissions are integrated through the official plugin's `overrideAuth`
-hook. Its native API keys also work: open **MCP → API Keys**, create your own key,
-enable API-key authentication, and select allowed collection operations. Send
+hook. Its native API keys also work: open **MCP → API Keys**, create your own key
+and select allowed collection operations. Send
 `Authorization: Bearer <key>` to the same MCP URL. Delete the key or turn off its
 operation permissions to revoke access. API keys and OAuth connections are
 managed independently. MCP API-key identities cannot mutate ordinary CMS REST
