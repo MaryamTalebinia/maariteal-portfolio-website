@@ -8,8 +8,17 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Blog',
-  description: 'Articles and notes from Maariteal.',
+  description: 'Articles and notes on art direction, AI design, and visual storytelling by Maryam Talebi Nia.',
   alternates: { canonical: `${getSiteUrl()}/blog` },
+  openGraph: {
+    type: 'website', siteName: 'Maariteal Portfolio',
+    url: `${getSiteUrl()}/blog`, title: 'Blog | Maariteal',
+    description: 'Articles and notes on art direction, AI design, and visual storytelling by Maryam Talebi Nia.',
+  },
+  twitter: {
+    card: 'summary', title: 'Blog | Maariteal',
+    description: 'Articles and notes on art direction, AI design, and visual storytelling by Maryam Talebi Nia.',
+  },
 }
 
 export default async function BlogIndex() {

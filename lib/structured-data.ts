@@ -1,6 +1,7 @@
 import { projectURL } from "./project-url"
 import type { Post } from "./posts"
 import { getSiteUrl } from "./site-url"
+import { searchDescription } from './content-seo'
 
 const SITE_URL = getSiteUrl()
 
@@ -83,7 +84,7 @@ export function generateArticleSchema(post: Post & { images: { image_url: string
     "@id": `${SITE_URL}${projectURL(post)}#work`,
     name: post.meta_title || post.title,
     headline: post.meta_title || post.title,
-    description: post.meta_description || post.excerpt || undefined,
+    description: searchDescription(post.meta_description, post.excerpt, post.content, post.title),
     image: post.cover_image
       ? {
           "@type": "ImageObject",

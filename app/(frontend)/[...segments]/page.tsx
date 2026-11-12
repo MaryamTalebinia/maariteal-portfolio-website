@@ -9,6 +9,7 @@ import { SocialLinks } from '@/components/social-links'
 import { getCMSPage } from '@/lib/cms-pages'
 import { getSiteUrl } from '@/lib/site-url'
 import { textToRichText } from '@/lib/cms-content'
+import { jsonLd, searchDescription, searchTitle } from '@/lib/content-seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,11 +25,14 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const page = await getCMSPage(segments)
   if (!page) notFound()
   const url = `${getSiteUrl()}/${segments.join('/')}`
+  const title = page.meta_title?.trim() || `${page.title} | Maariteal`
+  const description = searchDescription(page.meta_description, page.excerpt, page.content, page.title)
   return {
-    title: page.meta_title || page.title,
-    description: page.meta_description || page.excerpt || undefined,
+    title: searchTitle(page.title, page.meta_title),
+    description,
     alternates: { canonical: url },
-    openGraph: { title: page.meta_title || page.title, description: page.meta_description || page.excerpt || undefined, url },
+    openGraph: { type: 'website', siteName: 'Maariteal Portfolio', title, description, url },
+    twitter: { card: 'summary', title, description, creator: '@maritfuckinteal' },
   }
 }
 
@@ -41,7 +45,16 @@ export default async function ContentPage({ params }: Args) {
   }
   const page = await getCMSPage(segments)
   if (!page) notFound()
+  const url = `${getSiteUrl()}/${segments.join('/')}`
+  const pageSchema = {
+    '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url,
+    name: page.title,
+    description: searchDescription(page.meta_description, page.excerpt, page.content, page.title),
+    dateModified: page.updatedAt,
+    inLanguage: page.seo_language || 'en',
+  }
   return <div className="min-h-screen bg-background text-foreground">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(pageSchema) }} />
     <Header />
     <main className="mx-auto max-w-5xl px-6 pb-24 pt-32">
       <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap gap-2 text-sm">
