@@ -73,7 +73,7 @@
     "input-otp": "1.4.1",
     "jose": "latest",
     "lucide-react": "^0.454.0",
-    "next": "16.4.0",
+    "next": "16.4.6",
     "next-themes": "latest",
     "nuxt": "latest",
     "payload": "3.90.2",
