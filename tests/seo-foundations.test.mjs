@@ -15,7 +15,8 @@ export function load(relative, dependencies = {}) {
   return module.exports
 }
 const projectURLs = load('../lib/project-url.ts')
-const schemas = load('../lib/structured-data.ts', { './project-url': projectURLs, './site-url': { getSiteUrl: () => 'https://maariteal.com' } })
+const seoHelpers = load('../lib/content-seo.ts', { './cms-content': load('../lib/cms-content.ts') })
+const schemas = load('../lib/structured-data.ts', { './project-url': projectURLs, './site-url': { getSiteUrl: () => 'https://maariteal.com' }, './content-seo': seoHelpers })
 const source = readFileSync(new URL('../app/(frontend)/layout.tsx', import.meta.url), 'utf8')
 const ast = ts.createSourceFile('layout.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
 const declaration = ast.statements.flatMap(s => ts.isVariableStatement(s) ? [...s.declarationList.declarations] : []).find(d => d.name.getText(ast) === 'metadata')
@@ -52,6 +53,7 @@ function projectPage(record, lookups = []) {
     '@/lib/site-url': { getSiteUrl: () => 'https://maariteal.com' },
     '@/lib/cms-content': load('../lib/cms-content.ts'),
     '@/lib/structured-data': schemas,
+    '@/lib/content-seo': seoHelpers,
     '@/lib/reviewed-project-seo': { resolveReviewedProject: post => post },
   })
 }
@@ -120,6 +122,7 @@ test('root slug routing renders projects while nested CMS pages retain their rou
     'next/link': {}, 'next/navigation': { notFound() { throw Error('NOT_FOUND') } },
     '@payloadcms/richtext-lexical/react': {}, '@/components/header': {}, '@/components/social-links': {},
     '@/lib/cms-content': load('../lib/cms-content.ts'),
+    '@/lib/content-seo': seoHelpers,
     '@/lib/site-url': { getSiteUrl: () => 'https://maariteal.com' },
     '@/lib/cms': { cmsEnabled: () => true },
     '@/components/project-page': { default: ProjectPage, generateMetadata: async ({ params }) => ({ project: (await params).slug }) },

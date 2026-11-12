@@ -7,6 +7,7 @@ import { SocialLinks } from '@/components/social-links'
 import { getPublishedBlogPost } from '@/lib/blog'
 import { getSiteUrl } from '@/lib/site-url'
 import { textToRichText } from '@/lib/cms-content'
+import { jsonLd, searchDescription, searchTitle } from '@/lib/content-seo'
 
 export const dynamic = 'force-dynamic'
 type Args = { params: Promise<{ slug: string }> }
@@ -16,17 +17,50 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const post = await getPublishedBlogPost(slug)
   if (!post) notFound()
   const url = `${getSiteUrl()}/blog/${post.slug}`
-  const title = post.meta_title || post.title
-  const description = post.meta_description || post.excerpt || undefined
-  return { title, description, alternates: { canonical: url },
-    openGraph: { title, description, url, type: 'article' } }
+  const title = post.meta_title?.trim() || `${post.title} | Maariteal`
+  const description = searchDescription(post.meta_description, post.excerpt, post.content, post.title)
+  return {
+    title: searchTitle(post.title, post.meta_title),
+    description,
+    authors: [{ name: 'Maryam Talebi Nia', url: getSiteUrl() }],
+    keywords: post.meta_keywords?.split(',').map(keyword => keyword.trim()).filter(Boolean),
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'article', siteName: 'Maariteal Portfolio', url, title, description,
+      publishedTime: post.createdAt, modifiedTime: post.updatedAt,
+      authors: ['Maryam Talebi Nia'],
+    },
+    twitter: { card: 'summary', title, description, creator: '@maritfuckinteal' },
+  }
 }
 
 export default async function BlogPostPage({ params }: Args) {
   const { slug } = await params
   const post = await getPublishedBlogPost(slug)
   if (!post) notFound()
+  const url = `${getSiteUrl()}/blog/${post.slug}`
+  const description = searchDescription(post.meta_description, post.excerpt, post.content, post.title)
+  const articleSchema = {
+    '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${url}#article`,
+    headline: post.title, description, url,
+    datePublished: post.createdAt, dateModified: post.updatedAt,
+    author: { '@type': 'Person', name: 'Maryam Talebi Nia', url: getSiteUrl() },
+    publisher: { '@type': 'Person', name: 'Maryam Talebi Nia', url: getSiteUrl() },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    inLanguage: post.seo_language || 'en',
+    keywords: post.meta_keywords || undefined,
+  }
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: getSiteUrl() },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: `${getSiteUrl()}/blog` },
+      { '@type': 'ListItem', position: 3, name: post.title, item: url },
+    ],
+  }
   return <div className="min-h-screen bg-background text-foreground">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleSchema) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
     <Header />
     <main className="mx-auto max-w-3xl px-6 pb-24 pt-32">
       <nav aria-label="Breadcrumb" className="mb-12 text-sm">

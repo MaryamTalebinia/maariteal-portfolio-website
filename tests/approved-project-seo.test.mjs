@@ -13,14 +13,15 @@ function load(path, deps = {}) {
 const dataPath = new URL('../lib/reviewed-project-seo.json', import.meta.url)
 const resolver = existsSync(dataPath) ? load('../lib/reviewed-project-seo.ts', { './reviewed-project-seo.json': { default: JSON.parse(readFileSync(dataPath)) } }) : { resolveReviewedProject: p => p }
 const projectURLs = load('../lib/project-url.ts')
-const schemas = load('../lib/structured-data.ts', { './project-url': projectURLs, './site-url': { getSiteUrl: () => 'https://maariteal.com' } })
+const seoHelpers = load('../lib/content-seo.ts', { './cms-content': load('../lib/cms-content.ts') })
+const schemas = load('../lib/structured-data.ts', { './project-url': projectURLs, './site-url': { getSiteUrl: () => 'https://maariteal.com' }, './content-seo': seoHelpers })
 function record(f) { return { id: f.id, ...f.source, updated_at: new Date(f.source.updated_at), created_at: new Date('2025-01-01'), excerpt: 'Unchanged excerpt', content: 'Unchanged body, role, approach and deliverables', published: true, images: [], seo_language: 'en' } }
 function page(post) {
  const jsx = (type, props) => ({type, props})
  const deps = Object.fromEntries(['next/link','@/components/project-image-slider','@/components/header','@/components/youtube-embed','@/components/social-links','@/components/ui/button','lucide-react','@/lib/youtube','@/lib/image-alt'].map(k => [k, {}]))
  deps['@payloadcms/richtext-lexical/react'] = { RichText: () => null }
  deps['@/lib/cms-pages'] = { getPublicProjectPages: async () => [], pageURL: page => `/${page.slug}` }
- return load('../components/project-page.tsx', { ...deps, '@/lib/project-url': projectURLs, '@/lib/cms-projects': {}, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/navigation': { notFound() { throw Error('NOT_FOUND') } }, '@/lib/posts': { getPostBySlug: async () => post }, '@/lib/session': { getSession: async () => null }, '@/lib/cms': { cmsEnabled: () => false }, '@/lib/site-url': { getSiteUrl: () => 'https://maariteal.com' }, '@/lib/structured-data': schemas, '@/lib/image-alt': { resolveImageAlt: () => 'Existing image description' }, '@/lib/project-display-text': { projectDisplayText: s => s }, '@/lib/reviewed-project-seo': resolver })
+ return load('../components/project-page.tsx', { ...deps, '@/lib/project-url': projectURLs, '@/lib/cms-projects': {}, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/navigation': { notFound() { throw Error('NOT_FOUND') } }, '@/lib/posts': { getPostBySlug: async () => post }, '@/lib/session': { getSession: async () => null }, '@/lib/cms': { cmsEnabled: () => false }, '@/lib/site-url': { getSiteUrl: () => 'https://maariteal.com' }, '@/lib/structured-data': schemas, '@/lib/content-seo': seoHelpers, '@/lib/image-alt': { resolveImageAlt: () => 'Existing image description' }, '@/lib/project-display-text': { projectDisplayText: s => s }, '@/lib/reviewed-project-seo': resolver })
 }
 test('six approved records have exact coherent metadata, schema and only three Concept labels; all bodies preserved', async () => {
  assert.deepEqual(fixtures.map(f => f.id), [1,2,3,4,7,14])

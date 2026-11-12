@@ -19,6 +19,7 @@ import { projectDisplayText } from "@/lib/project-display-text"
 import { resolveReviewedProject } from "@/lib/reviewed-project-seo"
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { getPublicProjectPages, pageURL } from '@/lib/cms-pages'
+import { jsonLd, searchDescription, searchTitle } from '@/lib/content-seo'
 
 async function getVisiblePost(slug: string) {
   if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) notFound()
@@ -44,19 +45,22 @@ export async function generateMetadata({
   const post = await getVisiblePost(slug)
 
   const SITE_URL = getSiteUrl()
+  const title = post.meta_title?.trim() || `${post.title} | Maariteal`
+  const description = searchDescription(post.meta_description, post.excerpt, post.content, post.title)
 
   return {
-    title: post.reviewedSeo ? { absolute: post.meta_title! } : post.meta_title || post.title,
+    title: searchTitle(post.title, post.meta_title),
     robots: post.published ? undefined : { index: false, follow: false },
-    description: post.meta_description || post.excerpt || undefined,
-    keywords: post.meta_keywords?.split(",").map((k) => k.trim()) || [],
+    description,
+    keywords: post.meta_keywords?.split(",").map((k) => k.trim()).filter(Boolean),
     authors: [{ name: "Maryam Talebi Nia" }],
     openGraph: {
       type: "article",
-      locale: post.seo_language || "en_US",
+      locale: post.seo_language === 'en' || !post.seo_language ? 'en_US' : post.seo_language,
+      siteName: 'Maariteal Portfolio',
       url: `${SITE_URL}${projectURL(post)}`,
-      title: post.meta_title || post.title,
-      description: post.meta_description || post.excerpt || undefined,
+      title,
+      description,
       images: post.cover_image
         ? [
             {
@@ -71,8 +75,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: post.meta_title || post.title,
-      description: post.meta_description || post.excerpt || undefined,
+      title,
+      description,
       images: post.cover_image ? [post.cover_image] : [],
       creator: "@maritfuckinteal",
     },
@@ -113,10 +117,10 @@ export default async function PostPage({
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
       {imageGallerySchema && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(imageGallerySchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(imageGallerySchema) }} />
       )}
 
       <div className="min-h-screen bg-background text-foreground">
