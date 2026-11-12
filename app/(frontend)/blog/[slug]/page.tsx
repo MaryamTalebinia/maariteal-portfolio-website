@@ -70,7 +70,7 @@ export default async function BlogPostPage({ params }: Args) {
       </nav>
       <article>
         <time dateTime={post.createdAt} className="text-sm text-ink/60">
-          {new Date(post.createdAt).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' })}
+          {new Date(post.createdAt).toLocaleDateString('en', { year: 'numeric', month: 'long', timeZone: 'UTC' })}
         </time>
         <h1 className="mb-8 mt-3 text-5xl font-light leading-tight tracking-tight">{post.title}</h1>
         {post.excerpt && <p className="mb-10 text-xl leading-relaxed text-ink/75">{post.excerpt}</p>}
