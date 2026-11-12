@@ -15,7 +15,7 @@ export function CMSMCPInfo() {
   return (
     <section id="mcp-connection-guide" style={{ margin: '24px 0', padding: 24, border: '1px solid var(--theme-elevation-150)', borderRadius: 8, overflowWrap: 'anywhere' }}>
       <h2>Manage content with MCP</h2>
-      <p>Connect an MCP client using OAuth, then sign in here to approve access to Projects and Pages.</p>
+      <p>Connect an MCP client using OAuth, then sign in here to approve access to Projects, Blog posts and Pages.</p>
       {origin ? (
         <>
           {!enabled && <p>MCP connections are currently disabled. These are the configured URLs.</p>}
@@ -24,11 +24,11 @@ export function CMSMCPInfo() {
           <ol>
             <li>In your MCP client, add a remote HTTP server and paste the MCP server URL above.</li>
             <li>Select OAuth authentication. Your client discovers the OAuth endpoints automatically.</li>
-            <li>When the browser opens, sign in to the CMS and choose the project and page permissions to allow.</li>
+            <li>When the browser opens, sign in to the CMS and choose the project, blog and page permissions to allow.</li>
             <li>Select Allow access, then return to your client to manage content.</li>
           </ol>
-          <p>Read access includes drafts and reusable images. Project or page edit access also enables image uploads through the <code>uploadMedia</code> MCP tool. It accepts ChatGPT image attachments up to 10 MiB or base64 images up to 3 MiB, and returns a media ID for project covers and galleries. Edit access includes publishing. Delete access permanently removes projects. New content starts as a draft.</p>
-          <p>Connections expire after 30 days. Reconnect to renew access or add permissions, including page access.</p>
+          <p>Read access includes drafts. Project or page read access also includes reusable images. Project or page edit access enables image uploads through the <code>uploadMedia</code> MCP tool. Blog posts need no images. Edit access includes publishing. Delete access permanently removes projects or blog posts. New content starts as a draft.</p>
+          <p>Connections expire after 30 days. Reconnect to renew access or add permissions, including blog access.</p>
           <h3>Admin URLs</h3>
           <ul>
             <li>CMS dashboard and this guide: <a href="/cms#mcp-connection-guide">{origin}/cms#mcp-connection-guide</a></li>

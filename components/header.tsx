@@ -13,6 +13,7 @@ export function Header() {
         <div aria-hidden="true" />
 
         <div className="flex justify-self-end gap-4 pt-1 md:gap-7">
+          <Link href="/blog" className="transition-opacity duration-200 hover:opacity-45">↳ BLOG</Link>
           <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="transition-opacity duration-200 hover:opacity-45">
             ↳ BOOK A CALL
           </a>

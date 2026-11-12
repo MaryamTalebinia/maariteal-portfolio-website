@@ -4,7 +4,7 @@ export function projectURL(project: { id: number; slug?: string | null; title?: 
 }
 
 export const reservedProjectSlugs = new Set([
-  'admin', 'cms', 'api', 'posts', 'privacy-policy', 'www', 'opengraph-image',
+  'admin', 'cms', 'api', 'posts', 'blog', 'privacy-policy', 'www', 'opengraph-image',
   'robots', 'sitemap', 'favicon',
 ])
 
