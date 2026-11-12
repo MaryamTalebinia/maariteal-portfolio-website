@@ -4,9 +4,9 @@ For the production migration sequence, validation gates, and rollback steps,
 see the [CMS migration plan](cms-migration-plan.md).
 
 Payload runs in the Next.js application at `/cms`, with its REST API at
-`/api/cms`. Projects use editable slugs at `/<slug>`. The `/posts/*` routes have been removed and return 404. Pages can select
+`/api/cms`. Projects use editable slugs at `/<slug>`. Blog posts use `/blog/<slug>` and require no images. The `/posts/*` routes have been removed and return 404. Pages can select
 a parent page and appear at `/parent/child`, with breadcrumbs. Unpublished
-pages and projects are hidden from public routes and API requests. Hiding a
+pages, projects, and blog posts are hidden from public routes and API requests. Hiding a
 parent also hides its descendants on the website and sitemap.
 
 ## Configure a database and uploads
@@ -105,6 +105,7 @@ in the old database.
 - **Projects:** slugs are generated from titles for new/imported projects and stay stable when titles change. You can edit the slug; previous slug paths are not automatically redirected. Slugs cannot conflict with root CMS pages or reserved routes. Edit title, description, body, SEO, publication, YouTube link,
   display order, and gallery order. Uploaded cover/gallery images take
   precedence over imported URL fields.
+- **Blog posts:** create a title and rich-text body in **Content → Blog posts**. Images are not required. New posts are drafts until **Visible on the website** is enabled. Published posts appear at `/blog` and `/blog/<slug>`; their URLs are generated from titles and stay stable after title edits.
 - **Pages:** leave the URL blank to generate it from the title, select an optional project or parent page, and
   compose rich text. Duplicate sibling slugs and circular ancestry are rejected.
   Reserved top-level routes cannot be used for pages. Changing a parent's slug
@@ -118,13 +119,13 @@ in the old database.
 
 The public site fetches current CMS content per request; no redeploy is needed
 for content edits. Existing project presentation and reviewed SEO behavior are
-preserved, and page entries are included in the sitemap. CMS pages are reachable
-by their URLs and breadcrumbs; the existing portfolio header is unchanged.
+preserved, and page and blog entries are included in the sitemap. CMS pages are reachable
+by their URLs and breadcrumbs; the header links to the blog.
 
 ### Editor and API workflow
 
-The dashboard offers shortcuts for new projects, pages, and images. Projects
-use **Content**, **Media**, and **SEO** tabs; pages use **Content** and **SEO**.
+The dashboard offers shortcuts for new projects, blog posts, pages, and images. Projects
+use **Content**, **Media**, and **SEO** tabs; blog posts use **Article** and **SEO**; pages use **Content** and **SEO**.
 Publishing, URL segments, homepage order, and parent selection stay in the
 sidebar. Website links are generated from the title; expand **Customize link**
 only when you want to edit the URL segment. Homepage placement, custom image
@@ -132,7 +133,7 @@ descriptions, and advanced search settings are collapsed by default.
 New documents start unpublished. A saved published document has a
 website preview link. Title edits preserve existing URL segments.
 
-Start with the project/page title and body. A short summary is optional.
+Start with the project, blog post, or page title and body. A short summary is optional.
 Media uses an uploaded image by default; expand **Use an image link instead**
 to supply a URL. Existing URL values remain visible when opening imported
 content. Uploaded images reuse their media-library descriptions unless you
@@ -140,13 +141,13 @@ provide a custom description. Search title and description are optional;
 the preview follows the content title and summary until you override them.
 
 These tabs are presentational: REST and MCP field names remain flat. A minimal
-project needs `title` and `content`; a minimal page also needs only `title` and
+project needs `title` and `content`; a minimal blog post or page also needs only `title` and
 `content`. Slugs are generated when omitted or blank. For authenticated REST
-project and page writes, `content` accepts either Lexical JSON or plain text. Plain text
+project, blog post, and page writes, `content` accepts either Lexical JSON or plain text. Plain text
 becomes paragraphs separated by blank lines; single line breaks are retained.
 Omit `content` in a partial update to preserve the existing editor formatting.
 
-Projects and pages share the same WYSIWYG editor with bold, italic, links,
+Projects, blog posts, and pages share the same WYSIWYG editor with bold, italic, links,
 lists, and H2–H4 headings. H1 is reserved for the title: it is excluded from
 the toolbar and any H1 in saved content is converted to H2. The
 `project_rich_text` migration converts existing project bodies to Lexical
@@ -187,18 +188,20 @@ The `project_pages` migration scopes this root index to pages with neither
 parent nor project, adds unique project/slug pairs, and enforces one location
 per page. Retain its SQL check and restrictive project foreign key in future
 migrations. Its down migration refuses to run while any project pages remain.
+The `blog_posts` migration creates the article table and MCP API-key permissions.
+Apply it to the production CMS database before deploying the blog routes. Its
+down migration refuses to run while any blog posts remain.
 
 ## OAuth MCP for managing content
 
 The official `@payloadcms/plugin-mcp` supplies the MCP transport, tool schemas,
 and content operations at `/api/cms/mcp`. Its version matches Payload's.
 The tools are `findCmsProjects`, `createCmsProjects`, `updateCmsProjects`, and
-`deleteCmsProjects` for portfolio posts; `findPages`, `createPages`, and
+`deleteCmsProjects` for portfolio projects; `findBlogPosts`, `createBlogPosts`, `updateBlogPosts`, and `deleteBlogPosts` for articles; `findPages`, `createPages`, and
 `updatePages` for pages; and `findCmsMedia` for read-only media. Find tools accept
 an ID to read one document. Inspect `tools/list` for required fields and pass
-content fields directly in create/update calls. Page tools use separate
-permissions. Media uploads, CMS users, settings, and experimental tools are not
-exposed. You can find reusable media IDs or use image URLs in post galleries.
+content fields directly in create/update calls. Blog and page tools use separate
+permissions. The `uploadMedia` tool serves projects and pages. CMS users and settings are not exposed.
 
 The CMS dashboard includes a step-by-step connection guide at
 `/cms#mcp-connection-guide`, with URLs generated from the configured site origin.
@@ -254,12 +257,12 @@ Exact registered callback URLs are required; HTTPS and HTTP loopback callbacks
 are accepted. URL-based client metadata registration is not implemented.
 
 The browser opens the CMS login and then a consent screen. Approve any subset of
-the requested `posts:read`, `posts:write`, `posts:delete`, `pages:read`, and
-`pages:write` permissions. Read access includes drafts and reusable media. Write
-access includes publishing. New posts and pages default to
+the requested `posts:read`, `posts:write`, `posts:delete`, `blog:read`, `blog:write`, `blog:delete`, `pages:read`, and
+`pages:write` permissions. Read access includes drafts; project and page read access includes reusable media. Write
+access includes publishing. New projects, blog posts, and pages default to
 unpublished. Deletion uses the official plugin's ID or JSON `where` filter.
-Obtain confirmation before deleting; filters can delete multiple posts.
-Payload collection access rules and validation still apply. Project and page content accepts
+Obtain confirmation before deleting; filters can delete multiple entries.
+Payload collection access rules and validation still apply. Project, blog, and page content accepts
 plain text, with blank lines converted into rich-text paragraphs. Omit content
 when changing other page fields to preserve its existing formatting. Page deletion
 is not exposed through MCP.
