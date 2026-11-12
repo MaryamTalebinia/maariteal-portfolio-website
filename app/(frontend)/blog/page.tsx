@@ -32,7 +32,7 @@ export default async function BlogIndex() {
         {posts.map(post => <li key={post.id} className="py-8">
           <article>
             <time dateTime={post.createdAt} className="text-sm text-ink/60">
-              {new Date(post.createdAt).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' })}
+              {new Date(post.createdAt).toLocaleDateString('en', { year: 'numeric', month: 'long', timeZone: 'UTC' })}
             </time>
             <h2 className="mt-2 text-2xl font-light tracking-tight md:text-3xl">
               <Link href={`/blog/${post.slug}`} className="underline-offset-4 hover:underline">{post.title}</Link>
