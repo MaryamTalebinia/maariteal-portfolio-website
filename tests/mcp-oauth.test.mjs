@@ -91,6 +91,8 @@ function harness() {
     const response = await oauth.handleOAuth(new Request(url, { headers: { cookie: 'session=valid' } }), 'authorize')
     assert.equal(response.status, 200)
     assert.equal(response.headers.get('referrer-policy'), 'origin')
+    const policy = response.headers.get('content-security-policy')
+    assert.equal(policy.split(';').map(part => part.trim()).find(part => part.startsWith('form-action ')), `form-action 'self' ${new URL(args.redirect_uri).origin}`)
     const html = await response.text()
     assert.ok(html.includes('&lt;script&gt;Untrusted&lt;/script&gt;'))
     assert.ok(!html.includes('<script>Untrusted</script>'))
