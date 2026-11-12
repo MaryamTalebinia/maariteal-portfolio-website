@@ -246,6 +246,33 @@ test('slug lookup only returns published projects and retains the slug in the ad
   assert.equal(await getCMSProjectBySlug('missing'), null)
 })
 
+test('text-only blog posts generate stable URLs and public reads exclude drafts', async () => {
+  const { BlogPosts } = load('../collections/BlogPosts.ts', {
+    './access': access, './Projects': { seoFields: [] }, '../lib/project-url': projectURLs,
+  })
+  assert.equal(BlogPosts.fields.some(field => field.type === 'upload'), false)
+  assert.equal(BlogPosts.access.create({ req: {} }), false)
+  assert.equal(JSON.stringify(BlogPosts.access.read({ req: {} })), '{"published":{"equals":true}}')
+  const stored = [{ id: 1, title: 'First note', slug: 'first-note', published: true, content: content.textToRichText('Body') },
+    { id: 2, title: 'Draft', slug: 'draft', published: false, content: content.textToRichText('Hidden') }]
+  const req = { payload: { async find({ where }) { return { docs: stored.filter(doc => matches(doc, where)) } } } }
+  const hook = BlogPosts.hooks.beforeValidate[0]
+  assert.equal((await hook({ data: { title: 'First note' }, req })).slug, 'first-note-2')
+  assert.equal((await hook({ data: { title: 'Renamed' }, originalDoc: stored[0], req })).slug, 'first-note')
+  const body = BlogPosts.fields.find(field => field.type === 'tabs').tabs[0].fields.find(field => field.name === 'content')
+  assert.equal(content.richTextToText(body.hooks.beforeValidate[0]({ value: 'Just words' })), 'Just words')
+  const { getPublishedBlogPosts, getPublishedBlogPost } = load('../lib/blog.ts', {
+    './cms': { cmsEnabled: () => true, getCMS: async () => ({ async find(args) {
+      assert.equal(args.overrideAccess, false)
+      assert.equal(args.collection, 'blog-posts')
+      return { docs: stored.filter(doc => matches(doc, args.where)) }
+    } }) },
+  })
+  assert.equal((await getPublishedBlogPosts()).length, 1)
+  assert.equal((await getPublishedBlogPost('first-note')).title, 'First note')
+  assert.equal(await getPublishedBlogPost('draft'), null)
+})
+
 test('pages generate available slugs, keep URLs stable on title edits, and accept text content', async () => {
   const docs = [{ id: 1, title: 'About', slug: 'about' }, { id: 2, slug: 'about-2' }]
   const { Pages } = load('../collections/Pages.ts', { './access': access, './Projects': { seoFields: [] }, '../lib/project-url': projectURLs, '../lib/cms-content': content })

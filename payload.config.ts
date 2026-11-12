@@ -10,6 +10,7 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Projects } from './collections/Projects'
 import { Pages } from './collections/Pages'
+import { BlogPosts } from './collections/BlogPosts'
 import { MCPConnections } from './collections/MCPConnections'
 import { officialMCPOptions } from './lib/mcp/plugin'
 
@@ -27,7 +28,7 @@ export default buildConfig({
     },
     importMap: { baseDir: dirname, importMapFile: path.resolve(dirname, 'app/(payload)/cms/importMap.js') },
   },
-  collections: [Users, Media, Projects, Pages, MCPConnections],
+  collections: [Users, Media, Projects, BlogPosts, Pages, MCPConnections],
   editor: lexicalEditor({ features: ({ defaultFeatures }) => [
     ...defaultFeatures.filter(feature => feature.key !== 'heading'),
     HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),

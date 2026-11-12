@@ -71,6 +71,7 @@ export interface Config {
     'cms-users': CmsUser;
     'cms-media': CmsMedia;
     'cms-projects': CmsProject;
+    'blog-posts': BlogPost;
     pages: Page;
     'mcp-connections': McpConnection;
     'payload-mcp-api-keys': PayloadMcpApiKey;
@@ -88,6 +89,7 @@ export interface Config {
     'cms-users': CmsUsersSelect<false> | CmsUsersSelect<true>;
     'cms-media': CmsMediaSelect<false> | CmsMediaSelect<true>;
     'cms-projects': CmsProjectsSelect<false> | CmsProjectsSelect<true>;
+    'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     'mcp-connections': McpConnectionsSelect<false> | McpConnectionsSelect<true>;
     'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
@@ -357,6 +359,54 @@ export interface Page {
   createdAt: string;
 }
 /**
+ * Text-first articles. Images are optional and are not required to publish.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-posts".
+ */
+export interface BlogPost {
+  id: number;
+  title: string;
+  slug: string;
+  /**
+   * Leave off to save as a draft.
+   */
+  published?: boolean | null;
+  /**
+   * Used on the blog index and as the default search description.
+   */
+  excerpt?: string | null;
+  content:
+    | {
+        root: {
+          type: string;
+          children: {
+            type: any;
+            version: number;
+            [k: string]: unknown;
+          }[];
+          direction: ('ltr' | 'rtl') | null;
+          format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+          indent: number;
+          version: number;
+        };
+        [k: string]: unknown;
+      }
+    | string;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  /**
+   * Optional. Separate keywords with commas.
+   */
+  meta_keywords?: string | null;
+  /**
+   * Use en for English.
+   */
+  seo_language?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * OAuth connections approved by you. Check Revoked and save to immediately disconnect a client.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -408,6 +458,24 @@ export interface PayloadMcpApiKey {
     update?: boolean | null;
     /**
      * Allow clients to delete cms-projects.
+     */
+    delete?: boolean | null;
+  };
+  blogPosts?: {
+    /**
+     * Allow clients to find blog-posts.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create blog-posts.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update blog-posts.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete blog-posts.
      */
     delete?: boolean | null;
   };
@@ -474,6 +542,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'cms-projects';
         value: number | CmsProject;
+      } | null)
+    | ({
+        relationTo: 'blog-posts';
+        value: number | BlogPost;
       } | null)
     | ({
         relationTo: 'pages';
@@ -617,6 +689,23 @@ export interface CmsProjectsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-posts_select".
+ */
+export interface BlogPostsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  published?: T;
+  excerpt?: T;
+  content?: T;
+  meta_title?: T;
+  meta_description?: T;
+  meta_keywords?: T;
+  seo_language?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
@@ -665,6 +754,14 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
   label?: T;
   description?: T;
   cmsProjects?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  blogPosts?:
     | T
     | {
         find?: T;
