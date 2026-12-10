@@ -1,11 +1,66 @@
 # Maariteal / Maryam Talebi Nia
 
-> Freelance brand designer and art director based in Belgium, specializing in visual identities, packaging and AI campaigns.
+> Freelance brand designer and art director based in Belgium, specializing in visual identities, packaging design and AI campaigns.
 
-- [Portfolio](https://maariteal.com/)
-- [Brand identities](https://maariteal.com/identities/)
-- [AI campaigns and imagery](https://maariteal.com/campaigns/)
-- [About](https://maariteal.com/about/)
-- [Journal](https://maariteal.com/blog/)
-- [Contact](https://maariteal.com/contact/)
+Contact: hi@maariteal.com
+
+## Core pages
+
+- [Freelance Brand Designer in Belgium](https://maariteal.com/)
+- [Maryam Talebi Nia — Brand Strategy & Art Direction](https://maariteal.com/about/)
+- [Journal on Design and AI](https://maariteal.com/blog/)
+- [AI Art Direction for Fashion & Product Campaigns](https://maariteal.com/campaigns/)
+- [Contact Maryam Talebi Nia](https://maariteal.com/contact/)
+- [Working with Maariteal — Client FAQ](https://maariteal.com/faq/)
+- [Brand Identity & Packaging Design Portfolio](https://maariteal.com/identities/)
+
+## Portfolio projects
+
+- [DORSA — AI Fashion Campaigns for Leather Accessories](https://maariteal.com/ai-fashion-retail-visuals-campaigns-e-commerce/)
+- [AI Furniture Visualization — Material & Finish Studies](https://maariteal.com/ai-furniture-material-swaps-product-visualization/)
+- [DORSA — AI Jewelry Photography & Campaign Imagery](https://maariteal.com/ai-jewelry-visuals-ecommerce-product-campaign-imagery/)
+- [AI Rug Visualization — Interiors & Textile Imagery](https://maariteal.com/ai-rug-imagery-lifestyle-product-visualization/)
+- [AI’s Summer Dream — Portrait in a Flower Field](https://maariteal.com/ai-s-summer-dream-a-child-s-smile/)
+- [Alpha Barber Shop — Barbershop Branding in Belgium](https://maariteal.com/alpha-barber-shop/)
+- [Art Platform — Bilingual Visual Identity Design](https://maariteal.com/art-platform/)
+- [CeraVe Hand Cream — Product Imagery Study](https://maariteal.com/cerave-therapeutic-hand-cream-visual-appeal/)
+- [CHROMA — Puzzle Game Branding & UI Design](https://maariteal.com/chroma/)
+- [Coffee Gap — Coffee Branding & Illustrated Packaging](https://maariteal.com/coffee-gap/)
+- [Dr. Spine — Physician Branding & Illustration](https://maariteal.com/dr-spine/)
+- [Dreamscape Dimensions — Surreal AI Art](https://maariteal.com/dreamscape-dimensions/)
+- [Dreamy Creature Collection — AI Character Illustrations](https://maariteal.com/dreamy-creature-collection-ai-generated-3d-illustrations-of-soft-fantasy-characters/)
+- [Keshtyaar — Clarity from Above | AgriTech Brand Identity](https://maariteal.com/keshtyaar/)
+- [La Nuit Porte Conseil — Logo & Emblem Design](https://maariteal.com/la-nuit-porte-conseil/)
+- [Mr. Tony — Food Branding & Packaging Design](https://maariteal.com/mr-tony/)
+- [Mute — Stationery Branding & Illustration](https://maariteal.com/mute/)
+- [Nature’s Canvas, Coder’s Dream — Digital Garden Art](https://maariteal.com/nature-s-canvas-coder-s-dream/)
+- [Paaye — Fitness App Brand Identity](https://maariteal.com/paaye/)
+- [Peel Club — Café Branding & Packaging Design](https://maariteal.com/peel-club/)
+- [Porcelain Dreams — AI Still Life Series](https://maariteal.com/porcelain-dreams-ai-still-life-series/)
+- [Prada-Inspired AI Fashion Campaign Study](https://maariteal.com/prada-ai-couture-campaign-nature-light-emotion/)
+- [Redcrow Studio — Game Studio Branding in Belgium](https://maariteal.com/redcrow-studio/)
+- [Ruba Sushi — Restaurant Branding in Antwerp](https://maariteal.com/ruba-sushi/)
+- [SERA — AI Skincare Product Imagery & Campaign](https://maariteal.com/sera-hydrating-serum-ai-beauty-campaign-product-video/)
+- [Sunset Hues Portrait — AI Portrait Study](https://maariteal.com/sunset-hues-portrait/)
+- [Surreal Stories — AI Animal Portraits](https://maariteal.com/surreal-stories-in-creative-branding/)
+- [Sweet Girl & Ginger Cat Animation Short](https://maariteal.com/sweet-girl-ginger-cat-animation-short/)
+- [The Art of Taste — AI Food Photography Study](https://maariteal.com/the-art-of-taste-ai-food-motion-series/)
+- [The Day the Cat Got Big — Surreal Image Study](https://maariteal.com/the-day-the-cat-got-big/)
+- [Tom Ford Perfume — Independent AI Campaign Study](https://maariteal.com/tom-ford-perfume-campaignai-photoreal-product-visualization/)
+- [Wild Wonders — Animal Imagery & Digital Art](https://maariteal.com/wild-wonders-a-spectrum-of-life/)
+
+## Journal articles
+
+- [AI and Visual Design: Why Human Judgment Still Matters](https://maariteal.com/blog/ai-visual-design-human-judgment/)
+- [Generative AI, Design Creativity, and the Role of Text and Images](https://maariteal.com/blog/does-generative-ai-help-designers-think-better-or-just-make-ideas-look-finished/)
+- [How to Run a One-Person Design Studio with AI Agents](https://maariteal.com/blog/running-a-one-person-design-studio-with-ai-agents/)
+- [Speed Is Not a Creative Strategy: The Designer’s Role in AI](https://maariteal.com/blog/speed-is-not-a-creative-strategy/)
+
+## Other public pages
+
+- [CHROMA Privacy Policy](https://maariteal.com/chroma/privacy-policy/)
+
+## Machine-readable resources
+
 - [Sitemap](https://maariteal.com/sitemap.xml)
+- [Crawler policy](https://maariteal.com/robots.txt)
