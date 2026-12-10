@@ -1,38 +1,20 @@
-# Portfolio website with admin
+# Maariteal portfolio
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+Plain HTML, CSS, browser JavaScript and local media in `public/`. No framework, database, CMS, package manager or build step.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/talebiniam-4502s-projects/v0-portfolio-website-with-admin)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/jFUUPVipQxh)
-
-## Overview
-
-Payload CMS integration and deployment instructions are in
-[docs/payload-cms.md](docs/payload-cms.md). The CMS editor runs at `/cms` and
-supports projects, media, and pages with nested subpages. Enable it after
-initializing the CMS database and importing existing content.
-
-The production cutover and rollback runbook is in
-[docs/cms-migration-plan.md](docs/cms-migration-plan.md).
-
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
+## Preview and check
+```sh
+python3 -m http.server 8000 --directory public
+python3 tests/check_site.py
+```
+Open http://localhost:8000/.
 
 ## Deployment
+- Vercel: `vercel.json` selects Other, skips install/build, and serves `public/`. Ensure the project's Root Directory is the repository root.
+- GitHub Pages: select **Settings → Pages → Source → GitHub Actions**. The included workflow validates and uploads `public/` on main and deploys it unchanged. Pull requests validate only.
+- Verify the GitHub Pages preview before switching the existing custom domain. Configure `maariteal.com` in Pages settings, verify domain ownership, update DNS according to GitHub's settings, and enable HTTPS. Do not change DNS until the preview is verified; Vercel can continue serving production until cutover.
 
-Your project is live at:
+## URLs
+Page directories contain index.html so all previous production slugs resolve without .html. GitHub Pages may redirect a slashless URL to the equivalent trailing-slash URL. Canonical URLs use the production custom domain with trailing slashes.
 
-**[https://vercel.com/talebiniam-4502s-projects/v0-portfolio-website-with-admin](https://vercel.com/talebiniam-4502s-projects/v0-portfolio-website-with-admin)**
-
-## Build your app
-
-Continue building your app on:
-
-**[https://v0.app/chat/jFUUPVipQxh](https://v0.app/chat/jFUUPVipQxh)**
-
-## How It Works
-
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+Previous application and CMS source remain recoverable in Git history (commit `9fd8f0a` includes the original static export). No production database or media storage was deleted during this conversion. Do not retire those services until the public deployment and content are verified.

@@ -1,9 +1,7 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Static portfolio
 
-## This is NOT the Next.js you know
+The deployable website lives in `public/`. Use HTML, CSS and browser JavaScript only. No framework, server, package installation or build is required.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+Keep existing public slugs stable. Pages use directory indexes (`slug/index.html`) and relative asset/navigation URLs so they work on both a custom domain and a GitHub Pages project subpath. Keep canonical URLs and the sitemap aligned with production.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+Run `python3 tests/check_site.py` before changing deployment or navigation.
