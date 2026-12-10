@@ -1,0 +1,30 @@
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /api
+
+User-Agent: GPTBot
+User-Agent: ChatGPT-User
+User-Agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /api
+
+User-Agent: PerplexityBot
+User-Agent: YouBot
+User-Agent: Applebot
+Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /api
+
+User-Agent: Claude-Web
+User-Agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /api
+
+Sitemap: https://maariteal.com/sitemap.xml

@@ -1,0 +1,121 @@
+const album = document.querySelector('[data-slideshow]');
+if (album) {
+  const sources = Array.from(album.querySelectorAll('.gallery-photo'));
+  const viewer = document.querySelector('#image-viewer');
+  const stage = document.createElement('section');
+  stage.className = 'slide-stage';
+  stage.setAttribute('aria-label', 'Project images');
+  stage.setAttribute('aria-roledescription', 'carousel');
+
+  const controls = document.createElement('div');
+  controls.className = 'slide-controls';
+  controls.innerHTML = '<button type="button" class="step" aria-label="Previous image">‹</button><output aria-live="polite"></output><button type="button" class="step" aria-label="Next image">›</button><button type="button" class="expand-slide">Full size</button>';
+  const [previous, next, expand] = controls.querySelectorAll('button');
+  const status = controls.querySelector('output');
+  const strip = document.createElement('div');
+  strip.className = 'slide-thumbs';
+  strip.setAttribute('role', 'group');
+  strip.setAttribute('aria-label', 'Choose an image');
+  const bar = document.createElement('div');
+  bar.className = 'slide-bar';
+  bar.append(strip, controls);
+  album.after(stage, bar);
+  album.hidden = true;
+
+  let current = 0;
+  let suppressClickUntil = 0;
+  const wrap = index => (index + sources.length) % sources.length;
+  const slides = [];
+  const thumbs = [];
+  sources.forEach((source, index) => {
+    const photo = source.querySelector('img');
+    const slide = document.createElement('button');
+    slide.type = 'button';
+    slide.className = 'slide-image';
+    const image = new Image(photo.width, photo.height);
+    image.alt = photo.alt;
+    image.decoding = "async";
+    image.draggable = false;
+    slide.append(image);
+    stage.append(slide);
+    slides.push(slide);
+    slide.addEventListener('click', event => {
+      if (event.detail && performance.now() < suppressClickUntil) return;
+      select(index === current ? current + 1 : index);
+      slides[current].focus({preventScroll: true});
+    });
+
+    const thumb = document.createElement('button');
+    thumb.type = 'button';
+    thumb.setAttribute('aria-label', 'Show image ' + (index + 1) + ': ' + photo.alt);
+    const thumbnail = new Image();
+    thumbnail.loading = 'lazy';
+    thumbnail.src = photo.dataset.thumb || photo.src;
+    thumbnail.alt = '';
+    thumb.append(thumbnail);
+    strip.append(thumb);
+    thumbs.push(thumb);
+    thumb.addEventListener('click', () => select(index));
+  });
+
+  function select(index) {
+    current = wrap(index);
+    slides.forEach((slide, i) => {
+      const slot = i === current ? 'current' : i === wrap(current - 1) ? 'previous' : i === wrap(current + 1) ? 'next' : 'off';
+      slide.dataset.slot = slot;
+      slide.inert = slot === 'off';
+      slide.tabIndex = slot === 'current' ? 0 : -1;
+      const image = slide.firstElementChild;
+      if (slot !== 'off') {
+        const original = sources[i].querySelector('img');
+        image.sizes = slot === 'current' ? original.sizes : '(max-width: 600px) 15vw, min(20vw, 19rem)';
+        if (!image.hasAttribute('src')) {
+          image.srcset = original.srcset;
+          image.src = original.src;
+        }
+      }
+      const action = slot === 'previous' ? 'Previous image' : 'Next image';
+      slide.setAttribute('aria-label', slot === 'current' ? image.alt + '. Show next image' : action + ': ' + image.alt);
+      thumbs[i].setAttribute('aria-pressed', String(i === current));
+    });
+    status.textContent = (current + 1) + ' / ' + slides.length;
+    const thumb = thumbs[current].getBoundingClientRect();
+    const bounds = strip.getBoundingClientRect();
+    if (thumb.left < bounds.left || thumb.right > bounds.right) {
+      strip.scrollLeft += thumb.left - bounds.left - (bounds.width - thumb.width) / 2;
+    }
+  }
+
+  function keyStep(event) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    select(current + (event.key === 'ArrowRight' ? 1 : -1));
+    if (stage.contains(event.target)) slides[current].focus({preventScroll:true});
+    else if (strip.contains(event.target)) thumbs[current].focus({preventScroll:true});
+  }
+  stage.addEventListener('keydown', keyStep);
+  bar.addEventListener('keydown', keyStep);
+  previous.addEventListener('click', () => select(current - 1));
+  next.addEventListener('click', () => select(current + 1));
+  expand.addEventListener('click', () => sources[current].click());
+  viewer.addEventListener('close', () => {
+    const i = sources.findIndex(source => source.href === viewer.querySelector('img').src);
+    if (i >= 0) select(i);
+    expand.focus({preventScroll:true});
+  });
+
+  let start;
+  stage.addEventListener('pointerdown', event => {
+    if (event.isPrimary && event.button === 0) start = {id:event.pointerId, x:event.clientX, y:event.clientY};
+  });
+  stage.addEventListener('pointercancel', () => { start = null; });
+  stage.addEventListener('pointerup', event => {
+    if (!start || event.pointerId !== start.id) return;
+    const dx = event.clientX - start.x, dy = event.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) < 32 || Math.abs(dx) <= Math.abs(dy)) return;
+    suppressClickUntil = performance.now() + 450;
+    select(current + (dx < 0 ? 1 : -1));
+  });
+  select(0);
+}
