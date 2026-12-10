@@ -1,9 +1,54 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://maariteal.com/</loc>
+    <image:image>
+      <image:loc>https://maariteal.com/media/identities/paaye/logo-cover.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/p1-00.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://maariteal.com/about/</loc>
     <image:image>
       <image:loc>https://maariteal.com/media/maryam-editorial-portrait.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://maariteal.com/ai-fashion-retail-visuals-campaigns-e-commerce/</loc>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/p20-03.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/p20-00.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/p20-01.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/p20-04.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/p20-05.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/p20-06.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/p20-07.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/p20-08.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/p20-09.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/p20-10.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/p20-11.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -145,13 +190,13 @@
     </image:image>
   </url>
   <url>
+    <loc>https://maariteal.com/blog/</loc>
+  </url>
+  <url>
     <loc>https://maariteal.com/blog/ai-visual-design-human-judgment/</loc>
   </url>
   <url>
     <loc>https://maariteal.com/blog/does-generative-ai-help-designers-think-better-or-just-make-ideas-look-finished/</loc>
-  </url>
-  <url>
-    <loc>https://maariteal.com/blog/</loc>
   </url>
   <url>
     <loc>https://maariteal.com/blog/running-a-one-person-design-studio-with-ai-agents/</loc>
@@ -215,6 +260,9 @@
     <image:image>
       <image:loc>https://maariteal.com/media/projects/p14-00.webp</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/sweet-girl-ginger-cat.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://maariteal.com/cerave-therapeutic-hand-cream-visual-appeal/</loc>
@@ -244,6 +292,9 @@
     </image:image>
   </url>
   <url>
+    <loc>https://maariteal.com/chroma/privacy-policy/</loc>
+  </url>
+  <url>
     <loc>https://maariteal.com/coffee-gap/</loc>
     <image:image>
       <image:loc>https://maariteal.com/media/identities/coffee-gap/01-espresso-bar-cups.webp</image:loc>
@@ -269,42 +320,6 @@
   </url>
   <url>
     <loc>https://maariteal.com/contact/</loc>
-  </url>
-  <url>
-    <loc>https://maariteal.com/ai-fashion-retail-visuals-campaigns-e-commerce/</loc>
-    <image:image>
-      <image:loc>https://maariteal.com/media/projects/p20-03.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://maariteal.com/media/projects/p20-00.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://maariteal.com/media/projects/p20-01.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://maariteal.com/media/projects/p20-04.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://maariteal.com/media/projects/p20-05.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://maariteal.com/media/projects/p20-06.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://maariteal.com/media/projects/p20-07.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://maariteal.com/media/projects/p20-08.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://maariteal.com/media/projects/p20-09.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://maariteal.com/media/projects/p20-10.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://maariteal.com/media/projects/p20-11.webp</image:loc>
-    </image:image>
   </url>
   <url>
     <loc>https://maariteal.com/dr-spine/</loc>
@@ -361,6 +376,9 @@
     </image:image>
   </url>
   <url>
+    <loc>https://maariteal.com/faq/</loc>
+  </url>
+  <url>
     <loc>https://maariteal.com/identities/</loc>
     <image:image>
       <image:loc>https://maariteal.com/media/peel-club/peel-02.webp</image:loc>
@@ -397,15 +415,6 @@
     </image:image>
     <image:image>
       <image:loc>https://maariteal.com/media/identities/ruba-sushi/window-identity.webp</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://maariteal.com/</loc>
-    <image:image>
-      <image:loc>https://maariteal.com/media/identities/paaye/logo-cover.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://maariteal.com/media/projects/p1-00.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -697,6 +706,12 @@
     </image:image>
   </url>
   <url>
+    <loc>https://maariteal.com/sweet-girl-ginger-cat-animation-short/</loc>
+    <image:image>
+      <image:loc>https://maariteal.com/media/projects/sweet-girl-ginger-cat.png</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://maariteal.com/the-art-of-taste-ai-food-motion-series/</loc>
     <image:image>
       <image:loc>https://maariteal.com/media/projects/p7-01.webp</image:loc>
@@ -747,9 +762,4 @@
       <image:loc>https://maariteal.com/media/projects/p15-03.webp</image:loc>
     </image:image>
   </url>
-  <url>
-    <loc>https://maariteal.com/faq/</loc>
-  </url>
-  <url><loc>https://maariteal.com/sweet-girl-ginger-cat-animation-short/</loc><image:image><image:loc>https://maariteal.com/media/projects/sweet-girl-ginger-cat.png</image:loc></image:image></url>
-  <url><loc>https://maariteal.com/chroma/privacy-policy/</loc></url>
 </urlset>

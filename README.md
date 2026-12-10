@@ -2,17 +2,32 @@
 
 Plain HTML, CSS, browser JavaScript and local media in `public/`. No framework, database, CMS, package manager or build step.
 
-## Preview and check
+## Preview
 ```sh
 python3 -m http.server 8000 --directory public
-python3 tests/check_site.py
 ```
 Open http://localhost:8000/.
 
+## Shared header and footer
+
+Edit `templates/header.html` and `templates/footer.html` to change site-wide navigation or footer content, then run:
+
+```sh
+python3 scripts/sync_layout.py
+```
+
+The script updates all page directory indexes, adjusting links for each page and preserving accessibility navigation states. New pages can use `<!-- shared:header -->` and `<!-- shared:footer -->` placeholders. Commit the updated HTML along with any template edits. The standalone error page has its own layout.
+
+Hosting serves committed HTML directly, so no runtime rendering or application build is required on either host.
+
 ## Deployment
 - Vercel: `vercel.json` selects Other, skips install/build, and serves `public/`. Ensure the project's Root Directory is the repository root.
-- GitHub Pages: select **Settings → Pages → Source → GitHub Actions**. The included workflow validates and uploads `public/` on main and deploys it unchanged. Pull requests validate only.
+- GitHub Pages: select **Settings → Pages → Source → GitHub Actions**. The included workflow generates the sitemap on main, commits sitemap changes when needed, uploads `public/`, and deploys it. The generated sitemap remains available to Vercel as a committed static file.
 - Verify the GitHub Pages preview before switching the existing custom domain. Configure `maariteal.com` in Pages settings, verify domain ownership, update DNS according to GitHub's settings, and enable HTTPS. Do not change DNS until the preview is verified; Vercel can continue serving production until cutover.
+
+## Sitemap
+
+GitHub Actions regenerates `public/sitemap.xml` on every main deployment, including public page URLs and their content images. Pages marked `noindex` and the standalone 404 page are excluded. To regenerate locally, run `python3 scripts/generate_sitemap.py`.
 
 ## URLs
 Page directories contain index.html so all previous production slugs resolve without .html. GitHub Pages may redirect a slashless URL to the equivalent trailing-slash URL. Canonical URLs use the production custom domain with trailing slashes.

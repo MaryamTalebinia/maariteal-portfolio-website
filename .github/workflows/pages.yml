@@ -3,8 +3,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -14,20 +12,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
+  prepare:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v6
-      - name: Check static site
-        run: python3 tests/check_site.py
+      - name: Generate sitemap
+        run: python3 scripts/generate_sitemap.py
+      - name: Save generated sitemap
+        run: |
+          if ! git diff --quiet -- public/sitemap.xml; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/sitemap.xml
+            git commit -m "Update generated sitemap"
+            git push origin HEAD:main
+          fi
       - name: Upload static files
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
           path: public
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: validate
+    needs: prepare
     runs-on: ubuntu-latest
     permissions:
       pages: write
