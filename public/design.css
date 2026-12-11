@@ -341,6 +341,23 @@
   min-height: 52px;
   gap: 4px 16px;
 }
+@media (max-width: 720px) {
+  :root { scroll-padding-bottom: 12px; }
+  .shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: 0;
+  }
+  .shell > .footer {
+    position: static;
+    margin-top: auto;
+    margin-inline: calc(0px - var(--page));
+    padding-inline: var(--page);
+  }
+  .shell > main { margin-bottom: max(24px, 4vw); }
+}
 @media (max-width: 600px) {
   :root { --footer-height: 8rem; }
   .shell > .footer { padding-block-start: 5px; padding-block-end: calc(5px + env(safe-area-inset-bottom, 0px)); }
