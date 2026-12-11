@@ -34,6 +34,10 @@ jobs:
         run: |
           version=$(sha256sum public/design.css | cut -c1-12)
           find public -type f -name '*.html' -exec sed -i -E "s|(href=\"(\\.\\./)*design\\.css)\"|\\1?v=${version}\"|g" {} +
+      - name: Include portfolio analytics on content pages
+        run: |
+          version=$(sha256sum public/analytics.js | cut -c1-12)
+          find public -type f -name index.html -exec sed -i -E "s|(<script src=\")((\\.\\./)*)footer\\.js(\" defer></script>)|\\1\\2footer.js\\4\\1\\2analytics.js?v=${version}\\4|" {} +
       - name: Generate legacy project redirects
         run: python3 scripts/generate_legacy_redirects.py
       - name: Upload static files
