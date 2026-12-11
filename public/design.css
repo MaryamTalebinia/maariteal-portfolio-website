@@ -388,3 +388,52 @@
 .client-faq details[open] > summary::after { content: '−'; }
 .client-faq summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .client-faq details p { margin: 0 0 1.25rem; max-width: 62ch; }
+
+.menu-toggle { display: none; }
+@media (max-width: 720px) {
+  .header .menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .menu-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after {
+    width: 22px;
+    height: 2px;
+    background: currentColor;
+  }
+  .menu-toggle span { position: relative; }
+  .menu-toggle span::before, .menu-toggle span::after { content: ''; position: absolute; left: 0; }
+  .menu-toggle span::before { transform: translateY(-6px); }
+  .menu-toggle span::after { transform: translateY(6px); }
+  .menu-toggle[aria-expanded="true"] span { background: transparent; }
+  .menu-toggle[aria-expanded="true"] span::before { transform: rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span::after { transform: rotate(-45deg); }
+  .header .menu-toggle + .nav { display: none; }
+  .header .menu-toggle[aria-expanded="true"] + .nav {
+    display: grid;
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - var(--header-height) - var(--footer-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 0;
+    padding: 8px var(--edge) 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .header .menu-toggle + .nav a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0;
+    border: 0;
+    font: 700 1.25rem/1.3 Manrope, Arial, sans-serif;
+  }
+}
