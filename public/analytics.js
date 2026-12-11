@@ -12,12 +12,25 @@
     try { return localStorage.getItem(key); } catch { return null; }
   }
 
+  function gtag() { window.dataLayer.push(arguments); }
+
+  function trackContactClick(event) {
+    if (!loaded || window[disableKey]) return;
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    let name;
+    if (link.protocol === 'mailto:') name = 'email_link_click';
+    else if (link.origin === 'https://cal.com' && link.pathname === '/maryam-talebinia-6fmgmq/15min') name = 'book_call_click';
+    if (name) gtag('event', name, { send_to: measurementId });
+  }
+
+  document.addEventListener('click', trackContactClick);
+
   function enable() {
     window[disableKey] = false;
     if (loaded) return;
     loaded = true;
     window.dataLayer = window.dataLayer || [];
-    function gtag() { window.dataLayer.push(arguments); }
     gtag('consent', 'default', {
       analytics_storage: 'granted', ad_storage: 'denied',
       ad_user_data: 'denied', ad_personalization: 'denied'
