@@ -184,9 +184,15 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--home-gap);
 }
-.home-intro { padding-block: clamp(24px, 3vw, 40px); }
+.home-intro {
+  container-type: inline-size;
+  padding-block: clamp(24px, 3vw, 40px);
+}
+@media (min-width: 721px) {
+  .home-intro { width: calc((100% - var(--home-gap)) / 2); }
+}
 .home-intro h1 {
-  font: 700 clamp(1.9rem, 3.6vw, 3rem)/1.1 Manrope, Arial, sans-serif;
+  font: 700 clamp(1.9rem, 7cqi, 3rem)/1.1 Manrope, Arial, sans-serif;
   letter-spacing: -.05em;
   text-wrap: balance;
 }
@@ -196,7 +202,7 @@
   font-size: 1rem;
   line-height: 1.5;
   color: var(--muted);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .home .caption { border: 0; padding: 14px 0 0; }
 .home .caption h2 {
