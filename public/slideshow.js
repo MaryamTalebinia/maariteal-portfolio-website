@@ -24,6 +24,7 @@ if (album) {
 
   let current = 0;
   let suppressClickUntil = 0;
+  let selection = 0;
   const wrap = index => (index + sources.length) % sources.length;
   const slides = [];
   const thumbs = [];
@@ -41,8 +42,7 @@ if (album) {
     slides.push(slide);
     slide.addEventListener('click', event => {
       if (event.detail && performance.now() < suppressClickUntil) return;
-      select(index === current ? current + 1 : index);
-      slides[current].focus({preventScroll: true});
+      void select(index === current ? current + 1 : index, 'stage');
     });
 
     const thumb = document.createElement('button');
@@ -58,22 +58,28 @@ if (album) {
     thumb.addEventListener('click', () => select(index));
   });
 
-  function select(index) {
-    current = wrap(index);
+  function loadSlide(index, priority = 'low') {
+    const image = slides[index].firstElementChild;
+    const original = sources[index].querySelector('img');
+    // Neighbours use the same viewing resolution as the centre image, so moving
+    // a preview into the centre does not start a second, larger download.
+    image.fetchPriority = priority;
+    image.sizes = original.sizes;
+    if (!image.hasAttribute('src')) {
+      image.srcset = original.srcset;
+      image.src = original.src;
+    }
+    return image;
+  }
+
+  function render(index) {
+    current = index;
     slides.forEach((slide, i) => {
       const slot = i === current ? 'current' : i === wrap(current - 1) ? 'previous' : i === wrap(current + 1) ? 'next' : 'off';
       slide.dataset.slot = slot;
       slide.inert = slot === 'off';
       slide.tabIndex = slot === 'current' ? 0 : -1;
       const image = slide.firstElementChild;
-      if (slot !== 'off') {
-        const original = sources[i].querySelector('img');
-        image.sizes = slot === 'current' ? original.sizes : '(max-width: 600px) 15vw, min(20vw, 19rem)';
-        if (!image.hasAttribute('src')) {
-          image.srcset = original.srcset;
-          image.src = original.src;
-        }
-      }
       const action = slot === 'previous' ? 'Previous image' : 'Next image';
       slide.setAttribute('aria-label', slot === 'current' ? image.alt + '. Show next image' : action + ': ' + image.alt);
       thumbs[i].setAttribute('aria-pressed', String(i === current));
@@ -84,14 +90,35 @@ if (album) {
     if (thumb.left < bounds.left || thumb.right > bounds.right) {
       strip.scrollLeft += thumb.left - bounds.left - (bounds.width - thumb.width) / 2;
     }
+    const neighbours = new Set([wrap(current - 1), wrap(current + 1)]);
+    neighbours.delete(current);
+    neighbours.forEach(i => loadSlide(i));
+  }
+
+  async function select(index, focus) {
+    const target = wrap(index);
+    const request = ++selection;
+    const image = loadSlide(target, 'high');
+    stage.setAttribute('aria-busy', 'true');
+    try {
+      // Keep the existing photograph visible until its replacement is decoded.
+      await image.decode();
+      if (request !== selection) return;
+      render(target);
+      if (focus === 'stage') slides[current].focus({preventScroll: true});
+      else if (focus === 'strip') thumbs[current].focus({preventScroll: true});
+    } catch {
+      // A failed request leaves the previous slide and controls usable.
+    } finally {
+      if (request === selection) stage.setAttribute('aria-busy', 'false');
+    }
   }
 
   function keyStep(event) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    select(current + (event.key === 'ArrowRight' ? 1 : -1));
-    if (stage.contains(event.target)) slides[current].focus({preventScroll:true});
-    else if (strip.contains(event.target)) thumbs[current].focus({preventScroll:true});
+    const focus = stage.contains(event.target) ? 'stage' : strip.contains(event.target) ? 'strip' : null;
+    void select(current + (event.key === 'ArrowRight' ? 1 : -1), focus);
   }
   stage.addEventListener('keydown', keyStep);
   bar.addEventListener('keydown', keyStep);
@@ -117,5 +144,6 @@ if (album) {
     suppressClickUntil = performance.now() + 450;
     select(current + (dx < 0 ? 1 : -1));
   });
-  select(0);
+  loadSlide(0, 'high');
+  render(0);
 }

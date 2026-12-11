@@ -13,7 +13,9 @@ const active = state => playing && state.visible && !document.hidden;
 async function prepareCard(state) {
   const { card } = state;
   // The visible photograph always gets the connection before optional covers.
-  await card.querySelector('img').decode().catch(() => {});
+  await Promise.all(states.filter(item => item.visible).map(item =>
+    item.card.querySelector('img').decode().catch(() => {})
+  ));
   if (!active(state)) return null;
   const response = await fetch(card.href, { priority: 'low' });
   if (!response.ok) throw new Error('Project index unavailable');
@@ -126,14 +128,8 @@ control.addEventListener('click', () => { playing = !playing; refresh(); });
 document.addEventListener('visibilitychange', refresh);
 motion.addEventListener('change', () => { playing = !motion.matches && !constrained; refresh(); });
 
-function start() {
-  const ready = () => {
-    started = true;
-    control.hidden = false;
-    refresh();
-  };
-  if ('requestIdleCallback' in window) window.requestIdleCallback(ready, { timeout: 2000 });
-  else setTimeout(ready, 1000);
-}
-if (document.readyState === 'complete') start();
-else window.addEventListener('load', start, { once: true });
+// This deferred script runs after the HTML is parsed. Visible photographs are
+// awaited in prepareCard; unrelated page requests do not delay the controls.
+started = true;
+control.hidden = false;
+refresh();
