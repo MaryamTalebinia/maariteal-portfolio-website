@@ -34,6 +34,8 @@ jobs:
         run: |
           version=$(sha256sum public/design.css | cut -c1-12)
           find public -type f -name '*.html' -exec sed -i -E "s|(href=\"(\\.\\./)*design\\.css)\"|\\1?v=${version}\"|g" {} +
+      - name: Generate legacy project redirects
+        run: python3 scripts/generate_legacy_redirects.py
       - name: Upload static files
         uses: actions/upload-pages-artifact@v4
         with:
