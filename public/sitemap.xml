@@ -200,6 +200,9 @@
   </url>
   <url>
     <loc>https://maariteal.com/blog/dont-panic-rethink-your-creative-path/</loc>
+    <image:image>
+      <image:loc>https://maariteal.com/blog/dont-panic-rethink-your-creative-path/cover.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://maariteal.com/blog/running-a-one-person-design-studio-with-ai-agents/</loc>
