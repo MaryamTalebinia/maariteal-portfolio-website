@@ -40,8 +40,14 @@ jobs:
           find public -type f -name index.html -exec sed -i -E "s|(<script src=\")((\\.\\./)*)footer\\.js(\" defer></script>)|\\1\\2footer.js\\4\\1\\2analytics.js?v=${version}\\4|" {} +
       - name: Generate legacy project redirects
         run: python3 scripts/generate_legacy_redirects.py
-      - name: Prepare the Don’t Panic journal cover
-        run: base64 --decode assets/dont-panic-rethink-your-creative-path.jpg.base64 > public/blog/dont-panic-rethink-your-creative-path/cover.jpg
+      - name: Prepare journal covers
+        run: |
+          for cover in assets/*.jpg.base64; do
+            slug=$(basename "$cover" .jpg.base64)
+            if [ -d "public/blog/$slug" ]; then
+              base64 --decode "$cover" > "public/blog/$slug/cover.jpg"
+            fi
+          done
       - name: Upload static files
         uses: actions/upload-pages-artifact@v4
         with:
