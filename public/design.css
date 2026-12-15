@@ -378,7 +378,8 @@
   .footer .footnav {
     grid-area: 1 / 1;
     display: grid;
-    grid-template-columns: repeat(4, max-content);
+    grid-template-columns: repeat(5, max-content);
+    column-gap: 6px;
     justify-content: space-between;
   }
   .footnav a[href^="mailto:"] {
