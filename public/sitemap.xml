@@ -218,6 +218,9 @@
   </url>
   <url>
     <loc>https://maariteal.com/blog/the-prompt-is-not-the-point/</loc>
+    <image:image>
+      <image:loc>https://maariteal.com/blog/the-prompt-is-not-the-point/cover.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://maariteal.com/campaigns/</loc>
