@@ -8,15 +8,8 @@ SEO = {
  "identity_meta":("Création d’identité visuelle et design packaging | Maariteal","Confiez votre identité visuelle, logo, charte graphique ou design packaging à Maryam Talebi Nia, graphiste et directrice artistique indépendante."),
  "campaign_intro":"Direction artistique et production de campagnes assistées par IA pour la mode, les accessoires et les produits.",
  "campaign_meta":("Direction artistique freelance et campagnes IA | Maariteal","Direction artistique, lookbooks, campagnes de mode et images de produits assistées par IA pour le retail, l’e-commerce et l’éditorial."),
- "identity_service":("Création d’identité visuelle et packaging",[
-  ("Identité de marque et charte graphique","Un système visuel cohérent : logo, typographie, couleurs, illustrations et guide d’utilisation, du lancement d’une marque à sa refonte."),
-  ("Design packaging et restauration","Identités pour cafés et restaurants, emballages à emporter, étiquettes, menus et signalétique selon le périmètre défini. Découvrez <a href=\"../../peel-club/\" hreflang=\"en\">Peel Club</a> et <a href=\"../../coffee-gap/\" hreflang=\"en\">Coffee Gap</a>."),
-  ("Un processus clair","Nous définissons le brief et les livrables, explorons les pistes créatives, affinons la direction retenue puis préparons les fichiers finaux. Consultez le <a href=\"../../redcrow-studio/brand-book/\" hreflang=\"en\">brand book Redcrow Studio</a> (en anglais).")],"Discutons de votre projet de marque"),
- "campaign_service":("Direction artistique et production visuelle",[
-  ("Campagnes et lookbooks","Concept créatif, direction du stylisme, images éditoriales et visuels de campagne pour les marques de mode et d’accessoires. Découvrez les campagnes <a href=\"../../ai-fashion-retail-visuals-campaigns-e-commerce/\" hreflang=\"en\">DORSA</a>."),
-  ("Imagerie produit assistée par IA","À partir des références produit, je développe les compositions, la lumière et les environnements, puis vérifie les détails avec vous."),
-  ("Du brief aux livrables","Nous convenons de la direction créative, des formats, des étapes de validation et des fichiers à livrer.")],"Discutons de votre campagne"),
- "brief":"Pour établir un devis, indiquez le nom ou le site de votre marque, les livrables souhaités, la date de lancement et votre budget indicatif.",
+ "project_cta":"Me contacter",
+ "brief":"Pour établir un devis, indiquez le nom ou le site de votre marque, les livrables souhaités, la date de lancement et votre budget indicatif. Nous convenons du périmètre, des étapes et des modalités de retour avant de commencer.",
  "related":"Autres projets"},
 "de": {
  "home_intro":"Ich bin Maryam Talebi Nia, freiberufliche Brand Designerin und Art Directorin mit Sitz in Belgien. Ich arbeite mit Marken weltweit zusammen.",
@@ -26,15 +19,8 @@ SEO = {
  "identity_meta":("Corporate Design & Verpackungsdesign | Maariteal","Visuelle Markenidentität, Logo-Systeme, Markenrichtlinien und Verpackungsdesign von der freiberuflichen Designerin Maryam Talebi Nia."),
  "campaign_intro":"Art Direction und KI-gestützte Kampagnenproduktion für Mode, Accessoires und Produktvisualisierung.",
  "campaign_meta":("Freelance Art Direction & KI-Kampagnen | Maariteal","Kreative Art Direction, Fashion-Kampagnen, Lookbooks und KI-gestützte Produktvisualisierung für Retail, E-Commerce und Editorial."),
- "identity_service":("Markendesign und Verpackungsdesign",[
-  ("Corporate Design und Brand Guidelines","Logo-Systeme, Typografie, Farbpaletten, Illustration und Gestaltungsrichtlinien für neue Marken und visuelle Neuausrichtungen."),
-  ("Verpackungsdesign für Gastronomie und Handel","Visuelle Identitäten für Restaurants und Cafés, Verpackungen, Etiketten, Speisekarten und Beschilderung nach vereinbartem Umfang. Beispiele: <a href=\"../../peel-club/\" hreflang=\"en\">Peel Club</a> und <a href=\"../../coffee-gap/\" hreflang=\"en\">Coffee Gap</a>."),
-  ("Zusammenarbeit","Wir klären Briefing und Anforderungen, entwickeln Konzepte, verfeinern die ausgewählte Richtung und liefern die vereinbarten Dateien. Das <a href=\"../../redcrow-studio/brand-book/\" hreflang=\"en\">Redcrow Studio Brand Book</a> ist auf Englisch verfügbar.")],"Markenprojekt besprechen"),
- "campaign_service":("Art Direction und Kampagnenproduktion",[
-  ("Fashion-Kampagnen und Lookbooks","Kreativkonzept, Styling-Richtung und zusammenhängende Bildwelten für Mode- und Accessoire-Marken. Beispiel: <a href=\"../../ai-fashion-retail-visuals-campaigns-e-commerce/\" hreflang=\"en\">DORSA</a>."),
-  ("KI-gestützte Produktvisualisierung","Auf Basis von Produktreferenzen entwickle ich Kompositionen, Licht und Bildumgebungen. Wichtige Produktdetails prüfen wir gemeinsam."),
-  ("Vom Briefing zur Lieferung","Wir definieren kreative Richtung, Formate und Freigaben und liefern die vereinbarten finalen Kampagnenmotive.")],"Kampagnenprojekt besprechen"),
- "brief":"Für eine Projekteinschätzung senden Sie bitte Ihren Markennamen oder Ihre Website, die benötigten Leistungen, den geplanten Starttermin und einen ungefähren Budgetrahmen.",
+ "project_cta":"Kontakt aufnehmen",
+ "brief":"Für eine Projekteinschätzung senden Sie bitte Ihren Markennamen oder Ihre Website, die benötigten Leistungen, den geplanten Starttermin und einen ungefähren Budgetrahmen. Leistungsumfang, Meilensteine und Feedback stimmen wir vor Projektbeginn ab.",
  "related":"Weitere Projekte"},
 "ar": {
  "home_intro":"أنا مريم طالبي نيا، مصممة هويات بصرية ومديرة فنية مستقلة، مقيمة في بلجيكا وأعمل مع علامات تجارية حول العالم.",
@@ -44,14 +30,7 @@ SEO = {
  "identity_meta":("تصميم الهوية البصرية وتغليف المنتجات | Maariteal","خدمات تصميم الهوية التجارية والشعارات ودليل الهوية وتغليف المنتجات للمطاعم والمقاهي والعلامات التجارية، بالتعاون عن بُعد."),
  "campaign_intro":"إخراج فني وإنتاج صور الحملات الإعلانية للأزياء والمنتجات بمساعدة الذكاء الاصطناعي.",
  "campaign_meta":("الإخراج الفني وتصميم الحملات الإعلانية | Maariteal","إخراج فني لحملات الأزياء وكتالوجات المنتجات وصور الحملات الإعلانية بمساعدة الذكاء الاصطناعي."),
- "identity_service":("خدمات تصميم الهوية التجارية والتغليف",[
-  ("الهوية البصرية ودليل العلامة","تصميم نظام بصري متكامل يشمل الشعار والخطوط والألوان والرسوم ودليل تطبيق الهوية، للعلامات الجديدة أو التي تحتاج إلى تطوير."),
-  ("تصميم هوية المطاعم والمقاهي والتغليف","تصميم عبوات المنتجات والقوائم والتغليف واللافتات وفق نطاق المشروع المتفق عليه. شاهد <a href=\"../../peel-club/\" hreflang=\"en\">Peel Club</a> و<a href=\"../../coffee-gap/\" hreflang=\"en\">Coffee Gap</a>."),
-  ("طريقة العمل عن بُعد","نتفق على الموجز والمخرجات والجدول الزمني، ثم نستعرض الأفكار ونطوّر الاتجاه المعتمد ونسلّم الملفات النهائية. نحدد متطلبات مراجعة النصوص العربية والطباعة مسبقًا. شاهد <a href=\"../../redcrow-studio/brand-book/\" hreflang=\"en\">دليل هوية Redcrow Studio</a> بالإنجليزية.")],"ناقش مشروع هويتك البصرية"),
- "campaign_service":("الإخراج الفني وإنتاج الحملات",[
-  ("حملات الأزياء وكتالوجات المنتجات","تطوير الفكرة البصرية والتنسيق الفني وصور الحملات للعلامات التجارية في مجال الأزياء والإكسسوارات. شاهد أعمال <a href=\"../../ai-fashion-retail-visuals-campaigns-e-commerce/\" hreflang=\"en\">DORSA</a>."),
-  ("صور المنتجات بالذكاء الاصطناعي","أطوّر التكوين والإضاءة والبيئة البصرية بالاعتماد على مراجع المنتج، مع مراجعة التفاصيل البصرية المهمة مع العميل."),
-  ("من الموجز إلى التسليم","نحدد الاتجاه الإبداعي والمقاسات ومراحل المراجعة والملفات النهائية المتفق عليها.")],"ناقش مشروع حملتك"),
- "brief":"لتقدير نطاق المشروع، أرسل اسم علامتك التجارية أو موقعها، والمخرجات المطلوبة، وموعد الإطلاق، والميزانية التقريبية.",
+ "project_cta":"تواصل معي",
+ "brief":"لتقدير نطاق المشروع، أرسل اسم علامتك التجارية أو موقعها، والمخرجات المطلوبة، وموعد الإطلاق، والميزانية التقريبية. نتفق على نطاق العمل ومراحله وآلية المراجعة قبل البدء.",
  "related":"أعمال أخرى"}
 }

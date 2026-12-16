@@ -52,9 +52,7 @@ def translate(route, source, locale, d):
         src=re.sub(r'(<a class="card" href="[^"]+")>',r'\1 hreflang="en">',src)
         src=src.replace('<h2>','<h2 lang="en">')
         src=src.replace('<h2 lang="en">Related work</h2>','<h2>'+ESC(local_seo["related"])+'</h2>')
-        heading, blocks, cta=local_seo["identity_service" if route=="identities/" else "campaign_service"]
-        service=f'<section class="service-info" aria-label="{ESC(heading)}"><h2>{ESC(heading)}</h2>'+''.join(f'<div class="service-block"><h3>{ESC(h)}</h3><div><p>{copy}</p></div></div>' for h,copy in blocks)+f'<a class="service-cta" href="../contact/">{ESC(cta)}</a></section>'
-        src=re.sub(r'<section class="service-info"[^>]*>.*?</section>',lambda _:service,src,flags=re.S)
+        src=re.sub(r'(<p class="portfolio-contact"><a[^>]*>).*?(</a></p>)',lambda m:m[1]+ESC(local_seo["project_cta"])+m[2],src)
     elif route=="about/":
         title,desc=d["about_title"],d["about_desc"]
         src=re.sub(r'(<div class="about-bio">\s*<h1[^>]*>.*?</h1>).*?(</div>)',lambda m:m[1]+"\n"+"\n".join("<p>"+(d[k].replace('href="identities/"','href="../identities/"') if k=="bio2" else ESC(d[k]))+"</p>" for k in ("bio1","bio2","bio3"))+m[2],src,flags=re.S)
