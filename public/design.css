@@ -541,3 +541,22 @@ html[lang=ar] .service-block p { line-height:1.75; }
 .portfolio-contact { margin-block: clamp(40px, 6vw, 72px) 28px; }
 .portfolio-contact a { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:.2em; }
 .portfolio-contact a:hover, .portfolio-contact a:focus-visible { color:var(--accent); }
+
+@media (max-width:720px) {
+  .home .home-covers .card { display:flex; flex-direction:column; min-width:0; }
+  .home .home-covers .caption { order:-1; padding:0 0 10px; }
+  .home .home-covers .photo { width:100%; aspect-ratio:1; max-height:46svh; }
+}
+.project-brief { max-width:38rem; margin-block:1rem; }
+.project-brief summary { cursor:pointer; font-weight:700; color:var(--accent); padding-block:12px; border-block:1px solid var(--line); }
+.project-brief form { display:grid; gap:1rem; padding-block:1.25rem; }
+.project-brief label { display:grid; gap:.35rem; min-width:0; }
+.project-brief :is(input,textarea,select,button) { font:inherit; color:inherit; background:var(--bg); border:1px solid #808080; border-radius:6px; min-height:44px; padding:.65rem .8rem; }
+.project-brief :is(input,textarea,select) { width:100%; min-width:0; }
+.project-brief textarea { resize:vertical; }
+.project-brief form>div { display:flex; gap:.7rem; flex-wrap:wrap; }
+.project-brief button { cursor:pointer; border-radius:2rem; }
+.project-brief button[type=submit] { background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:700; }
+.project-brief :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.project-brief form p { margin:0; color:var(--muted); }
+.project-brief [role=status]:empty { display:none; }

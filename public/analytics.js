@@ -26,6 +26,10 @@
 
   document.addEventListener('click', trackContactClick);
 
+  document.addEventListener('project-draft-open', () => {
+    if (loaded && !window[disableKey]) gtag('event', 'project_draft_open', {send_to: measurementId});
+  });
+
   function enable() {
     window[disableKey] = false;
     if (loaded) return;
@@ -59,16 +63,23 @@
   const panel = document.createElement('section');
   panel.id = 'analytics-choice';
   panel.className = 'analytics-choice';
-  panel.setAttribute('aria-label', 'Analytics preferences');
-  panel.innerHTML = '<p>May I use Google Analytics cookies to see which portfolio pages people visit? You can change your choice on the Contact page.</p><div><button type="button" value="allow">Allow analytics</button><button type="button" value="decline">Decline</button></div>';
+  const strings = {
+    en: ['Analytics preferences','May I use Google Analytics cookies to see which portfolio pages people visit? You can change your choice on the Contact page.','Allow analytics','Decline'],
+    fr: ['Préférences de mesure d’audience','Puis-je utiliser les cookies de Google Analytics pour connaître les pages consultées ? Vous pouvez modifier votre choix sur la page Contact.','Accepter','Refuser'],
+    de: ['Analyse-Einstellungen','Darf ich Google Analytics-Cookies verwenden, um zu erfahren, welche Seiten besucht werden? Sie können Ihre Auswahl auf der Kontaktseite ändern.','Analyse erlauben','Ablehnen'],
+    ar: ['تفضيلات التحليلات','هل تسمح باستخدام ملفات تعريف الارتباط من Google Analytics لمعرفة الصفحات التي يزورها الزوار؟ يمكنك تغيير اختيارك من صفحة التواصل.','السماح بالتحليلات','رفض']
+  };
+  const labels = strings[document.documentElement.lang] || strings.en;
+  panel.setAttribute('aria-label', labels[0]);
+  panel.innerHTML = `<p>${labels[1]}</p><div><button type="button" value="allow">${labels[2]}</button><button type="button" value="decline">${labels[3]}</button></div>`;
   main.before(panel);
 
   let settings;
-  if (/^\/contact\/(?:index\.html)?$/.test(location.pathname)) {
+  if (/^\/(?:(?:ar|de|fr)\/)?contact\/(?:index\.html)?$/.test(location.pathname)) {
     settings = document.createElement('button');
     settings.type = 'button';
     settings.className = 'analytics-settings';
-    settings.textContent = 'Analytics preferences';
+    settings.textContent = labels[0];
     settings.setAttribute('aria-controls', panel.id);
     settings.addEventListener('click', () => {
       panel.hidden = false;
