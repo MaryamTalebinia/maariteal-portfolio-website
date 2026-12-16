@@ -489,9 +489,22 @@
 .language-options a { display:block; padding:9px 12px; white-space:nowrap; }
 .language-options a:hover, .language-options [aria-current=true] { color:var(--accent); }
 .language-note { color:var(--muted); font-size:.875rem; margin-block: 0 18px; }
-html[dir=rtl] body, html[dir=rtl] .title, html[dir=rtl] .card h2, html[dir=rtl] .journal-content h1, html[dir=rtl] .home-intro h1, html[dir=rtl] .about h1 { font-family:Arial,Tahoma,sans-serif; letter-spacing:normal; }
-html[dir=rtl] .title { line-height:1.35; }
-html[dir=rtl] .home-intro h1 { line-height:1.35; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("fonts/IBMPlexSansArabic-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("fonts/IBMPlexSansArabic-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("fonts/IBMPlexSansArabic-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+/* The Arabic edition uses a dedicated Arabic type system; Latin editions retain Manrope/Arial. */
+html[lang=ar] body { font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; line-height:1.75; }
+html[lang=ar] .title, html[lang=ar] .card h2, html[lang=ar] .card h3,
+html[lang=ar] .journal-content h1, html[lang=ar] .journal-content h2,
+html[lang=ar] .home-intro h1, html[lang=ar] .about-bio h1,
+html[lang=ar] .about-background h2, html[lang=ar] .story h2 {
+  font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; font-weight:700; letter-spacing:normal; line-height:1.35;
+}
+html[lang=ar] .nav a, html[lang=ar] .footnav a { font-weight:500; }
+html[lang=ar] .header .menu-toggle + .nav a { font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; letter-spacing:normal; }
+html[lang=ar] .home-intro p, html[lang=ar] .about-bio p, html[lang=ar] .journal-content p { line-height:1.75; }
+html[lang=ar] button { font-family:inherit; }
+.language-options a[lang=ar] { font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; }
 html[dir=rtl] .footnav a[href^="mailto:"] { direction:ltr; }
 @media (max-width: 900px) and (min-width:721px) {
   .header .nav { gap:8px; }
