@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import vm from 'node:vm';
+
+const runtime = readFileSync(new URL('../public/analytics.js', import.meta.url), 'utf8');
+const preparation = readFileSync(new URL('../scripts/prepare_analytics.py', import.meta.url), 'utf8');
+const bootstrap = preparation.match(/BOOTSTRAP = """<script>([\s\S]*?)<\/script>"""/)[1];
+
+function environment(choice = null, storageBlocked = false) {
+  const writes = [];
+  const scripts = [];
+  const handlers = {};
+  const stored = new Map(choice ? [['maariteal-analytics-choice', choice]] : []);
+  const panel = { hidden: true, addEventListener(type, handler) { handlers[type] = handler; } };
+  const main = { dataset: {}, before() { throw new Error('Pre-rendered consent must be reused'); } };
+  const document = {
+    documentElement: { lang: 'en' },
+    querySelector(selector) { return selector === 'main' ? main : selector === '#analytics-choice' ? panel : null; },
+    getElementById() { return panel; },
+    addEventListener() {},
+    createElement(tag) { assert.equal(tag, 'script'); return {}; },
+    head: { append(script) { scripts.push(script); } },
+    get cookie() { return '_ga=test; _ga_PEETXFXYVF=test'; },
+    set cookie(value) { writes.push(value); }
+  };
+  const context = {
+    document, location: { hostname: 'maariteal.com', pathname: '/' },
+    localStorage: {
+      getItem(key) { if (storageBlocked) throw new Error('Unavailable'); return stored.get(key) ?? null; },
+      setItem(key, value) { if (storageBlocked) throw new Error('Unavailable'); stored.set(key, value); }
+    },
+    window: { addEventListener(type, handler) { handlers[type] = handler; } }
+  };
+  const sandbox = vm.createContext(context);
+  const run = script => vm.runInContext(script, sandbox);
+  const choose = value => handlers.click({ target: { closest() { return { value }; } } });
+  return { context, panel, scripts, writes, stored, handlers, run, choose };
+}
+
+test('new visitor sees the panel before main content and is not tracked', () => {
+  const e = environment();
+  e.run(bootstrap);
+  assert.equal(e.panel.hidden, false);
+  e.run(runtime);
+  assert.equal(e.panel.hidden, false);
+  assert.equal(e.scripts.length, 0);
+  assert.equal(e.context.window['ga-disable-G-PEETXFXYVF'], true);
+});
+
+test('saved choices keep the panel hidden before runtime starts', () => {
+  for (const choice of ['allow', 'decline']) {
+    const e = environment(choice);
+    e.run(bootstrap);
+    assert.equal(e.panel.hidden, true);
+    e.run(runtime);
+    assert.equal(e.panel.hidden, true);
+    assert.equal(e.scripts.length, choice === 'allow' ? 1 : 0);
+  }
+});
+
+test('allow and decline preserve their consent and cookie behavior', () => {
+  const e = environment();
+  e.run(bootstrap);
+  e.run(runtime);
+  e.choose('allow');
+  assert.equal(e.scripts.length, 1);
+  assert.equal(e.stored.get('maariteal-analytics-choice'), 'allow');
+  assert.equal(e.panel.hidden, true);
+  const consent = Array.from(e.context.window.dataLayer[0]);
+  assert.equal(consent[2].analytics_storage, 'granted');
+  assert.equal(consent[2].ad_storage, 'denied');
+  e.choose('decline');
+  assert.equal(e.context.window['ga-disable-G-PEETXFXYVF'], true);
+  assert.equal(e.stored.get('maariteal-analytics-choice'), 'decline');
+  assert.equal(e.writes.length, 6);
+  e.run(runtime);
+  assert.equal(e.scripts.length, 1);
+});
+
+test('blocked storage keeps consent usable without tracking by default', () => {
+  const e = environment(null, true);
+  e.run(bootstrap);
+  e.run(runtime);
+  assert.equal(e.panel.hidden, false);
+  assert.equal(e.scripts.length, 0);
+  e.choose('decline');
+  assert.equal(e.panel.hidden, true);
+  assert.equal(e.scripts.length, 0);
+});
+
+test('non-production previews keep consent hidden and do not load analytics', () => {
+  const e = environment();
+  e.context.location.hostname = 'localhost';
+  e.run(bootstrap);
+  e.run(runtime);
+  assert.equal(e.panel.hidden, true);
+  assert.equal(e.scripts.length, 0);
+});

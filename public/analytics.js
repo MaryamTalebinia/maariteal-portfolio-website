@@ -1,7 +1,8 @@
 (() => {
   if (!['maariteal.com', 'www.maariteal.com'].includes(location.hostname)) return;
   const main = document.querySelector('main');
-  if (!main || document.querySelector('#analytics-choice')) return;
+  if (!main || main.dataset.analyticsInitialized === 'true') return;
+  main.dataset.analyticsInitialized = 'true';
 
   const measurementId = 'G-PEETXFXYVF';
   const key = 'maariteal-analytics-choice';
@@ -60,19 +61,43 @@
     }
   }
 
-  const panel = document.createElement('section');
-  panel.id = 'analytics-choice';
-  panel.className = 'analytics-choice';
   const strings = {
-    en: ['Analytics preferences','May I use Google Analytics cookies to see which portfolio pages people visit? You can change your choice on the Contact page.','Allow analytics','Decline'],
-    fr: ['Préférences de mesure d’audience','Puis-je utiliser les cookies de Google Analytics pour connaître les pages consultées ? Vous pouvez modifier votre choix sur la page Contact.','Accepter','Refuser'],
-    de: ['Analyse-Einstellungen','Darf ich Google Analytics-Cookies verwenden, um zu erfahren, welche Seiten besucht werden? Sie können Ihre Auswahl auf der Kontaktseite ändern.','Analyse erlauben','Ablehnen'],
-    ar: ['تفضيلات التحليلات','هل تسمح باستخدام ملفات تعريف الارتباط من Google Analytics لمعرفة الصفحات التي يزورها الزوار؟ يمكنك تغيير اختيارك من صفحة التواصل.','السماح بالتحليلات','رفض']
+    "en": [
+      "Analytics preferences",
+      "May I use Google Analytics cookies to see which portfolio pages people visit? You can change your choice on the Contact page.",
+      "Allow analytics",
+      "Decline"
+    ],
+    "fr": [
+      "Préférences de mesure d’audience",
+      "Puis-je utiliser les cookies de Google Analytics pour connaître les pages consultées ? Vous pouvez modifier votre choix sur la page Contact.",
+      "Accepter",
+      "Refuser"
+    ],
+    "de": [
+      "Analyse-Einstellungen",
+      "Darf ich Google Analytics-Cookies verwenden, um zu erfahren, welche Seiten besucht werden? Sie können Ihre Auswahl auf der Kontaktseite ändern.",
+      "Analyse erlauben",
+      "Ablehnen"
+    ],
+    "ar": [
+      "تفضيلات التحليلات",
+      "هل تسمح باستخدام ملفات تعريف الارتباط من Google Analytics لمعرفة الصفحات التي يزورها الزوار؟ يمكنك تغيير اختيارك من صفحة التواصل.",
+      "السماح بالتحليلات",
+      "رفض"
+    ]
   };
   const labels = strings[document.documentElement.lang] || strings.en;
-  panel.setAttribute('aria-label', labels[0]);
-  panel.innerHTML = `<p>${labels[1]}</p><div><button type="button" value="allow">${labels[2]}</button><button type="button" value="decline">${labels[3]}</button></div>`;
-  main.before(panel);
+  let panel = document.querySelector('#analytics-choice');
+  if (!panel) {
+    // Keep consent usable when the source HTML is served without the deploy step.
+    panel = document.createElement('section');
+    panel.id = 'analytics-choice';
+    panel.className = 'analytics-choice';
+    panel.setAttribute('aria-label', labels[0]);
+    panel.innerHTML = `<p>${labels[1]}</p><div><button type="button" value="allow">${labels[2]}</button><button type="button" value="decline">${labels[3]}</button></div>`;
+    main.before(panel);
+  }
 
   let settings;
   if (/^\/(?:(?:ar|de|fr)\/)?contact\/(?:index\.html)?$/.test(location.pathname)) {
