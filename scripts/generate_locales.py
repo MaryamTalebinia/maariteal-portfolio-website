@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 from locale_data import LOCALES
+from seo_locale_data import SEO
 
 PUBLIC = Path(__file__).resolve().parents[1] / "public"
 CORE = ("", "identities/", "campaigns/", "about/", "contact/")
@@ -28,6 +29,8 @@ def move_url(value, original, localized, locale):
     return new + ("?"+parsed.query if parsed.query else "") + ("#"+parsed.fragment if parsed.fragment else "")
 
 def translate(route, source, locale, d):
+    local_seo=SEO[locale]
+    d={**d, **{k:local_seo[k] for k in ("home_intro","identity_intro","campaign_intro")}}
     localized=locale+"/"+route
     src=re.sub(r'<link rel="alternate"[^>]+>\s*','',source)
     src=src.replace('<html lang="en">',f'<html lang="{locale}" dir="{"rtl" if locale=="ar" else "ltr"}">')
@@ -48,6 +51,10 @@ def translate(route, source, locale, d):
         src=src.replace('aria-label="Identity projects"',f'aria-label="{ESC(d["identity_projects"])}"').replace('aria-label="Projects"',f'aria-label="{ESC(d["campaigns"])}"')
         src=re.sub(r'(<a class="card" href="[^"]+")>',r'\1 hreflang="en">',src)
         src=src.replace('<h2>','<h2 lang="en">')
+        src=src.replace('<h2 lang="en">Related work</h2>','<h2>'+ESC(local_seo["related"])+'</h2>')
+        heading, blocks, cta=local_seo["identity_service" if route=="identities/" else "campaign_service"]
+        service=f'<section class="service-info" aria-label="{ESC(heading)}"><h2>{ESC(heading)}</h2>'+''.join(f'<div class="service-block"><h3>{ESC(h)}</h3><div><p>{copy}</p></div></div>' for h,copy in blocks)+f'<a class="service-cta" href="../contact/">{ESC(cta)}</a></section>'
+        src=re.sub(r'<section class="service-info"[^>]*>.*?</section>',lambda _:service,src,flags=re.S)
     elif route=="about/":
         title,desc=d["about_title"],d["about_desc"]
         src=re.sub(r'(<div class="about-bio">\s*<h1[^>]*>.*?</h1>).*?(</div>)',lambda m:m[1]+"\n"+"\n".join("<p>"+(d[k].replace('href="identities/"','href="../identities/"') if k=="bio2" else ESC(d[k]))+"</p>" for k in ("bio1","bio2","bio3"))+m[2],src,flags=re.S)
@@ -56,8 +63,14 @@ def translate(route, source, locale, d):
     else:
         title,desc=d["contact_title"],d["contact_desc"]
         for old,new in [(">Contact</h1>",">"+ESC(title)+"</h1>"),("Book a 15-minute call",ESC(d["book"])),("For project enquiries and collaborations, email me at",ESC(d["enquiry"])),("Copy email address",ESC(d["copy"])),("Have a question before getting in touch?",ESC(d["question"])),("Read the client FAQ",ESC(d["readfaq"]))]: src=src.replace(old,new)
+        src=re.sub(r'<p class="brief-guidance">.*?</p>',lambda _:f'<p class="brief-guidance">{ESC(local_seo["brief"])}</p>',src)
         if locale in ("de","ar"):
             src=src.replace('<button class="copy-email"',f'<p>{ESC("Projektgespräche können auf Englisch stattfinden." if locale=="de" else "يمكن إجراء التواصل بشأن المشاريع باللغة الإنجليزية.")}</p><button class="copy-email"')
+    # Search metadata is independent of the visible portfolio heading.
+    meta_key={"":"home_meta","identities/":"identity_meta","campaigns/":"campaign_meta","about/":"about_meta"}.get(route)
+    if meta_key:
+        meta_title,desc=local_seo[meta_key]
+        title=meta_title.removesuffix(" | Maariteal")
     # Preserve the detailed English alternative text on shared archive images and label its language.
     src=re.sub(r'<img(?=\s)', '<img lang="en"', src)
     src=re.sub(r'<title>.*?</title>',f'<title>{ESC(title)} | Maariteal</title>',src)

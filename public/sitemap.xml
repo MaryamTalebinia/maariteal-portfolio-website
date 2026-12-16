@@ -340,6 +340,15 @@
     </image:image>
   </url>
   <url>
+    <loc>https://maariteal.com/brand-design-uae/</loc>
+    <image:image>
+      <image:loc>https://maariteal.com/media/cards/peel-club/peel-02-640.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/cards/identities/redcrow-studio/redcrow-studio-cover-3x4-640.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://maariteal.com/campaigns/</loc>
     <image:image>
       <image:loc>https://maariteal.com/media/cards/projects/p20-03-640.webp</image:loc>
@@ -1015,6 +1024,15 @@
     <loc>https://maariteal.com/redcrow-studio/brand-book/</loc>
     <image:image>
       <image:loc>https://maariteal.com/redcrow-studio/brand-book/01.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://maariteal.com/restaurant-branding/</loc>
+    <image:image>
+      <image:loc>https://maariteal.com/media/cards/peel-club/peel-02-640.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://maariteal.com/media/cards/identities/coffee-gap/01-espresso-bar-cups-640.webp</image:loc>
     </image:image>
   </url>
   <url>
