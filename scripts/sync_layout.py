@@ -81,6 +81,8 @@ def sync(check: bool) -> int:
     pages = sorted(PUBLIC.rglob("index.html"))
     for path in pages:
         original = path.read_text(encoding="utf-8")
+        if "<!-- portfolio:redirect -->" in original:
+            continue
         page = original
         parent = path.parent.relative_to(PUBLIC).as_posix()
         route = "" if parent == "." else parent + "/"

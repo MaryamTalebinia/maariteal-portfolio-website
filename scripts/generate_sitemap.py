@@ -15,6 +15,7 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.noindex = False
+        self.redirect = False
         self.in_main = False
         self.images = []
 
@@ -23,6 +24,8 @@ class Page(HTMLParser):
         if tag == "meta" and attrs.get("name", "").lower() == "robots":
             directives = attrs.get("content", "").lower().replace(",", " ").split()
             self.noindex |= "noindex" in directives or "none" in directives
+        if tag == "meta" and attrs.get("http-equiv", "").lower() == "refresh":
+            self.redirect = True
         if tag == "main":
             self.in_main = True
         if tag == "img" and self.in_main and attrs.get("src"):
@@ -41,7 +44,7 @@ def generate():
     for path in PUBLIC.rglob("index.html"):
         page = Page()
         page.feed(path.read_text(encoding="utf-8"))
-        if page.noindex:
+        if page.noindex or page.redirect:
             continue
         route = path.parent.relative_to(PUBLIC).as_posix()
         url = ORIGIN if route == "." else urljoin(ORIGIN, route + "/")
