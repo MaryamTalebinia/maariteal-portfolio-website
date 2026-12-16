@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Generate the initial localized commercial pages from the English layouts."""
+import html
+import json
+import posixpath
+import re
+from pathlib import Path
+from urllib.parse import urlsplit
+from locale_data import LOCALES
+
+PUBLIC = Path(__file__).resolve().parents[1] / "public"
+CORE = ("", "identities/", "campaigns/", "about/", "contact/")
+ESC = html.escape
+
+def alternate(route):
+    return "".join(f'<link rel="alternate" hreflang="{lang}" href="https://maariteal.com/{prefix}{route}">\n' for lang,prefix in [("en",""),("fr","fr/"),("de","de/"),("ar","ar/"),("x-default","")])
+
+def move_url(value, original, localized, locale):
+    parsed=urlsplit(value)
+    if parsed.scheme or parsed.netloc or not parsed.path or parsed.path.startswith("#"):
+        return value
+    path = posixpath.normpath(posixpath.join(original, parsed.path))
+    route = ("" if path == "." else path + "/") if parsed.path.endswith("/") or parsed.path=="." else path
+    if route in CORE:
+        route = locale + "/" + route
+    new=posixpath.relpath(route or ".", localized)
+    if route.endswith("/"): new+="/"
+    return new + ("?"+parsed.query if parsed.query else "") + ("#"+parsed.fragment if parsed.fragment else "")
+
+def translate(route, source, locale, d):
+    localized=locale+"/"+route
+    src=re.sub(r'<link rel="alternate"[^>]+>\s*','',source)
+    src=src.replace('<html lang="en">',f'<html lang="{locale}" dir="{"rtl" if locale=="ar" else "ltr"}">')
+    src=re.sub(r'<header class="header">.*?</header>','<!-- shared:header -->',src,flags=re.S)
+    src=re.sub(r'<footer class="footer">.*?</footer>','<!-- shared:footer -->',src,flags=re.S)
+    src=re.sub(r'\b(href|src)="([^"]+)"',lambda m:f'{m[1]}="{move_url(m[2],route,localized,locale)}"',src)
+    src=re.sub(r'\bsrcset="([^"]+)"',lambda m:'srcset="'+', '.join(move_url(part.strip().split()[0],route,localized,locale)+' '+part.strip().split()[1] for part in m[1].split(','))+'"',src)
+    src=re.sub(r'(<a class="skip"[^>]*>).*?</a>',lambda m:m[1]+ESC(d["skip"])+'</a>',src)
+    if route=="":
+        title,desc=d["home_title"],d["home_intro"]
+        src=re.sub(r'(<header class="home-intro"><h1>).*?(</h1><p>).*?(</p></header>)',lambda m:m[1]+ESC(title)+m[2]+ESC(desc)+m[3],src)
+        src=src.replace('>Brand Identities</h2>','>'+ESC(d["identity_title"])+'</h2>').replace('>AI Campaigns &amp; Imagery</h2>','>'+ESC(d["campaign_title"])+'</h2>')
+        src=src.replace('aria-label="Explore the work"',f'aria-label="{ESC(d["work"])}"').replace('>Pause rotation</button>','>'+ESC(d["pause"])+'</button>')
+    elif route in ("identities/","campaigns/"):
+        title,desc=(d["identity_title"],d["identity_intro"]) if route=="identities/" else (d["campaign_title"],d["campaign_intro"])
+        src=src.replace('>Back to portfolio</a>','>'+ESC(d["back"])+'</a>')
+        src=re.sub(r'(<h1 class="title">).*?(</h1><p class="sub">).*?(</p></div>)',lambda m:m[1]+ESC(title)+m[2]+ESC(desc)+m[3]+f'<p class="language-note">{ESC(d["project_note"])}</p>',src)
+        src=src.replace('aria-label="Identity projects"',f'aria-label="{ESC(d["identity_projects"])}"').replace('aria-label="Projects"',f'aria-label="{ESC(d["campaigns"])}"')
+        src=re.sub(r'(<a class="card" href="[^"]+")>',r'\1 hreflang="en">',src)
+        src=src.replace('<h2>','<h2 lang="en">')
+    elif route=="about/":
+        title,desc=d["about_title"],d["about_desc"]
+        src=re.sub(r'(<div class="about-bio">\s*<h1[^>]*>.*?</h1>).*?(</div>)',lambda m:m[1]+"\n"+"\n".join("<p>"+(d[k].replace('href="identities/"','href="../identities/"') if k=="bio2" else ESC(d[k]))+"</p>" for k in ("bio1","bio2","bio3"))+m[2],src,flags=re.S)
+        for old,new in zip(["Operation Lead &amp; Art Director","Art Director &amp; AI Lead","AI Artist, Senior Graphic Designer","Freelance Brand Designer","Art director, Xebra Design","Freelance graphic designer &amp; scientific illustrator"],d["roles"]): src=src.replace(old,ESC(new))
+        src=src.replace('>Experience</h2>','>'+ESC(d["experience"])+'</h2>').replace('>Education</h2>','>'+ESC(d["education"])+'</h2>').replace('M.A. in Advertising',ESC(d["degrees"][0])).replace('B.A. in Graphic Design',ESC(d["degrees"][1]))
+    else:
+        title,desc=d["contact_title"],d["contact_desc"]
+        for old,new in [(">Contact</h1>",">"+ESC(title)+"</h1>"),("Book a 15-minute call",ESC(d["book"])),("For project enquiries and collaborations, email me at",ESC(d["enquiry"])),("Copy email address",ESC(d["copy"])),("Have a question before getting in touch?",ESC(d["question"])),("Read the client FAQ",ESC(d["readfaq"]))]: src=src.replace(old,new)
+        if locale in ("de","ar"):
+            src=src.replace('<button class="copy-email"',f'<p>{ESC("Projektgespräche können auf Englisch stattfinden." if locale=="de" else "يمكن إجراء التواصل بشأن المشاريع باللغة الإنجليزية.")}</p><button class="copy-email"')
+    # Preserve the detailed English alternative text on shared archive images and label its language.
+    src=re.sub(r'<img(?=\s)', '<img lang="en"', src)
+    src=re.sub(r'<title>.*?</title>',f'<title>{ESC(title)} | Maariteal</title>',src)
+    src=re.sub(r'(<meta name="description" content=")[^"]*(">)',lambda m:m[1]+ESC(desc)+m[2],src)
+    src=re.sub(r'(<meta property="og:title" content=")[^"]*(">)',lambda m:m[1]+ESC(title+" | Maariteal")+m[2],src)
+    src=re.sub(r'(<meta property="og:description" content=")[^"]*(">)',lambda m:m[1]+ESC(desc)+m[2],src)
+    url="https://maariteal.com/"+localized
+    src=re.sub(r'(<link rel="canonical" href=")[^"]*(">)',lambda m:m[1]+url+m[2],src)
+    src=re.sub(r'(<meta property="og:url" content=")[^"]*(">)',lambda m:m[1]+url+m[2],src)
+    src=re.sub(r'<script type="application/ld\+json">.*?</script>',lambda m:'<script type="application/ld+json">'+json.dumps({"@context":"https://schema.org","@type":"WebPage","url":url,"name":title,"description":desc,"inLanguage":locale},ensure_ascii=False)+"</script>",src,flags=re.S)
+    src=src.replace('</head>',alternate(route)+'</head>')
+    return src
+
+def main():
+    for route in CORE:
+        original=PUBLIC/route/"index.html"
+        source=original.read_text(encoding="utf-8")
+        source=re.sub(r'<link rel="alternate" hreflang="(?:en|fr|de|ar|x-default)"[^>]+>\s*','',source)
+        original.write_text(source.replace('</head>',alternate(route)+'</head>'),encoding="utf-8")
+        for locale,d in LOCALES.items():
+            path=PUBLIC/locale/route/"index.html"
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_text(translate(route,source,locale,d),encoding="utf-8")
+    print("Localized 15 pages; run scripts/sync_layout.py next.")
+
+if __name__=="__main__": main()

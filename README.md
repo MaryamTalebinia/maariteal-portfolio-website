@@ -33,3 +33,24 @@ GitHub Actions regenerates `public/sitemap.xml` on every main deployment, includ
 Page directories contain index.html so all previous production slugs resolve without .html. GitHub Pages may redirect a slashless URL to the equivalent trailing-slash URL. Canonical URLs use the production custom domain with trailing slashes.
 
 Previous application and CMS source remain recoverable in Git history (commit `9fd8f0a` includes the original static export). No production database or media storage was deleted during this conversion. Do not retire those services until the public deployment and content are verified.
+
+## Localized pages
+
+English remains at the original URLs. French, German and Arabic have static
+versions of the home, identities, campaigns, about and contact pages under
+`/fr/`, `/de/` and `/ar/`. The language selector links to equivalent pages
+where available, or the localized home for English-only case studies and
+journal articles. Localized content shares the original portfolio media.
+
+After editing English core layouts or localization copy in
+`scripts/locale_data.py`, run:
+
+```sh
+python3 scripts/generate_locales.py
+python3 scripts/sync_layout.py
+python3 scripts/generate_sitemap.py
+python3 scripts/sync_layout.py --check
+```
+
+Review translated copy and new source strings before regenerating. The
+localized pages have reciprocal alternate-language links and self-canonicals.

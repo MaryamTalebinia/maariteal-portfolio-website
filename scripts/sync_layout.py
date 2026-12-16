@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Render shared navigation into static HTML, with no deployment build step."""
 import argparse
+from html import escape
+from locale_data import LOCALES
 import posixpath
 import re
 from pathlib import Path
@@ -15,15 +17,44 @@ ANCHOR = re.compile(r'<a\b[^>]*>')
 EXACT_ACTIVE = {"identities/", "about/", "blog/", "contact/", "faq/"}
 
 
+CORE = {"", "identities/", "campaigns/", "about/", "contact/"}
+LANGUAGES = {"en": "English", **{code: data["name"] for code, data in LOCALES.items()}}
+HOME_LABELS = {"en": "home", "fr": "accueil", "de": "Startseite", "ar": "الرئيسية"}
+
 def render(template: str, route: str) -> str:
     """Resolve template paths from the site root to this page's directory."""
+    prefix = route.split("/", 1)[0]
+    locale = prefix if prefix in LOCALES else "en"
+    base = route[len(locale)+1:] if locale != "en" else route
+    if locale != "en":
+        data = LOCALES[locale]
+        for old, new in zip(["Identities", "AI imagery", "About", "Journal", "Contact"], data["nav"]):
+            template = template.replace(f">{old}</a>", f">{escape(new)}</a>")
+        for old, new in [("FAQ", data["faq"]), ("Hire me", data["hire"])]:
+            template = template.replace(f">{old}</a>", f">{escape(new)}</a>")
+        for old, new in [("Maariteal home", data["home"]), ("Primary", data["primary"]), ("Contact and profiles", data["profiles"])]:
+            template = template.replace(f'aria-label="{old}"', f'aria-label="{escape(new)}"')
+        for target in CORE:
+            old = target or "./"
+            template = template.replace(f'href="{old}"', f'href="{locale}/{target}"')
+    if "<!-- language-switcher -->" in template:
+        choices = []
+        for code, name in LANGUAGES.items():
+            dest = base if base in CORE else (base if code == "en" else "")
+            target = ("" if code == "en" else code + "/") + dest
+            label = name if base in CORE or code == "en" else f"{name} · {HOME_LABELS[code]}"
+            current = ' aria-current="true"' if code == locale else ""
+            choices.append(f'<a href="{target or "./"}" hreflang="{code}" lang="{code}"{current}>{escape(label)}</a>')
+        label = LOCALES.get(locale, {}).get("language", "Language")
+        template = template.replace("<!-- language-switcher -->", f'<details class="language-switcher"><summary aria-label="{escape(label)}: {escape(LANGUAGES[locale])}">{locale.upper()}</summary><div class="language-options">{"".join(choices)}</div></details>')
+
     def active(match: re.Match) -> str:
         tag = match.group()
         href = re.search(r'\bhref="([^"]+)"', tag)
         if href is None:
             return tag
         target = href.group(1)
-        if route == target and target in EXACT_ACTIVE:
+        if "hreflang=" not in tag and route == target and base in EXACT_ACTIVE.union({"campaigns/"}):
             return tag[:-1] + ' aria-current="page">'
         if target == "blog/" and route.startswith("blog/") and route != target:
             return tag[:-1] + ' aria-current="location">'

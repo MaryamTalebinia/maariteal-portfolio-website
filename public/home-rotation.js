@@ -1,3 +1,4 @@
+const rotationLabels = ({"fr": ["Mettre en pause", "Relancer le défilement"], "de": ["Rotation pausieren", "Rotation starten"], "ar": ["إيقاف التبديل مؤقتًا", "تشغيل التبديل"]})[document.documentElement.lang] || ["Pause rotation", "Play rotation"];
 const cards = [...document.querySelectorAll('.home-covers .card')];
 const control = document.querySelector('#rotation-toggle');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -109,7 +110,7 @@ async function prepare(state) {
 
 function refresh() {
   clearInterval(timer);
-  control.textContent = playing ? 'Pause rotation' : 'Play rotation';
+  control.textContent = playing ? rotationLabels[0] : rotationLabels[1];
   if (!started || !playing || document.hidden) return;
   states.forEach(state => { void prepare(state); });
   if (states.some(state => state.visible)) {
