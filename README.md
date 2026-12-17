@@ -54,3 +54,18 @@ python3 scripts/sync_layout.py --check
 
 Review translated copy and new source strings before regenerating. The
 localized pages have reciprocal alternate-language links and self-canonicals.
+
+## Direct project inquiry email (SMTP)
+The static portfolio still works on both hosts. On Vercel, `api/contact.py` is a same-origin Python function. GitHub Pages cannot run it; if the custom domain is served only by Pages, the existing draft/copy flow remains until a server-backed deployment is available. Do not change DNS merely to enable the form.
+
+Configure the following in the hosting project's **Environment Variables**, never in source code or client-side JavaScript:
+
+- `SMTP_HOST`: outgoing SMTP hostname shown by Chabokan (default `t1.mail.chabokan.net`, verify in the mailbox settings).
+- `SMTP_PORT`: `465` for implicit TLS (default) or `587` for required STARTTLS, according to mailbox settings.
+- `SMTP_PASSWORD`: the mailbox password or provider-issued app-specific password; set as a sensitive secret. The SMTP account and fixed sender/recipient are `info@maariteal.com`.
+- `CONTACT_ALLOWED_ORIGINS`: optional comma-separated exact HTTPS preview origin(s); production origins are hardcoded.
+- `CONTACT_SMTP_ENABLED`: set to `true` only after configuring the above and rate-limit protection.
+
+Configure hosting-level rate limiting for POST /api/contact/ (recommended 5 per 10 minutes per source IP). The endpoint also limits individual warm instances, validates bounded inputs, uses a fixed recipient and does not log personal form contents. The client never receives credentials. The existing email and copy fallback remains until the endpoint reports readiness. A successful response means SMTP accepted the message, not a guarantee of inbox delivery; confirm by sending a synthetic test inquiry and checking receipt. With permission, enable the new `project_inquiry_sent` key event in GA4 separately (this repository does not change account settings).
+
+Local validation: `python3 -m unittest discover -s tests -v` (mock SMTP; no messages sent).
