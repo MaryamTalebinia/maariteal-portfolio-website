@@ -69,8 +69,15 @@ def translate(route, source, locale, d):
     if meta_key:
         meta_title,desc=local_seo[meta_key]
         title=meta_title.removesuffix(" | Maariteal")
-    # Preserve the detailed English alternative text on shared archive images and label its language.
-    src=re.sub(r'<img(?=\s)', '<img lang="en"', src)
+    # Use the translated cover description when available. Other images retain their English label.
+    def localize_image(match):
+        tag=match[0]
+        cover=re.search(r'/media/cards/projects/([^"/]+)-[0-9]+\.webp"',tag)
+        alt=local_seo["campaign_covers"].get(cover[1]) if cover else None
+        if alt:
+            return re.sub(r' alt="[^"]*"',lambda _:f' alt="{ESC(alt)}"',tag)
+        return tag.replace("<img", '<img lang="en"', 1)
+    src=re.sub(r'<img\s[^>]*>',localize_image,src)
     src=re.sub(r'<title>.*?</title>',f'<title>{ESC(title)} | Maariteal</title>',src)
     src=re.sub(r'(<meta name="description" content=")[^"]*(">)',lambda m:m[1]+ESC(desc)+m[2],src)
     src=re.sub(r'(<meta property="og:title" content=")[^"]*(">)',lambda m:m[1]+ESC(title+" | Maariteal")+m[2],src)
