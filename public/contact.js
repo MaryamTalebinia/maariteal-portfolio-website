@@ -27,19 +27,22 @@ if (navigator.clipboard?.writeText) {
   const t = labels[document.documentElement.lang] || labels.en;
   const panel = document.createElement('details');
   panel.className = 'project-brief';
+  panel.id = 'start-a-project';
+  const budgetLabel = ({en:'Budget range (optional)',fr:'Budget indicatif (facultatif)',de:'Budgetrahmen (optional)',ar:'الميزانية التقريبية (اختياري)'})[document.documentElement.lang] || 'Budget range (optional)';
   panel.innerHTML = `<summary>${t[0]}</summary><form autocomplete="on">
     <label>${t[1]}<input dir="auto" autocomplete="name" required maxlength="80" pattern=".*\\S.*"></label>
     <label>${t[2]}<input type="email" autocomplete="email" dir="ltr" required maxlength="160"></label>
     <label>${t[3]}<select required><option value="">${t[16]}</option>${t.slice(4,9).map(v=>'<option>'+v+'</option>').join('')}</select></label>
     <label>${t[9]}<textarea dir="auto" required rows="4" maxlength="800"></textarea></label>
     <label>${t[10]}<input dir="auto" maxlength="90"></label>
+    <label>${budgetLabel}<input dir="auto" maxlength="80"></label>
     <p>${t[13]}</p><div><button type="submit">${t[11]}</button><button type="button">${t[12]}</button></div>
     <span role="status"></span><textarea readonly hidden rows="7" aria-label="${t[9]}"></textarea></form>`;
   const form = panel.querySelector('form');
   const fields = [...form.querySelectorAll('input,select,textarea:not([readonly])')];
   const output = form.querySelector('[role=status]');
   const manual = form.querySelector('[readonly]');
-  const brief = () => fields.map((f,i)=>f.value.trim() ? [t[1],t[2],t[3],t[9],t[10]][i]+': '+f.value.trim() : '').filter(Boolean).join('\n\n');
+  const brief = () => fields.map((f,i)=>f.value.trim() ? [t[1],t[2],t[3],t[9],t[10],budgetLabel][i]+': '+f.value.trim() : '').filter(Boolean).join('\n\n');
   form.addEventListener('input',()=>{manual.hidden=true;output.textContent='';fields[3].setCustomValidity('')});
   async function copyBrief() {
     try { await navigator.clipboard.writeText(brief()); output.textContent=t[14]; }
@@ -62,4 +65,9 @@ if (navigator.clipboard?.writeText) {
     document.dispatchEvent(new Event('project-draft-open'));
   });
   document.querySelector('main h1').after(panel);
+  function openRequestedBrief() {
+    if (location.hash === '#start-a-project') { panel.open = true; panel.scrollIntoView({block:'start'}); }
+  }
+  openRequestedBrief();
+  window.addEventListener('hashchange', openRequestedBrief);
 })();
