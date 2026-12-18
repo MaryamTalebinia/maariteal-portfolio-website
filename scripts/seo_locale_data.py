@@ -1,6 +1,7 @@
 """Reviewed draft service copy for the localized portfolio."""
 SEO = {
 "fr": {
+ "identity_covers":{"paaye":"Logo Paaye ivoire sur un tissu bleu roi avec une tirette orange"},
  "campaign_covers":{
   "p24-03":"Sérum hydratant SERA avec pipette bordeaux sous le titre « A moment for yourself. »",
   "p20-03":"Sac à main DORSA en daim camel avec une sangle et un fermoir doré, posé sur un socle clair",
@@ -18,6 +19,7 @@ SEO = {
  "brief":"Pour établir un devis, indiquez le nom ou le site de votre marque, les livrables souhaités, la date de lancement et votre budget indicatif. Nous convenons du périmètre, des étapes et des modalités de retour avant de commencer.",
  "related":"Autres projets"},
 "de": {
+ "identity_covers":{"paaye":"Elfenbeinfarbenes Paaye-Logo auf königsblauem Stoff mit orangefarbener Reißverschlusslasche"},
  "campaign_covers":{
   "p24-03":"SERA Feuchtigkeitsserum mit bordeauxroter Pipette unter der Überschrift „A moment for yourself.“",
   "p20-03":"Hellbraune DORSA-Handtasche aus Veloursleder mit Riemen und goldfarbenem Verschluss auf einem hellen Sockel",
@@ -35,6 +37,7 @@ SEO = {
  "brief":"Für eine Projekteinschätzung senden Sie bitte Ihren Markennamen oder Ihre Website, die benötigten Leistungen, den geplanten Starttermin und einen ungefähren Budgetrahmen. Leistungsumfang, Meilensteine und Feedback stimmen wir vor Projektbeginn ab.",
  "related":"Weitere Projekte"},
 "ar": {
+ "identity_covers":{"paaye":"شعار Paaye باللون العاجي على قماش أزرق ملكي مع عروة سحّاب برتقالية"},
  "campaign_covers":{
   "p24-03":"سيروم SERA المرطّب بقطّارة عنّابية تحت عبارة «لحظة لنفسك»",
   "p20-03":"حقيبة يد من DORSA مصنوعة من الشامواه البني الفاتح، بحزام وقفل ذهبي اللون، على قاعدة فاتحة",
