@@ -564,3 +564,9 @@ html[lang=ar] .service-block p { line-height:1.75; }
 .project-brief :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .project-brief form p { margin:0; color:var(--muted); }
 .project-brief [role=status]:empty { display:none; }
+
+/* Client testimonials: readable, responsive layout. */
+.client-feedback .testimonial-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(24px,4vw,56px); }
+.client-feedback .testimonial-list figure { min-width:0; margin:0; }
+.client-feedback figcaption strong { color:var(--fg); font-weight:700; }
+@media(max-width:720px){.client-feedback .testimonial-list { grid-template-columns:1fr; gap:28px; }}
