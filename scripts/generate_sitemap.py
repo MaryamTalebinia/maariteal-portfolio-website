@@ -30,6 +30,9 @@ class Page(HTMLParser):
             self.in_main = True
         if tag == "img" and self.in_main and attrs.get("src"):
             self.images.append(attrs["src"])
+        # A paged reader can show a single image while linking to the full set.
+        if tag == "a" and self.in_main and attrs.get("href") and (attrs.get("type") or "").startswith("image/"):
+            self.images.append(attrs["href"])
 
     def handle_endtag(self, tag):
         if tag == "main":
