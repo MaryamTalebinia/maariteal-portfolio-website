@@ -6,7 +6,7 @@ import posixpath
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
-from locale_data import LOCALES
+from locale_data import CLIENT_FEEDBACK, LOCALES
 from seo_locale_data import SEO
 
 PUBLIC = Path(__file__).resolve().parents[1] / "public"
@@ -55,6 +55,8 @@ def translate(route, source, locale, d):
         src=re.sub(r'(<p class="portfolio-contact"><a[^>]*>).*?(</a></p>)',lambda m:m[1]+ESC(local_seo["project_cta"])+m[2],src)
     elif route=="about/":
         title,desc=d["about_title"],d["about_desc"]
+        for label,translation in zip(CLIENT_FEEDBACK["en"],CLIENT_FEEDBACK[locale]):
+            src=src.replace(">"+ESC(label)+"<", ">"+ESC(translation)+"<")
         src=re.sub(r'(<div class="about-bio">\s*<h1[^>]*>.*?</h1>).*?(</div>)',lambda m:m[1]+"\n"+"\n".join("<p>"+(d[k].replace('href="identities/"','href="../identities/"') if k=="bio2" else ESC(d[k]))+"</p>" for k in ("bio1","bio2","bio3"))+m[2],src,flags=re.S)
         for old,new in zip(["Operation Lead &amp; Art Director","Art Director &amp; AI Lead","AI Artist, Senior Graphic Designer","Freelance Brand Designer","Art director, Xebra Design","Freelance graphic designer &amp; scientific illustrator"],d["roles"]): src=src.replace(old,ESC(new))
         src=src.replace('>Experience</h2>','>'+ESC(d["experience"])+'</h2>').replace('>Education</h2>','>'+ESC(d["education"])+'</h2>').replace('M.A. in Advertising',ESC(d["degrees"][0])).replace('B.A. in Graphic Design',ESC(d["degrees"][1]))
