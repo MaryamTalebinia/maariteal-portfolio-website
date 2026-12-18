@@ -4,8 +4,8 @@ SEO = {
  "identity_covers":{"paaye":"Logo Paaye ivoire sur un tissu bleu roi avec une tirette orange","keshtyaar":"Trois parcelles délimitées en vert citron forment un K au-dessus du logo blanc de Keshtyaar"},
  "campaign_covers":{
   "p24-03":"Sérum hydratant SERA avec pipette bordeaux sous le titre « A moment for yourself. »",
-  "p20-03":"Sac à main DORSA en daim camel avec une sangle et un fermoir doré, posé sur un socle clair",
-  "p21-00":"Des mains ornées de bagues et de bracelets en argent pétrissent de la pâte sur un plan de travail fariné",
+  "p20-03":"Sac à main DORSA en daim camel à fermoir doré en chevron, posé sur un socle clair",
+  "p21-00":"Des mains ornées de bagues et de joncs en argent et d’un bracelet en cuir beige à double tour pétrissent la pâte",
   "p1-00":"Electric Bloom, mannequin en robe rose et turquoise entourée de fleurs et de perruches vertes",
  },
  "home_intro":"Je suis Maryam Talebi Nia, brand designer et directrice artistique indépendante, basée en Belgique. J’accompagne des marques partout dans le monde.",
@@ -22,8 +22,8 @@ SEO = {
  "identity_covers":{"paaye":"Elfenbeinfarbenes Paaye-Logo auf königsblauem Stoff mit orangefarbener Reißverschlusslasche","keshtyaar":"Drei hellgrün umrandete Felder bilden ein K über dem weißen Keshtyaar-Logo"},
  "campaign_covers":{
   "p24-03":"SERA Feuchtigkeitsserum mit bordeauxroter Pipette unter der Überschrift „A moment for yourself.“",
-  "p20-03":"Hellbraune DORSA-Handtasche aus Veloursleder mit Riemen und goldfarbenem Verschluss auf einem hellen Sockel",
-  "p21-00":"Hände mit silbernen Ringen und Armbändern kneten Teig auf einer bemehlten Arbeitsfläche",
+  "p20-03":"Hellbraune DORSA-Handtasche aus Veloursleder mit goldfarbenem V-Verschluss auf einem hellen Sockel",
+  "p21-00":"Hände mit Silberringen, Armreifen und einem beigen Lederwickelarmband kneten Teig auf einer bemehlten Fläche",
   "p1-00":"Electric Bloom, Model im rosa und türkisfarbenen Kleid zwischen Blüten und grünen Wellensittichen",
  },
  "home_intro":"Ich bin Maryam Talebi Nia, freiberufliche Brand Designerin und Art Directorin mit Sitz in Belgien. Ich arbeite mit Marken weltweit zusammen.",
@@ -40,8 +40,8 @@ SEO = {
  "identity_covers":{"paaye":"شعار Paaye باللون العاجي على قماش أزرق ملكي مع عروة سحّاب برتقالية","keshtyaar":"ثلاث قطع من الأراضي الزراعية تحدّها خطوط خضراء فاتحة تشكّل حرف K فوق شعار Keshtyaar الأبيض"},
  "campaign_covers":{
   "p24-03":"سيروم SERA المرطّب بقطّارة عنّابية تحت عبارة «لحظة لنفسك»",
-  "p20-03":"حقيبة يد من DORSA مصنوعة من الشامواه البني الفاتح، بحزام وقفل ذهبي اللون، على قاعدة فاتحة",
-  "p21-00":"يدان تزيّنهما خواتم وأساور فضية تعجنان على سطح مرشوش بالدقيق",
+  "p20-03":"حقيبة يد DORSA من الشامواه بلون بني فاتح مع مشبك ذهبي على شكل سهم، معروضة على قاعدة فاتحة",
+  "p21-00":"يدان تعجنان على سطح مرشوش بالدقيق، تزيّنهما خواتم وأساور فضية وسوار جلدي بيج",
   "p1-00":"عارضة بفستان وردي وفيروزي تحيط بها زهور وببغاوات خضراء في صورة «Electric Bloom»",
  },
  "home_intro":"أنا مريم طالبي نيا، مصممة هويات بصرية ومديرة فنية مستقلة، مقيمة في بلجيكا وأعمل مع علامات تجارية حول العالم.",
