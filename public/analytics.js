@@ -31,6 +31,10 @@
     if (loaded && !window[disableKey]) gtag('event', 'project_draft_open', {send_to: measurementId});
   });
 
+  document.addEventListener('project-inquiry-sent', () => {
+    if (loaded && !window[disableKey]) gtag('event', 'project_inquiry_sent', {send_to: measurementId});
+  });
+
   function enable() {
     window[disableKey] = false;
     if (loaded) return;

@@ -41,7 +41,8 @@ def translate(route, source, locale, d):
     src=re.sub(r'(<a class="skip"[^>]*>).*?</a>',lambda m:m[1]+ESC(d["skip"])+'</a>',src)
     if route=="":
         title,desc=d["home_title"],d["home_intro"]
-        src=re.sub(r'(<header class="home-intro"><h1>).*?(</h1><p>).*?(</p></header>)',lambda m:m[1]+ESC(title)+m[2]+ESC(desc)+m[3],src)
+        src=re.sub(r'(<header class="home-intro"><h1>).*?(</h1><p>).*?(</p>)',lambda m:m[1]+ESC(title)+m[2]+ESC(desc)+m[3],src)
+        src=src.replace('>Start a project</a>', '>'+ESC({"fr":"Parlons de votre projet","de":"Projekt anfragen","ar":"ابدأ مشروعًا"}[locale])+'</a>')
         src=src.replace('>Brand Identities</h2>','>'+ESC(d["identity_title"])+'</h2>').replace('>AI Campaigns &amp; Imagery</h2>','>'+ESC(d["campaign_title"])+'</h2>')
         src=src.replace('aria-label="Explore the work"',f'aria-label="{ESC(d["work"])}"').replace('>Pause rotation</button>','>'+ESC(d["pause"])+'</button>')
     elif route in ("identities/","campaigns/"):
