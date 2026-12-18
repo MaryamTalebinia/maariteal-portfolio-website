@@ -6,8 +6,24 @@ LOCALES = {
 
 # The project labels are localized. Client quotations stay in their original language.
 CLIENT_FEEDBACK = {
-    "en": ["Client feedback", "Logo design · Game studio"],
-    "fr": ["Avis client", "Création de logo · Studio de jeux vidéo"],
-    "de": ["Kundenstimme", "Logodesign · Spielestudio"],
-    "ar": ["رأي العميل", "تصميم شعار · استوديو ألعاب فيديو"],
+    "en": [
+        "Client Testimonials",
+        "Founder, Game Studio", "Gaming & Entertainment · Logo Design",
+        "Co-founder, Tech Startup", "AgriTech & Technology · Brand Identity",
+    ],
+    "fr": [
+        "Témoignages clients",
+        "Fondateur, studio de jeux vidéo", "Jeux vidéo et divertissement · Création de logo",
+        "Cofondateur, startup technologique", "AgriTech et technologie · Identité visuelle",
+    ],
+    "de": [
+        "Kundenstimmen",
+        "Gründer, Spielestudio", "Gaming und Unterhaltung · Logodesign",
+        "Mitgründer, Tech-Startup", "AgriTech und Technologie · Markenidentität",
+    ],
+    "ar": [
+        "آراء العملاء",
+        "مؤسس، استوديو ألعاب", "الألعاب والترفيه · تصميم الشعار",
+        "شريك مؤسس، شركة تقنية ناشئة", "التكنولوجيا الزراعية والتقنية · الهوية البصرية",
+    ],
 }
