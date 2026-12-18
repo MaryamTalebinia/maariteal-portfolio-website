@@ -79,6 +79,8 @@ def translate(route, source, locale, d):
         identity=re.search(r'/media/cards/identities/([^"/]+)/',tag)
         if identity:
             alt=local_seo["identity_covers"].get(identity[1])
+        if '/media/cards/peel-club/' in tag:
+            alt=local_seo["identity_covers"]["peel-club"]
         if alt:
             return re.sub(r' alt="[^"]*"',lambda _:f' alt="{ESC(alt)}"',tag)
         return tag.replace("<img", '<img lang="en"', 1)
