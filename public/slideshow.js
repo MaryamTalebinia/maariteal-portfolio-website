@@ -35,6 +35,10 @@ if (album) {
     slide.className = 'slide-image';
     const image = new Image(photo.width, photo.height);
     image.alt = photo.alt;
+    for (const key of ['pinUrl', 'pinMedia', 'pinDescription']) {
+      if (photo.dataset[key]) image.dataset[key] = photo.dataset[key];
+      else delete image.dataset[key];
+    }
     image.decoding = "async";
     image.draggable = false;
     slide.append(image);

@@ -13,6 +13,10 @@ if (viewer && photos.length) {
     full.src = link.href;
     const thumbnail = link.querySelector('img');
     full.alt = thumbnail.alt;
+    for (const key of ['pinUrl', 'pinMedia', 'pinDescription']) {
+      if (thumbnail.dataset[key]) full.dataset[key] = thumbnail.dataset[key];
+      else delete full.dataset[key];
+    }
     const aspectRatio = Number(thumbnail.getAttribute('width')) / Number(thumbnail.getAttribute('height'));
     if (Number.isFinite(aspectRatio) && aspectRatio > 0) {
       viewer.style.setProperty('--photo-ratio', String(aspectRatio));
