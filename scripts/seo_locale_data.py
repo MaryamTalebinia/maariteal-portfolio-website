@@ -3,7 +3,7 @@ SEO = {
 "fr": {
  "identity_covers":{
   "paaye":"Logo Paaye ivoire sur un tissu bleu roi avec une tirette orange",
-  "keshtyaar":"Trois parcelles délimitées en vert citron forment un K au-dessus du logo blanc de Keshtyaar",
+  "keshtyaar":"Le logo Keshtyaar au dos d’une veste vert foncé portée au milieu des champs",
   "peel-club":"Sac vert anis de Peel Club avec anses et logo couleur prune",
   "coffee-gap":"Un espresso coule dans un gobelet crème Coffee Gap illustré de branches de caféier rouges",
   "mr-tony":"Portrait illustré et logo bleu de Mr. Tony sur l’écran d’un téléviseur ancien incliné",
@@ -49,7 +49,7 @@ SEO = {
 "de": {
  "identity_covers":{
   "paaye":"Elfenbeinfarbenes Paaye-Logo auf königsblauem Stoff mit orangefarbener Reißverschlusslasche",
-  "keshtyaar":"Drei hellgrün umrandete Felder bilden ein K über dem weißen Keshtyaar-Logo",
+  "keshtyaar":"Das Keshtyaar-Logo auf dem Rücken einer dunkelgrünen Jacke im Feld",
   "peel-club":"Gelbgrüne Tragetasche von Peel Club mit pflaumenfarbenen Henkeln und Logo",
   "coffee-gap":"Espresso fließt in einen cremefarbenen Coffee-Gap-Becher mit roten Kaffeezweigen",
   "mr-tony":"Gezeichnetes Porträt und blauer Mr.-Tony-Schriftzug auf einem schräg stehenden Retrofernseher",
@@ -95,7 +95,7 @@ SEO = {
 "ar": {
  "identity_covers":{
   "paaye":"شعار Paaye باللون العاجي على قماش أزرق ملكي مع عروة سحّاب برتقالية",
-  "keshtyaar":"ثلاث قطع من الأراضي الزراعية تحدّها خطوط خضراء فاتحة تشكّل حرف K فوق شعار Keshtyaar الأبيض",
+  "keshtyaar":"شعار Keshtyaar على ظهر سترة خضراء داكنة يرتديها شخص في الحقل",
   "peel-club":"حقيبة تسوّق من Peel Club بلون أخضر ليموني ومقبضين وشعار بلون برقوقي",
   "coffee-gap":"إسبريسو ينساب في كوب كريمي من Coffee Gap تزيّنه رسومات حمراء لأغصان البن",
   "mr-tony":"رسم لشخصية Mr. Tony وشعار أزرق على شاشة تلفاز قديم مائل",
