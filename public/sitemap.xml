@@ -264,7 +264,7 @@
       <image:loc>https://maariteal.com/media/cards/identities/redcrow-studio/redcrow-studio-cover-3x4-640.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://maariteal.com/media/cards/identities/keshtyaar/aerial-k-shaped-fields-640.webp</image:loc>
+      <image:loc>https://maariteal.com/media/cards/identities/keshtyaar/field-k-jacket-640.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://maariteal.com/media/cards/identities/paaye/logo-cover-640.webp</image:loc>
@@ -576,7 +576,7 @@
       <image:loc>https://maariteal.com/media/cards/identities/redcrow-studio/redcrow-studio-cover-3x4-640.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://maariteal.com/media/cards/identities/keshtyaar/aerial-k-shaped-fields-640.webp</image:loc>
+      <image:loc>https://maariteal.com/media/cards/identities/keshtyaar/field-k-jacket-640.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://maariteal.com/media/cards/identities/paaye/logo-cover-640.webp</image:loc>
@@ -750,7 +750,7 @@
       <image:loc>https://maariteal.com/media/cards/identities/redcrow-studio/redcrow-studio-cover-3x4-640.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://maariteal.com/media/cards/identities/keshtyaar/aerial-k-shaped-fields-640.webp</image:loc>
+      <image:loc>https://maariteal.com/media/cards/identities/keshtyaar/field-k-jacket-640.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://maariteal.com/media/cards/identities/paaye/logo-cover-640.webp</image:loc>
@@ -789,7 +789,7 @@
       <image:loc>https://maariteal.com/media/cards/identities/redcrow-studio/redcrow-studio-cover-3x4-640.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://maariteal.com/media/cards/identities/keshtyaar/aerial-k-shaped-fields-640.webp</image:loc>
+      <image:loc>https://maariteal.com/media/cards/identities/keshtyaar/field-k-jacket-640.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://maariteal.com/media/cards/identities/paaye/logo-cover-640.webp</image:loc>
@@ -810,31 +810,31 @@
   <url>
     <loc>https://maariteal.com/keshtyaar/</loc>
     <image:image>
-      <image:loc>https://maariteal.com/media/identities/keshtyaar/01-aerial-hero.webp</image:loc>
+      <image:loc>https://maariteal.com/media/identities/keshtyaar/field-k-aerial.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://maariteal.com/media/identities/keshtyaar/05-publications.webp</image:loc>
+      <image:loc>https://maariteal.com/media/identities/keshtyaar/field-k-plots.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://maariteal.com/media/identities/keshtyaar/04-digital-monitoring.webp</image:loc>
+      <image:loc>https://maariteal.com/media/identities/keshtyaar/field-k-imprint.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://maariteal.com/media/identities/keshtyaar/02-logo-origin.webp</image:loc>
+      <image:loc>https://maariteal.com/media/identities/keshtyaar/field-k-flag.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://maariteal.com/media/identities/keshtyaar/10-report-cover.webp</image:loc>
+      <image:loc>https://maariteal.com/media/identities/keshtyaar/field-k-jacket.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://maariteal.com/media/identities/keshtyaar/07-field-kit.webp</image:loc>
+      <image:loc>https://maariteal.com/media/identities/keshtyaar/field-k-drone.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://maariteal.com/media/identities/keshtyaar/06-stationery.webp</image:loc>
+      <image:loc>https://maariteal.com/media/identities/keshtyaar/field-k-map.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://maariteal.com/media/identities/keshtyaar/aerial-k-shaped-fields.webp</image:loc>
+      <image:loc>https://maariteal.com/media/identities/keshtyaar/field-k-publications.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://maariteal.com/media/identities/keshtyaar/03-field-report.webp</image:loc>
+      <image:loc>https://maariteal.com/media/identities/keshtyaar/field-k-barley.webp</image:loc>
     </image:image>
   </url>
   <url>
