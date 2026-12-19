@@ -16,7 +16,7 @@ if (navigator.clipboard?.writeText) {
   });
 }
 
-// Prepare a private email draft. The static site never receives the form data.
+// Keep draft mode until the private inbox has been verified.
 (() => {
   const labels = {
     en: ['Start a project','Name','Email','Project type','Brand identity','Packaging','Art direction','AI imagery','Other','Project description','Timeline (optional)','Open email draft','Copy brief','Send the draft in your email app, or copy your brief and email it to info@maariteal.com.','Brief copied.','Copy the selected text below.','Choose a project type','Your draft is ready. Send it in your email app. If nothing opened, use the copy option.'],
@@ -25,6 +25,16 @@ if (navigator.clipboard?.writeText) {
     ar: ['ابدأ مشروعًا','الاسم','البريد الإلكتروني','نوع المشروع','هوية بصرية','تصميم التغليف','إخراج فني','صور بالذكاء الاصطناعي','أخرى','وصف المشروع','الجدول الزمني (اختياري)','فتح مسودة البريد','نسخ الموجز','أرسل المسودة من تطبيق البريد، أو انسخ الموجز وأرسله إلى info@maariteal.com','تم نسخ الموجز.','انسخ النص المحدد أدناه.','اختر نوع المشروع','المسودة جاهزة. أرسلها من تطبيق البريد. إذا لم يفتح التطبيق، انسخ الموجز.']
   };
   const t = labels[document.documentElement.lang] || labels.en;
+  const endpoint = '';
+  const msg = ({
+    en:['Send brief','Your brief goes directly to Maryam.','Thank you. Your brief was received.','Delivery unconfirmed. Retry or email info@maariteal.com.'],
+    fr:['Envoyer','Votre demande sera transmise à Maryam.','Merci, demande reçue.','Envoi non confirmé. Réessayez ou écrivez à info@maariteal.com.'],
+    de:['Senden','Ihre Anfrage geht direkt an Maryam.','Danke, Ihre Anfrage ist eingegangen.','Versand unbestätigt. Erneut versuchen oder an info@maariteal.com schreiben.'],
+    ar:['إرسال','سيصل طلبك مباشرة إلى مريم.','شكرًا، تم استلام طلبك.','لم يتأكد الإرسال. حاول مجددًا أو راسل info@maariteal.com.']
+  })[document.documentElement.lang] || null;
+  const online = endpoint && msg && location.origin==='https://maariteal.com';
+  if(online){t[11]=msg[0];t[13]=msg[1]}
+  let pending;
   const panel = document.createElement('details');
   panel.className = 'project-brief';
   panel.innerHTML = `<summary>${t[0]}</summary><form autocomplete="on">
@@ -50,9 +60,27 @@ if (navigator.clipboard?.writeText) {
     return form.reportValidity();
   }
   form.querySelector('[type=button]').addEventListener('click',()=>{if(valid()) copyBrief()});
-  form.addEventListener('submit',e=>{
+  form.addEventListener('submit',async e=>{
     e.preventDefault();
     if (!valid()) return;
+    if(online){
+      const submit=form.querySelector('[type=submit]');
+      if(submit.disabled)return;
+      const values=fields.map(f=>f.value.trim());
+      if(!pending||JSON.stringify(pending.fields)!==JSON.stringify(values))pending={id:crypto.randomUUID(),fields:values};
+      for(const field of [...fields,submit])field.disabled=true;
+      output.textContent='…';
+      try{
+        const res=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',body:JSON.stringify(pending),signal:AbortSignal.timeout(12000)});
+        if(!res.ok||!(await res.json()).saved)throw Error();
+        pending=null;
+        form.reset();
+        manual.hidden=true;
+        output.textContent=msg[2];
+      }catch{output.textContent=msg[3]}
+      finally{for(const field of [...fields,submit])field.disabled=false}
+      return;
+    }
     const url='mailto:info@maariteal.com?subject='+encodeURIComponent(t[0]+' — '+fields[2].value)+'&body='+encodeURIComponent(brief());
     output.textContent=t[17];
     if(url.length>1900){manual.hidden=false;manual.value=brief();manual.focus();manual.select();output.textContent=t[15];return}
@@ -68,3 +96,4 @@ if (navigator.clipboard?.writeText) {
     panel.scrollIntoView({ block: 'start' });
   }
 })();
+
