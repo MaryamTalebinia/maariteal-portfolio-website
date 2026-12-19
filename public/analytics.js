@@ -64,25 +64,25 @@
   const strings = {
     "en": [
       "Analytics preferences",
-      "May I use Google Analytics cookies to see which portfolio pages people visit? You can change your choice on the Contact page.",
+      "May I use Google Analytics cookies and attach this visit’s source, campaign, landing page and last portfolio view to your enquiry? Change your choice on Contact.",
       "Allow analytics",
       "Decline"
     ],
     "fr": [
       "Préférences de mesure d’audience",
-      "Puis-je utiliser les cookies de Google Analytics pour connaître les pages consultées ? Vous pouvez modifier votre choix sur la page Contact.",
+      "Puis-je utiliser les cookies Google Analytics et joindre à votre demande la source, la campagne, la page d’arrivée et le dernier projet consulté ? Choix modifiable sur Contact.",
       "Accepter",
       "Refuser"
     ],
     "de": [
       "Analyse-Einstellungen",
-      "Darf ich Google Analytics-Cookies verwenden, um zu erfahren, welche Seiten besucht werden? Sie können Ihre Auswahl auf der Kontaktseite ändern.",
+      "Darf ich Google Analytics-Cookies nutzen und Quelle, Kampagne, Einstiegsseite und zuletzt angesehenes Projekt Ihrer Anfrage zuordnen? Änderung unter Kontakt.",
       "Analyse erlauben",
       "Ablehnen"
     ],
     "ar": [
       "تفضيلات التحليلات",
-      "هل تسمح باستخدام ملفات تعريف الارتباط من Google Analytics لمعرفة الصفحات التي يزورها الزوار؟ يمكنك تغيير اختيارك من صفحة التواصل.",
+      "هل تسمح بملفات Google Analytics وربط مصدر الزيارة والحملة وصفحة الوصول وآخر مشروع شاهدته بطلبك؟ يمكنك التغيير في صفحة التواصل.",
       "السماح بالتحليلات",
       "رفض"
     ]
@@ -113,7 +113,39 @@
     main.append(settings);
   }
 
+  const visitKey='mt-enquiry-v1';
+  const permission=visitKey+'-allowed';
+  function rememberVisit(){
+    try {
+      if(readChoice()!=='allow'||localStorage.getItem(permission)!=='yes')return;
+      const path=location.pathname.replace(/index\.html$/,'');
+      if(!/^\/[a-z0-9_/-]{0,180}$/i.test(path))return;
+      const params=new URLSearchParams(location.search);
+      const tag=k=>{
+        const v=params.get('utm_'+k)||'';
+        return /^[\p{L}\p{N}_. -]{1,100}$/u.test(v)?v:'';
+      };
+      const host=document.referrer?new URL(document.referrer).hostname:'';
+      const external=host&&!['maariteal.com','www.maariteal.com'].includes(host);
+      const visit=JSON.parse(sessionStorage.getItem(visitKey)||'null')||{
+        source:tag('source')||(external?host:''),
+        medium:tag('medium')||(!tag('source')&&external?'referral':''),
+        campaign:tag('campaign'),landing:path
+      };
+      const slug=path.replace(/^\/(?:ar|de|fr)\//,'/').split('/')[1];
+      if(["ai-fashion-retail-visuals-campaigns-e-commerce","ai-furniture-material-swaps-product-visualization","ai-jewelry-visuals-ecommerce-product-campaign-imagery","ai-rug-imagery-lifestyle-product-visualization","ai-s-summer-dream-a-child-s-smile","alpha-barber-shop","art-platform","cerave-therapeutic-hand-cream-visual-appeal","coffee-gap","dr-spine","dreamscape-dimensions","dreamy-creature-collection-ai-generated-3d-illustrations-of-soft-fantasy-characters","keshtyaar","la-nuit-porte-conseil","mr-tony","mute","nature-s-canvas-coder-s-dream","paaye","peel-club","porcelain-dreams-ai-still-life-series","prada-ai-couture-campaign-nature-light-emotion","redcrow-studio","ruba-sushi","sera-hydrating-serum-ai-beauty-campaign-product-video","sunset-hues-portrait","surreal-stories-in-creative-branding","sweet-girl-ginger-cat-animation-short","the-art-of-taste-ai-food-motion-series","the-day-the-cat-got-big","tom-ford-perfume-campaignai-photoreal-product-visualization","wild-wonders-a-spectrum-of-life"].includes(slug))visit.viewed=path;
+      sessionStorage.setItem(visitKey,JSON.stringify(visit));
+    }catch{}
+  }
+  window.enquiryVisit=()=>{
+    try{
+      if(readChoice()==='allow'&&localStorage.getItem(permission)==='yes')return JSON.parse(sessionStorage.getItem(visitKey)||'null');
+    }catch{}
+    return null;
+  };
   function apply(choice) {
+    if(choice==='allow')rememberVisit();
+    else try{sessionStorage.removeItem(visitKey)}catch{}
     panel.hidden = choice === 'allow' || choice === 'decline';
     if (choice === 'allow') enable();
     else if (choice === 'decline') disable();
@@ -122,7 +154,7 @@
   panel.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
-    try { localStorage.setItem(key, button.value); } catch { /* Use this choice for the current page. */ }
+    try { localStorage.setItem(permission,button.value==='allow'?'yes':'no'); localStorage.setItem(key, button.value); } catch { /* Use this choice for the current page. */ }
     apply(button.value);
     if (settings) settings.focus();
   });

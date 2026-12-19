@@ -7,6 +7,26 @@ async function authorized(r,key){
   const a=await digest(r.headers.get('Authorization')||''), b=await digest('Bearer '+key)
   return a.reduce((v,n,i)=>v|(n^b[i]),0)===0
 }
+
+function attribution(a){
+ if(!a || typeof a!=='object')return {}
+ const out={}
+ for(const k of ['source','medium','campaign','landing','viewed']){
+  const v=a[k]
+  if(typeof v==='string' && (['landing','viewed'].includes(k)?/^\/[a-z0-9_/-]{0,180}$/i:/^[\p{L}\p{N}_. -]{1,100}$/u).test(v))out[k]=v
+ }
+ return out
+}
+function validCRM(c){
+ if(!c||typeof c!=='object'||Array.isArray(c))return false
+ return Object.entries(c).every(([k,v])=>{
+  if(typeof v!=='string')return false
+  if(['country','industry','project','reason'].includes(k))return v.length<=(k==='reason'?500:120)
+  if(k==='value')return !v||/^\d{1,9}(\.\d{1,2})?$/.test(v)
+  if(['last','next'].includes(k))return !v||(/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().startsWith(v))
+  return false
+ })
+}
 export default {
  async fetch(r,e){
   const u=new URL(r.url)
@@ -26,8 +46,8 @@ export default {
   if(incoming){
     if(!Array.isArray(d.fields)||d.fields.length!==5||d.fields.some((x,i)=>typeof x!=='string'||(!x.trim()&&i<4)||x.length>[80,160,100,800,90][i])||!/^\S+@[^\s@]+\.[^\s@]+$/.test(d.fields[1]))return reply(400)
     const hash=await digest(e.ADMIN_KEY+Math.floor(Date.now()/3600000)+'|'+r.headers.get('CF-Connecting-IP'))
-    d={id:d.id,fields:d.fields,ip:hash.slice(0,12).join('-'),origin:u.origin}
-  }else if(!d.remove && (!stages.includes(d.stage)||typeof d.notes!=='string'||d.notes.length>2000))return reply(400)
+    d={attribution:attribution(d.attribution),id:d.id,fields:d.fields,ip:hash.slice(0,12).join('-'),origin:u.origin}
+  }else if(!d.remove && (!validCRM(d.crm??{})||!stages.includes(d.stage)||typeof d.notes!=='string'||d.notes.length>2000))return reply(400)
   return box.fetch(u.href,{method:'POST',body:JSON.stringify(d)})
  }
 }
@@ -42,7 +62,11 @@ export class Inbox {
    if(new URL(r.url).pathname==='/admin'){
     if(!old)return reply(404)
     if(d.remove)await s.delete([k,'notify:'+d.id])
-    else await s.put(k,{...old,stage:d.stage,notes:d.notes})
+    else {
+     const crm={...old.crm,...d.crm}
+     if(!['Won','Lost'].includes(d.stage))crm.reason=''
+     await s.put(k,{...old,stage:d.stage,notes:d.notes,crm})
+    }
    }else if(!old){
     const hour=Math.floor(Date.now()/3600000)
     let rate=await s.get('rate')
@@ -51,7 +75,8 @@ export class Inbox {
     rate.total++
     rate[d.ip]=(rate[d.ip]||0)+1
     if(await s.getAlarm()===null)await s.setAlarm(Date.now()+1000)
-    await s.put({rate,[k]:{id:d.id,time:Date.now(),fields:d.fields,stage:'New',notes:'',notification:'Pending'},['notify:'+d.id]:{origin:d.origin,attempt:0}})
+    const time=Date.now()
+    await s.put({rate,[k]:{id:d.id,time,attribution:d.attribution,crm:{project:d.fields[2],last:new Date(time).toISOString().slice(0,10)},fields:d.fields,stage:'New',notes:'',notification:'Pending'},['notify:'+d.id]:{origin:d.origin,attempt:0}})
    }
    return reply(200,{saved:true})
   })

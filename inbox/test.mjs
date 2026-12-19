@@ -14,7 +14,7 @@ const call=(path,data,auth=false)=>{
  if(body)headers['Content-Length']=String(Buffer.byteLength(body))
  return api.fetch(new Request('https://example.org/'+path,{method:body?'POST':'GET',headers,body}),env)
 }
-const id=crypto.randomUUID(),d={id,fields:['Test','test@example.org','Design','private brief','']}
+const id=crypto.randomUUID(),d={id,attribution:{source:'linkedin',medium:'social',campaign:'test',landing:'/paaye/',viewed:'/paaye/',secret:'ignored'},fields:['Test','test@example.org','Design','private brief','']}
 assert.equal((await call('admin')).status,401)
 assert.equal((await call('contact',{id})).status,400)
 for(let i=0;i<2;i++)assert.equal((await call('contact',d)).status,200)
@@ -28,7 +28,17 @@ assert.equal((await list())[0].notification,'Pending')
 ok=true
 await box.alarm()
 assert.equal((await list())[0].notification,'Sent')
-await call('admin',{id,stage:'Won',notes:'test'},true)
+const first=(await list())[0]
+assert.equal(first.crm.project,'Design')
+assert.equal(first.attribution.source,'linkedin')
+assert(!first.attribution.secret)
+const crm={last:'2026-12-20',next:'2026-12-24',country:'Belgium',industry:'Retail',project:'Identity',value:'4500',reason:'Fit'}
+assert.equal((await call('admin',{id,stage:'Won',notes:'test',crm:{next:'2026-02-31'}},true)).status,400)
+await call('admin',{id,stage:'Won',notes:'test',crm},true)
+const saved=(await list())[0]
+assert.equal(saved.time,first.time)
+assert.deepEqual(saved.crm,crm)
+assert.deepEqual(saved.attribution,first.attribution)
 assert.equal((await list())[0].stage,'Won')
 await call('admin',{id,remove:true},true)
 assert.equal((await list()).length,0)

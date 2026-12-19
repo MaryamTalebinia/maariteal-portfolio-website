@@ -27,10 +27,10 @@ if (navigator.clipboard?.writeText) {
   const t = labels[document.documentElement.lang] || labels.en;
   const endpoint = '';
   const msg = ({
-    en:['Send brief','Your brief goes directly to Maryam.','Thank you. Your brief was received.','Delivery unconfirmed. Retry or email info@maariteal.com.'],
-    fr:['Envoyer','Votre demande sera transmise à Maryam.','Merci, demande reçue.','Envoi non confirmé. Réessayez ou écrivez à info@maariteal.com.'],
-    de:['Senden','Ihre Anfrage geht direkt an Maryam.','Danke, Ihre Anfrage ist eingegangen.','Versand unbestätigt. Erneut versuchen oder an info@maariteal.com schreiben.'],
-    ar:['إرسال','سيصل طلبك مباشرة إلى مريم.','شكرًا، تم استلام طلبك.','لم يتأكد الإرسال. حاول مجددًا أو راسل info@maariteal.com.']
+    en:['Send brief','Please include your country and industry if relevant.','Thank you. Your brief was received.','Delivery unconfirmed. Retry or email info@maariteal.com.'],
+    fr:['Envoyer','Si utile, précisez votre pays et votre secteur.','Merci, demande reçue.','Envoi non confirmé. Réessayez ou écrivez à info@maariteal.com.'],
+    de:['Senden','Geben Sie gerne Land und Branche an.','Danke, Ihre Anfrage ist eingegangen.','Versand unbestätigt. Erneut versuchen oder an info@maariteal.com schreiben.'],
+    ar:['إرسال','يمكنك ذكر بلدك ومجال عملك في الوصف.','شكرًا، تم استلام طلبك.','لم يتأكد الإرسال. حاول مجددًا أو راسل info@maariteal.com.']
   })[document.documentElement.lang] || null;
   const online = endpoint && msg && location.origin==='https://maariteal.com';
   if(online){t[11]=msg[0];t[13]=msg[1]}
@@ -71,7 +71,7 @@ if (navigator.clipboard?.writeText) {
       for(const field of [...fields,submit])field.disabled=true;
       output.textContent='…';
       try{
-        const res=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',body:JSON.stringify(pending),signal:AbortSignal.timeout(12000)});
+        const res=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',body:JSON.stringify({...pending,attribution:window.enquiryVisit?.()}),signal:AbortSignal.timeout(12000)});
         if(!res.ok||!(await res.json()).saved)throw Error();
         pending=null;
         form.reset();
