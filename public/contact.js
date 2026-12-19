@@ -61,5 +61,10 @@ if (navigator.clipboard?.writeText) {
     link.click();
     document.dispatchEvent(new Event('project-draft-open'));
   });
+  panel.id = 'start-project';
   document.querySelector('main h1').after(panel);
+  if (location.hash === '#start-project') {
+    panel.open = true;
+    panel.scrollIntoView({ block: 'start' });
+  }
 })();
