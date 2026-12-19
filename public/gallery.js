@@ -47,3 +47,22 @@ if (viewer && photos.length) {
     if (opener) opener.focus({preventScroll: true});
   });
 }
+
+// Deep-link a saved image without changing the order of the portfolio.
+if (!location.hash) {
+  const params = new URLSearchParams(location.search);
+  const pin = params.get('utm_source') === 'pinterest' && params.get('utm_content');
+  const requested = params.get('image') || pin;
+  if (requested) {
+    const target = photos.find(photo => {
+      const url = photo.querySelector('img')?.dataset.pinUrl;
+      return url && new URL(url, document.baseURI).searchParams.get('utm_content') === requested;
+    });
+    if (target) {
+      target.dataset.initialPhoto = 'true';
+      if (!target.closest('[data-slideshow]')) {
+        requestAnimationFrame(() => target.scrollIntoView({block: 'center', behavior: 'instant'}));
+      }
+    }
+  }
+}

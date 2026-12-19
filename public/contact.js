@@ -37,6 +37,21 @@ if (navigator.clipboard?.writeText) {
     <span role="status"></span><textarea readonly hidden rows="7" aria-label="${t[9]}"></textarea></form>`;
   const form = panel.querySelector('form');
   const fields = [...form.querySelectorAll('input,select,textarea:not([readonly])')];
+  // Only use the referring portfolio path, never its query or any visitor data.
+  if (document.referrer) {
+    const from = new URL(document.referrer);
+    if (from.origin === location.origin) {
+      const slug = from.pathname.replace(/\/index\.html$/, '/').split('/').filter(Boolean).pop();
+      const groups = [
+        ['identities','paaye','keshtyaar','redcrow-studio','brand-book','alpha-barber-shop','art-platform','dr-spine','la-nuit-porte-conseil','brand-identity-design-cost-europe'],
+        ['coffee-gap','peel-club','ruba-sushi','mr-tony','mute','packaging-design-cost-europe'],
+        [],
+        ['campaigns','ai-fashion-retail-visuals-campaigns-e-commerce','ai-jewelry-visuals-ecommerce-product-campaign-imagery','sera-hydrating-serum-ai-beauty-campaign-product-video','prada-ai-couture-campaign-nature-light-emotion','ai-fashion-campaigns-product-accuracy']
+      ];
+      const type = groups.findIndex(items => items.includes(slug));
+      if (type >= 0) fields[2].selectedIndex = type + 1;
+    }
+  }
   const output = form.querySelector('[role=status]');
   const manual = form.querySelector('[readonly]');
   const brief = () => fields.map((f,i)=>f.value.trim() ? [t[1],t[2],t[3],t[9],t[10]][i]+': '+f.value.trim() : '').filter(Boolean).join('\n\n');
@@ -53,9 +68,17 @@ if (navigator.clipboard?.writeText) {
   form.addEventListener('submit',e=>{
     e.preventDefault();
     if (!valid()) return;
-    const url='mailto:info@maariteal.com?subject='+encodeURIComponent(t[0]+' — '+fields[2].value)+'&body='+encodeURIComponent(brief());
+    // Encode line breaks for desktop and mobile mail clients.
+    const url='mailto:info@maariteal.com?subject='+encodeURIComponent(t[0]+' — '+fields[2].value)+'&body='+encodeURIComponent(brief().replace(/\r?\n/g, '\r\n'));
     output.textContent=t[17];
-    if(url.length>1900){manual.hidden=false;manual.value=brief();manual.focus();manual.select();output.textContent=t[15];return}
+    if (url.length > 1900) {
+      manual.hidden = false;
+      manual.value = brief();
+      manual.focus();
+      manual.select();
+      output.textContent = t[15] + ' ' + t[13];
+      return;
+    }
     const link=document.createElement('a');
     link.href=url;
     link.click();
@@ -63,8 +86,11 @@ if (navigator.clipboard?.writeText) {
   });
   panel.id = 'start-project';
   document.querySelector('main h1').after(panel);
-  if (location.hash === '#start-project') {
+  function openBrief() {
+    if (location.hash !== '#start-project') return;
     panel.open = true;
     panel.scrollIntoView({ block: 'start' });
   }
+  openBrief();
+  window.addEventListener('hashchange', openBrief);
 })();

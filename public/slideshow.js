@@ -148,6 +148,8 @@ if (album) {
     suppressClickUntil = performance.now() + 450;
     select(current + (dx < 0 ? 1 : -1));
   });
-  loadSlide(0, 'high');
-  render(0);
+  const first = sources.findIndex(source => source.dataset.initialPhoto === 'true');
+  current = Math.max(0, first);
+  loadSlide(current, 'high');
+  render(current);
 }
