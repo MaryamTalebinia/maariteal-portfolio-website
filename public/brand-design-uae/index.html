@@ -4,5 +4,16 @@
 <title>Brand identities | Maariteal</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://maariteal.com/identities/">
-<meta http-equiv="refresh" content="0;url=https://maariteal.com/identities/">
+<script>
+(() => {
+  const target = new URL(document.querySelector('link[rel="canonical"]').href);
+  for (const [key, value] of new URLSearchParams(location.search)) {
+    if (/^utm_(source|medium|campaign|content|term|id|source_platform|creative_format|marketing_tactic)$/.test(key) && value)
+      target.searchParams.set(key, value);
+  }
+  target.hash = location.hash;
+  location.replace(target.href);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://maariteal.com/identities/"></noscript>
 </head><body><p>This page has moved. <a href="https://maariteal.com/identities/">View brand identities and packaging projects</a>.</p></body></html>

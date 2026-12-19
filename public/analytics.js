@@ -15,6 +15,16 @@
 
   function gtag() { window.dataLayer.push(arguments); }
 
+  // Count an opened brief only once per page. Never forward field values.
+  let briefCounted = false;
+  function trackBrief() {
+    if (loaded && !window[disableKey] && !briefCounted && document.querySelector('#start-project[open]')) {
+      briefCounted = true;
+      gtag('event', 'project_brief_open', {send_to: measurementId});
+    }
+  }
+  document.addEventListener('toggle', trackBrief, true);
+
   function trackContactClick(event) {
     if (!loaded || window[disableKey]) return;
     const link = event.target.closest('a[href]');
@@ -33,7 +43,7 @@
 
   function enable() {
     window[disableKey] = false;
-    if (loaded) return;
+    if (loaded) { trackBrief(); return; }
     loaded = true;
     window.dataLayer = window.dataLayer || [];
     gtag('consent', 'default', {
@@ -49,6 +59,10 @@
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
     document.head.append(script);
+    trackBrief();
+    if (main.hasAttribute?.('data-missing-page')) {
+      gtag('event', 'page_not_found', {send_to: measurementId});
+    }
   }
 
   function disable() {
@@ -88,6 +102,13 @@
     ]
   };
   const labels = strings[document.documentElement.lang] || strings.en;
+  if (main.hasAttribute?.('data-missing-page')) {
+    if (readChoice() === 'allow') enable();
+    window.addEventListener('storage', event => {
+      if ((event.key === key || event.key === null) && readChoice() !== 'allow') disable();
+    });
+    return;
+  }
   let panel = document.querySelector('#analytics-choice');
   if (!panel) {
     // Keep consent usable when the source HTML is served without the deploy step.

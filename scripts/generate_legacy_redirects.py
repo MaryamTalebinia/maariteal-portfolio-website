@@ -21,6 +21,18 @@ PROJECTS = {
 }
 
 
+REDIRECT = '''<script>
+(() => {
+  const target = new URL(document.querySelector('link[rel="canonical"]').href);
+  for (const [key, value] of new URLSearchParams(location.search)) {
+    if (/^utm_(source|medium|campaign|content|term|id|source_platform|creative_format|marketing_tactic)$/.test(key) && value)
+      target.searchParams.set(key, value);
+  }
+  target.hash = location.hash;
+  location.replace(target.href);
+})();
+</script>'''
+
 def generate():
     for project_id, slug in PROJECTS.items():
         dest = f"https://maariteal.com/{slug}/"
@@ -32,7 +44,8 @@ def generate():
 <html lang="en"><head><meta charset="utf-8">
 <title>Project moved | Maariteal</title>
 <link rel="canonical" href="{dest}">
-<meta http-equiv="refresh" content="0;url={dest}">
+{REDIRECT}
+<noscript><meta http-equiv="refresh" content="0;url={dest}"></noscript>
 </head><body><p>This portfolio project has moved. <a href="{dest}">View the project</a>.</p></body></html>
 """, encoding="utf-8")
 
