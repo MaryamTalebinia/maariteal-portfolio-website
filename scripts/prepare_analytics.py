@@ -41,10 +41,14 @@ def main():
         raise ValueError('Missing analytics translations')
     translations = json.loads(match.group(1))
     version = hashlib.sha256(script.encode('utf-8')).hexdigest()[:12]
+    contact_version = hashlib.sha256((PUBLIC / 'contact.js').read_bytes()).hexdigest()[:12]
     count = 0
     for path in PUBLIC.rglob('index.html'):
         original = path.read_text(encoding='utf-8')
         updated = prepare(original, translations, version)
+        if path.parent.name == 'contact':
+            updated = re.sub(r'(src="(?:\.\./)*contact\.js)(?:\?[^"<>]*)?"',
+                             rf'\1?v={contact_version}"', updated)
         if updated != original:
             path.write_text(updated, encoding='utf-8')
             count += 1

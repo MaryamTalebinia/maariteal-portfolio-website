@@ -60,6 +60,26 @@ if (navigator.clipboard?.writeText) {
   }
   const output = form.querySelector('[role=status]');
   const submit=form.querySelector('button');
+  // The select always uses the same English option values in all four languages.
+  const services = new Map([
+    ['Brand Identity','branding'], ['Packaging Design','packaging'],
+    ['Art Direction','art_direction'], ['AI Campaign & Imagery','ai'], ['Other','other']
+  ]);
+  const testLabels = ({
+    fr:['Tester sans envoyer','Test réussi. Aucune demande envoyée.'],
+    de:['Ohne Versand testen','Test erfolgreich. Keine Anfrage gesendet.'],
+    ar:['اختبار دون إرسال','نجح الاختبار. لم يُرسل أي طلب.']
+  })[document.documentElement.lang] || ['Test without sending','Test passed. No enquiry was sent.'];
+  // Also work if the visitor blocks analytics.js. A test tab cannot silently go live.
+  let testMode=false;
+  function checkMode(){
+    try { testMode ||= localStorage.getItem('maariteal-internal-v1') === 'on'; } catch {}
+    if(testMode)submit.textContent=testLabels[0];
+    return testMode;
+  }
+  checkMode();
+  window.addEventListener('storage',checkMode);
+  window.addEventListener('pageshow',checkMode);
   let pending;
   form.addEventListener('input',()=>{
     document.dispatchEvent(new Event('project-brief-input'));
@@ -72,6 +92,11 @@ if (navigator.clipboard?.writeText) {
     const values=fields.map(f=>f.value.trim());
     for(const i of [0,3])fields[i].setCustomValidity(values[i]?'':t[i===0?1:12]);
     if(!form.reportValidity())return;
+    if(checkMode()){
+      output.textContent=testLabels[1];
+      output.focus();
+      return;
+    }
     if(!pending||JSON.stringify(pending.fields)!==JSON.stringify(values))pending={id:crypto.randomUUID(),fields:values};
     for(const field of [...fields,submit])field.disabled=true;
     submit.textContent=t[17];
@@ -82,11 +107,11 @@ if (navigator.clipboard?.writeText) {
       pending=null;
       form.reset();
       output.textContent=t[18];
-      document.dispatchEvent(new Event('project-brief-saved'));
+      document.dispatchEvent(new CustomEvent('project-brief-saved',{detail:services.get(values[2])}));
     }catch{output.textContent=t[19]}
     finally{
       for(const field of [...fields,submit])field.disabled=false;
-      submit.textContent=t[16];
+      if(!checkMode())submit.textContent=t[16];
       output.focus();
     }
   });

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Browser preferences | Maariteal</title>
+<style>
+  body { max-width:32rem; margin:12vh auto; padding:0 6vw; font:1rem/1.5 system-ui,sans-serif; color:#222 }
+  h1 { font-size:1.55rem; font-weight:550; letter-spacing:-.03em }
+  button,a { font:inherit; color:inherit }
+  button { background:#222; color:white; border:0; cursor:pointer; padding:.7rem 1rem }
+  #state { border-left:3px solid #f60; padding-left:.75rem; font-weight:550 }
+</style>
+</head>
+<body>
+<h1>Maariteal · Browser preferences</h1>
+<p id="state" role="status">Checking this browser…</p>
+<p>Internal mode excludes your visits from Google Analytics and lets you test the contact form without sending an enquiry. It only affects this browser profile on this site.</p>
+<button type="button" id="enable" hidden>Enable internal mode</button>
+<button type="button" id="disable" hidden>Return to normal browsing</button>
+<p><a hidden id="test" href="./contact/#start-project">Test contact form</a></p>
+<p>Reload any previously open portfolio tabs after switching modes. Clearing site data resets this preference.</p>
+<script>
+(() => {
+  const key='maariteal-internal-v1';
+  const state=document.getElementById('state');
+  const enable=document.getElementById('enable');
+  const disable=document.getElementById('disable');
+  const test=document.getElementById('test');
+  function render(change){
+    enable.hidden=disable.hidden=test.hidden=true;
+    if(self!==top){state.textContent='Open this page directly in your browser.';return;}
+    try {
+      if(change===true)localStorage.setItem(key,'on');
+      if(change===false)localStorage.removeItem(key);
+      const active=localStorage.getItem(key)==='on';
+      if(typeof change==='boolean' && change!==active)throw Error();
+      if(active)try{sessionStorage.removeItem('mt-enquiry-v1');}catch{}
+      state.textContent=active?'Internal mode is on. Analytics and submissions are off.':'Normal browsing. The contact form sends real enquiries.';
+      enable.hidden=active;
+      disable.hidden=test.hidden=!active;
+    } catch { state.textContent='Cannot verify browser storage. Do not test the form.'; }
+  }
+  enable.onclick=()=>render(true);
+  disable.onclick=()=>render(false);
+  window.addEventListener('pageshow',()=>render());
+  window.addEventListener('storage',()=>render());
+  render();
+})();
+</script>
+</body>
+</html>

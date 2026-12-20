@@ -23,6 +23,19 @@
   const key = 'maariteal-analytics-choice';
   const disableKey = 'ga-disable-' + measurementId;
   let loaded = false;
+  const internalKey = 'maariteal-internal-v1';
+  // Keep a test tab excluded until a fresh navigation, even if another tab opts out.
+  let excluded = false;
+  function isInternal() {
+    try { excluded ||= localStorage.getItem(internalKey) === 'on'; } catch {}
+    if (excluded) {
+      window[disableKey] = true;
+      try { sessionStorage.removeItem('mt-enquiry-v1'); } catch {}
+    }
+    return excluded;
+  }
+  isInternal();
+  window.addEventListener('pageshow', isInternal);
 
   function readChoice() {
     try { return localStorage.getItem(key); } catch { return null; }
@@ -30,21 +43,25 @@
 
   function gtag() { window.dataLayer.push(arguments); }
 
-  // Only count edits and server-confirmed saves. Never forward field values.
+  // Never send text entered into the form. Only the fixed service codes are allowed.
+  const services = new Set(['branding', 'packaging', 'art_direction', 'ai', 'other']);
   let started=false;
   document.addEventListener('project-brief-input',()=>{
-    if(!started && loaded && !window[disableKey]){
+    if(!started && loaded && !isInternal() && !window[disableKey]){
       started=true;
       gtag('event','project_brief_start',{send_to:measurementId});
     }
   });
-  document.addEventListener('project-brief-saved',()=>{
+  document.addEventListener('project-brief-saved',event=>{
     started=false;
-    if(loaded && !window[disableKey])gtag('event','generate_lead',{send_to:measurementId});
+    if (!loaded || isInternal() || window[disableKey]) return;
+    const params = {send_to: measurementId};
+    if (services.has(event?.detail)) params.project_type = event.detail;
+    gtag('event','generate_lead',params);
   });
 
   function trackContactClick(event) {
-    if (!loaded || window[disableKey]) return;
+    if (!loaded || isInternal() || window[disableKey]) return;
     const link = event.target.closest('a[href]');
     if (!link) return;
     let name;
@@ -56,6 +73,7 @@
   document.addEventListener('click', trackContactClick);
 
   function enable() {
+    if (isInternal()) return;
     window[disableKey] = false;
     if (loaded) return;
     loaded = true;
@@ -119,6 +137,7 @@
   if (main.hasAttribute?.('data-missing-page')) {
     if (readChoice() === 'allow') enable();
     window.addEventListener('storage', event => {
+      if (event.key === internalKey) isInternal();
       if ((event.key === key || event.key === null) && readChoice() !== 'allow') disable();
     });
     return;
@@ -152,7 +171,7 @@
   const permission=visitKey+'-allowed';
   function rememberVisit(){
     try {
-      if(readChoice()!=='allow'||localStorage.getItem(permission)!=='yes')return;
+      if(isInternal()||readChoice()!=='allow'||localStorage.getItem(permission)!=='yes')return;
       const path=location.pathname.replace(/index\.html$/,'');
       if(!/^\/[a-z0-9_/-]{0,180}$/i.test(path))return;
       const params=new URLSearchParams(location.search);
@@ -174,7 +193,7 @@
   }
   window.enquiryVisit=()=>{
     try{
-      if(readChoice()==='allow'&&localStorage.getItem(permission)==='yes')return JSON.parse(sessionStorage.getItem(visitKey)||'null');
+      if(!isInternal()&&readChoice()==='allow'&&localStorage.getItem(permission)==='yes')return JSON.parse(sessionStorage.getItem(visitKey)||'null');
     }catch{}
     return null;
   };
@@ -194,6 +213,7 @@
     if (settings) settings.focus();
   });
   window.addEventListener('storage', event => {
+    if (event.key === internalKey) isInternal();
     if (event.key === key || event.key === null) apply(readChoice());
   });
   apply(readChoice());

@@ -146,3 +146,97 @@ test('enquiry attribution requires new permission and forgets the visit on decli
  assert.equal(e.context.window.enquiryVisit(),null)
  assert.equal(data.size,0)
 })
+
+const internalKey = 'maariteal-internal-v1';
+test('internal visits, including missing pages, load no tag and attach no attribution',()=>{
+  for (const missing of [true,false]) {
+    const e=environment('allow');
+    e.stored.set(internalKey,'on');
+    e.stored.set('mt-enquiry-v1-allowed','yes');
+    e.context.document.querySelector('main').hasAttribute=()=>missing;
+    e.context.sessionStorage={getItem:()=> '{"source":"old"}',removeItem(){}};
+    e.run(runtime);
+    if(!missing){
+      e.choose('allow');
+      assert.equal(e.context.window.enquiryVisit(),null);
+    }
+    assert.equal(e.context.window['ga-disable-G-PEETXFXYVF'],true);
+    assert.equal(e.scripts.length,0);
+    assert.equal(e.context.window.dataLayer,undefined);
+    assert.equal(e.stored.get('maariteal-analytics-choice'),'allow');
+  }
+});
+test('existing tabs stop on internal activation and stay excluded until reloaded',()=>{
+  const e=environment('allow'),h={};
+  e.context.document.addEventListener=(k,f)=>h[k]=f;
+  e.run(runtime);
+  e.stored.set(internalKey,'on');
+  e.handlers.storage({key:internalKey});
+  assert.equal(e.context.window['ga-disable-G-PEETXFXYVF'],true);
+  e.stored.delete(internalKey);
+  e.choose('allow');
+  h['project-brief-input']();
+  h['project-brief-saved']({detail:'ai'});
+  assert.equal(e.context.window.dataLayer.length,3);
+});
+test('only allowlisted project categories reach GA on a confirmed save',()=>{
+  const e=environment('allow'),h={};
+  e.context.document.addEventListener=(k,f)=>h[k]=f;
+  e.run(runtime);
+  for(const detail of ['ai','branding','packaging','art_direction','other','private@example.com']){
+    h['project-brief-saved']({detail});
+    const last=e.context.window.dataLayer.at(-1);
+    assert.equal(last[1],'generate_lead');
+    assert.equal(last[2].project_type,detail.includes('@')?undefined:detail);
+    assert.doesNotMatch(JSON.stringify(last),/@/);
+  }
+});
+
+const contact = readFileSync(new URL('../public/contact.js',import.meta.url),'utf8');
+
+test('test forms stay local, real forms send one categorised event only after success',async()=>{
+  for (const lang of ['en','de','ar','fr']) {
+    for(const [option,code] of [['Brand Identity','branding'],['Packaging Design','packaging'],
+        ['Art Direction','art_direction'],['AI Campaign & Imagery','ai'],['Other','other']]){
+      for (const mode of ['internal','switch','success','rejected','decline']) {
+        const e=environment(mode==='decline'?'decline':'allow');
+        if(mode==='internal')e.stored.set(internalKey,'on');
+        const listeners={},formListeners={},nodes={};
+        const elem={addEventListener(){},setAttribute(){},append(){},after(){},focus(){},setCustomValidity(){}};
+        const form={...elem,addEventListener(k,f){formListeners[k]=f},reportValidity:()=>true,reset(){},
+          querySelector:k=>nodes[k]??={...elem,value:k==='#brief-type'?option:'private@example.com'}};
+        const doc=e.context.document;
+        doc.documentElement.lang=lang;
+        const query=doc.querySelector;
+        doc.querySelector=k=>query(k)||elem;
+        doc.querySelector('main').append=()=>{};
+        doc.createElement=t=>t==='section'?{...elem,querySelector:()=>form}:{...elem};
+        doc.addEventListener=(k,f)=>listeners[k]=f;
+        doc.dispatchEvent=event=>listeners[event.type]?.(event);
+        let sent=0;
+        Object.assign(e.context,{
+          navigator:{},URL,URLSearchParams,crypto:{randomUUID:()=>'sample'},AbortSignal,
+          Event:class{constructor(type){this.type=type}},
+          CustomEvent:class{constructor(type,{detail}){this.type=type;this.detail=detail}},
+          fetch:async()=>{sent++;return {ok:true,json:async()=>({saved:mode!=='rejected'})}}
+        });
+        e.context.location.pathname='/contact/';
+        e.run(runtime);
+        e.run(contact);
+        if(mode==='switch')e.stored.set(internalKey,'on');
+        formListeners.input();
+        formListeners.input();
+        await formListeners.submit({preventDefault(){}});
+        const isTest=mode==='internal'||mode==='switch';
+        assert.equal(sent,isTest?0:1);
+        const events=(e.context.window.dataLayer||[]).filter(a=>a[0]==='event');
+        assert.equal(events.length,mode==='success'?2:mode==='rejected'?1:0);
+        if(mode==='success'){
+          assert.equal(events[1][1],'generate_lead');
+          assert.equal(events[1][2].project_type,code);
+        }
+        assert.doesNotMatch(JSON.stringify(events),/@/);
+      }
+    }
+  }
+});

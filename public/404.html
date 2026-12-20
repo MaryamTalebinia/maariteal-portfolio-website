@@ -27,9 +27,10 @@
   <script>
     // The error page has no consent UI. Respect a previous opt-in only.
     try {
-      if (localStorage.getItem('maariteal-analytics-choice') === 'allow') {
+      if (localStorage.getItem('maariteal-internal-v1') !== 'on' &&
+          localStorage.getItem('maariteal-analytics-choice') === 'allow') {
         const tracker = document.createElement('script');
-        tracker.src = 'analytics.js';
+        tracker.src = 'analytics.js?v=internal1';
         document.head.append(tracker);
       }
     } catch {}
