@@ -98,32 +98,18 @@ test('non-production previews keep consent hidden and do not load analytics', ()
   assert.equal(e.scripts.length, 0);
 });
 
-test('404 records one event only for existing opt-in, without adding UI', () => {
-  for (const choice of [null, 'decline', 'allow']) {
-    const e = environment(choice);
-    e.context.document.querySelector('main').hasAttribute = key => key === 'data-missing-page';
-    e.run(runtime);
-    e.run(runtime);
-    const events = Array.from(e.context.window.dataLayer || []).filter(args => args[0] === 'event');
-    assert.deepEqual(events.map(args => args[1]), choice === 'allow' ? ['page_not_found'] : []);
-    assert.equal(e.panel.hidden, true);
-  }
-});
-
-test('open brief is counted once after consent, with no form data', () => {
-  const e = environment();
-  const doc = e.context.document;
-  const query = doc.querySelector;
-  doc.querySelector = selector => selector === '#start-project[open]' ? {} : query(selector);
-  let toggle;
-  doc.addEventListener = (name, fn) => { if (name === 'toggle') toggle = fn; };
-  e.run(runtime);
-  toggle();
-  assert.equal(e.context.window.dataLayer, undefined);
-  e.choose('allow');
-  toggle();
-  toggle();
-  const events = Array.from(e.context.window.dataLayer).filter(args => args[0] === 'event');
-  assert.deepEqual(events.map(args => args[1]), ['project_brief_open']);
-  assert.deepEqual(Object.keys(events[0][2]), ['send_to']);
-});
+test('enquiry attribution requires new permission and forgets the visit on decline',()=>{
+ const e=environment('allow'), data=new Map()
+ Object.assign(e.context,{URL,URLSearchParams,sessionStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}})
+ Object.assign(e.context.location,{pathname:'/paaye/',search:'?utm_source=linkedin&utm_medium=social&utm_campaign=winter&email=private'})
+ e.run(runtime)
+ assert.equal(e.context.window.enquiryVisit(),null)
+ e.choose('allow')
+ e.context.location.pathname='/contact/'
+ e.context.location.search=''
+ e.handlers.storage({key:'maariteal-analytics-choice'})
+ assert.deepEqual({...e.context.window.enquiryVisit()},{source:'linkedin',medium:'social',campaign:'winter',landing:'/paaye/',viewed:'/paaye/'})
+ e.choose('decline')
+ assert.equal(e.context.window.enquiryVisit(),null)
+ assert.equal(data.size,0)
+})

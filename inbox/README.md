@@ -1,0 +1,11 @@
+# Maariteal – Brevo Free bridge
+
+Deploy the Worker independently without Git integration. Bind CRM to the EU D1 database. Keep logging, previews and tracing disabled. Set production secrets ADMIN_KEY (random 48 ASCII letters/digits), BOT_TOKEN (dedicated private bot) and BREVO_KEY (restricted, Deals only). Never commit credentials. Ensure the Brevo account has MFA and maintain key rotation.
+
+At the Worker root authenticate with the key, send the one-time pairing challenge to the dedicated bot, then enter the Telegram code. Pairing uses getUpdates and requires a bot without a webhook. To re-pair after compromise rotate secrets and clear state including active sessions. Run Test Brevo + Telegram, verify both the synthetic deal with its note and the generic alert before enabling enquiries. Keep the public branch unpublished until this succeeds.
+
+Brevo is the sole CRM. One deal per enquiry, with the brief and consented visit fields in a linked note. No campaign enrolment. Use Brevo stages, tasks, value and follow-up notes for subsequent changes. An interrupted write may leave an empty deal. Check the pipeline periodically and keep below the free open-deal limit. Failed submissions show the email fallback.
+
+D1 stores delivery IDs, keyed fingerprints, throttling counters and login state. Cron 17 * * * * retries generic notifications and checks retention. After 12 months unchanged website deals and their original note expire. Renamed or exceptional records require review. Record ongoing activity by updating the deal. Check provider backups and processing terms separately.
+
+Run node --test inbox/test.mjs tests/analytics-consent.test.mjs on Node 24. Tests use local SQLite and mocked APIs. Production module combines panel.mjs and worker.mjs with only the default export.
