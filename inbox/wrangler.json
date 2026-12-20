@@ -1,9 +1,7 @@
 {
-  "name":"maariteal-inbox",
-  "main":"worker.mjs",
-  "compatibility_date":"2026-06-01",
-  "workers_dev":true,
-  "preview_urls":false,
-  "durable_objects":{"bindings":[{"name":"CRM","class_name":"Inbox"}]},
-  "migrations":[{"tag":"v1","new_sqlite_classes":["Inbox"]}]
+ "name":"maariteal-inbox","main":"worker.mjs","compatibility_date":"2026-06-01",
+ "workers_dev":true,"preview_urls":false,
+ "observability":{"enabled":false},
+ "d1_databases":[{"binding":"CRM","database_name":"maariteal-crm-eu","database_id":"REPLACE_LOCALLY_BEFORE_CLI_DEPLOY","jurisdiction":"eu"}],
+ "triggers":{"crons":["17 * * * *"]}
 }

@@ -1,9 +1,9 @@
-# Maariteal Inbox
+# Private inbox
 
-Run `node test.mjs` here for in-memory checks. Deploy the inbox directory only on a Workers Free account with SQLite Durable Objects using `npx wrangler deploy`. No DNS changes required. Keep this directory outside public.
+The site remains in draft mode until the endpoint is set. Use the independent Worker with an EU-jurisdiction D1 database bound as CRM. Do not connect Git or grant access to repositories. Keep preview URLs, tracing and invocation logging off. Restrict production secrets to this Worker.
 
-Use Worker secrets for ADMIN_KEY (password manager generated random 48-character ASCII string), BOT_TOKEN (dedicated BotFather bot) and CHAT_ID (owner private numeric chat after Start). Never commit credentials. The admin page is at the Worker root. Lock it after use.
+Set ADMIN_KEY to a password-manager-generated 48-character alphanumeric value and BOT_TOKEN to the dedicated Telegram bot token, both as secrets. Never commit them. Sign in at the production root, send the pairing challenge to the bot privately and confirm the first login with a Telegram code. Pairing uses getUpdates and requires a dedicated bot without a webhook. To re-pair after compromise, rotate both secrets and clear state, including active sessions, in D1.
 
-Verify an anonymous admin request fails, save a synthetic enquiry from the production origin, verify the private message and delete the test entry. Only then set endpoint in public/contact.js to the verified HTTPS Worker URL ending in /contact. An empty endpoint restores email draft mode. Check all four translations and the site's privacy notice before rollout.
+Schedule 17 * * * * UTC for retries and expiration. Verify the cron trigger, processing terms and privacy notice before enabling submissions. Only after pairing set CONTACT_ENABLED=yes, test with synthetic data from the site origin, then enable the site endpoint. Check deletion, alert delivery, consent and anonymous denial. The worker refuses non-production hosts. D1 recovery history is separate from application expiry.
 
-The inbox is intended for low volume. Review retention manually and delete old records. Limits are five submissions per IP per UTC hour and sixty total per hour. Alerts retry up to five attempts. A failed alert does not erase the enquiry.
+Run node --test inbox/test.mjs tests/analytics-consent.test.mjs on Node 24. Tests use local SQLite and mocked Telegram. The dashboard edition combines panel.mjs and worker.mjs in module scope with just the default export.

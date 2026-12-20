@@ -33,7 +33,7 @@ if (navigator.clipboard?.writeText) {
     ar:['إرسال','يمكنك ذكر بلدك ومجال عملك في الوصف.','شكرًا، تم استلام طلبك.','لم يتأكد الإرسال. حاول مجددًا أو راسل info@maariteal.com.']
   })[document.documentElement.lang] || null;
   const online = endpoint && msg && location.origin==='https://maariteal.com';
-  if(online){t[11]=msg[0];t[13]=msg[1]}
+  if(online){t[11]=msg[0];t[13]=msg[1]+' <a href="https://maariteal-inbox.mariamtalebinia.workers.dev/privacy" target="_blank" rel="noopener noreferrer">'+({en:'Privacy',fr:'Confidentialité',de:'Datenschutz',ar:'الخصوصية'})[document.documentElement.lang]+'</a>'}
   let pending;
   const panel = document.createElement('details');
   panel.className = 'project-brief';
