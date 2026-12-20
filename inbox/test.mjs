@@ -32,7 +32,7 @@ const session=(await (await call('login',{code},true)).json()).token
 assert(session)
 assert.equal((await call('login',{code},true)).status,401)
 token=session
-const deals=[],notes=[],mails=[]
+const patches=[],deals=[],notes=[],mails=[]
 let emailOK=true
 let fail=false
 function fakeBrevo(url,o){
@@ -47,7 +47,13 @@ function fakeBrevo(url,o){
   target.push(JSON.parse(o.body))
   return Response.json({id:String(target.length)},{status:201})
  }
- if(url.endsWith('pipeline/details/all'))return Response.json([{stages:['New','Won','Lost'].map(name=>({name,id:name}))}])
+ if(o.method==='PATCH'){patches.push(JSON.parse(o.body));return new Response(null,{status:204})}
+ if(url.includes('notes?')){
+  const dealIds=['1'.repeat(24)]
+  assert(url.includes('entity=deals&entityIds='+dealIds[0]))
+  return Response.json([{id:'a',dealIds,text:'<p><b>Name</b> Test</p><p><b>Budget</b> $1200</p><p><b>Brief</b> Test</p>'},{id:'b',dealIds,text:'only this deal'},{id:'c',dealIds:['2'.repeat(24)],text:'unrelated'}])
+ }
+ if(url.endsWith('pipeline/details/all'))return Response.json([{pipeline:'abc',stages:['New','Won','Lost'].map(name=>({name,id:name}))}])
  if(url.includes('deals?'))return Response.json({items:['New','Won','Lost','New'].map((deal_stage,i)=>({id:String(i+1).repeat(24),attributes:{deal_stage,created_at:'2026-12-18T12:00Z',deal_name:i===3?'TEST · Website · synthetic':'Sample'}}))})
  if(o.method==='GET')return Response.json({attributes:{last_updated_date:'2021-01-01',deal_name:deals[0].name}})
  return new Response(null,{status:204})
@@ -129,5 +135,26 @@ assert.equal((await call('admin',{action:'follow',id:state.rows[0].id,source:'Li
 assert.equal((await dashboard()).rows[0].due,'2026-12-28')
 await remind(env,monday+86400000)
 assert.equal(mails.length,count+1)
+const lead=(await dashboard()).rows[0]
+const query={action:'history',id:lead.id,offset:0}
+assert.equal((await call('admin',query)).status,401)
+const history=await (await call('admin',query,true)).json()
+assert.match(history.form,/Budget/)
+assert.equal(history.notes.length,1)
+assert.equal(history.notes[0].text,'only this deal')
+const edit={action:'follow',id:lead.id,source:'LinkedIn',qualified:true,next:'',profile:{quote:'1000',currency:'CHF',industry:'Design'},amount:800,stageId:'Won',version:lead.version}
+assert.equal((await call('admin',{...edit,amount:-3},true)).status,400)
+assert.equal((await call('admin',edit,true)).status,200)
+assert.deepEqual(patches,[{attributes:{pipeline:'abc',deal_stage:'Won',amount:800}}])
+assert.equal((await call('admin',edit,true)).status,409)
+assert.equal((await dashboard()).rows.find(x=>x.id===lead.id).profile.currency,'CHF')
+assert.equal((await call('admin',{action:'log',id:lead.id,kind:'Email',text:'<b>test</b>'},true)).status,200)
+assert.match(notes.at(-1).text,/&lt;b&gt;/)
+assert.deepEqual(notes.at(-1).dealIds,[lead.id])
+assert.equal(mails.length,count+1)
+const {page}=await import('./panel.mjs')
+const html=await page([]).text()
+assert(!html.includes(lead.id))
+new Function(html.split(/<script[^>]*>/)[1].split('</script>')[0])
 await call('lock',{},true)
 assert.equal((await call('admin',undefined,true)).status,401)

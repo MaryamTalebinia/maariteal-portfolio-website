@@ -1,6 +1,6 @@
 function app(stages){
  const $=s=>document.querySelector(s)
- let key=''
+ let key='',view='Overview'
  const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n}
  async function request(data){
   const res=await fetch('/admin',{method:data?'POST':'GET',headers:{Authorization:'Bearer '+key},body:data?JSON.stringify(data):undefined})
@@ -61,28 +61,129 @@ function app(stages){
    results.append(rows.length?wrap:node('p','No genuine enquiries in this period.'))
   }
   sel.onchange=show;show()
-  root.append(node('h2','Follow-ups · '+due.length+' due'),node('small','All open deals · Brussels dates · Clear a date to restore automatic timing.'))
-  if(!due.length)root.append(node('p','You’re caught up.'))
+  const nav=node('nav',''),list=node('div',''),overview=node('div',''),pipeline=node('div',''),analytics=node('div','')
+  overview.append(head,sel,results)
+  analytics.append(weekly)
+  const breakdown=node('div','');analytics.append(breakdown)
+  const search=node('input','');search.placeholder='Search brand or project';search.type='search'
+  const title=node('h2',''),cards=node('div','')
+  list.append(title,search,cards)
+  const screens={Overview:overview,Leads:list,Pipeline:pipeline,Analytics:analytics,'Follow-ups':list}
+  root.replaceChildren(nav,overview,pipeline,analytics,list)
+  const indexed=[]
+  function filter(){
+   for(const [card,r] of indexed)card.hidden=(view==='Follow-ups'&&!r.due)||!r.name.toLowerCase().includes(search.value.toLowerCase())
+  }
+  search.oninput=filter
+  function select(v){
+   view=v
+   if(v==='Analytics')breakdown.append(sel,results);else overview.append(sel,results)
+   for(const el of new Set(Object.values(screens)))el.hidden=el!==screens[v]
+   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.textContent===v))
+   title.textContent=v==='Follow-ups'?due.length+' due · open deals by date':'Enquiries · '+s.rows.length
+   filter()
+  }
+  for(const v of Object.keys(screens)){
+   const b=node('button',v);b.onclick=()=>select(v);nav.append(b)
+  }
+  const jump=node('button',due.length+' due • Review follow-ups →')
+  jump.onclick=()=>select('Follow-ups');overview.prepend(jump)
+  const groups=new Map()
+  for(const stage of [...new Set(s.rows.flatMap(r=>[...r.options.map(x=>x.name),r.stage]))]){
+   const group=node('article',''),items=s.rows.filter(r=>r.stage===stage)
+   group.append(node('small',stage+' · '+items.length),node('strong',money(items)))
+   groups.set(stage,group);pipeline.append(group)
+  }
+  if(!s.rows.length)pipeline.append(node('p','No deals to display.'))
+  function plain(html){
+   return String(html||'').replace(/<br\s*\/?>|<\/p>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').trim()
+  }
   for(const r of s.rows){
    const card=node('details',''),summary=node('summary','')
-   const dueText=r.closed?r.stage:r.due<s.today?'Overdue · '+r.due:r.due===s.today?'Today':r.due
-   summary.append(node(r.due&&r.due<=s.today?'b':'small',dueText),node('span',r.name))
-   card.append(summary,node('p',r.stage+' · '+r.source+' · '+(r.amount==null?'Amount unset':eur(r.amount))+'\nFirst contact '+(r.first||'—')+' · Last Brevo update '+(r.last||'—')))
-   const date=node('input','');date.type='date';date.value=r.manual||'';date.disabled=r.closed
-   const source=node('select','');for(const v of s.channels)source.add(new Option(v,v));source.value=r.source
-   const qualified=node('input','');qualified.type='checkbox';qualified.checked=r.qualified;qualified.disabled=r.stage==='Won'
-   for(const [label,control] of [['Source ',source],['Qualified ',qualified],['Next follow-up ',date]]){
-    const l=node('label',label);l.append(control);if(!r.closed||control!==date)card.append(l)
+   const go=node('button',r.name)
+   go.onclick=()=>{search.value='';select('Leads');card.open=true;card.scrollIntoView({block:'start'})}
+   groups.get(r.stage).append(go)
+   const dateLabel=r.closed?r.stage:r.due<s.today?'Overdue · '+r.due:r.due===s.today?'Today':r.due
+   summary.append(node('small',dateLabel),node('strong',r.name),node('small',r.stage+' · '+r.source+' · '+(r.amount==null?'No estimate':eur(r.amount))))
+   const form=node('article',''),history=node('div',''),feedback=node('p','')
+   card.append(summary,form,node('p','First contact '+(r.first||'—')+' · Brevo update '+(r.last||'—')))
+   const more=node('button','Load older notes')
+   let offset=0,loaded=false
+   async function loadNotes(reset){
+    if(reset){offset=0;history.replaceChildren();form.textContent='Loading enquiry…'}
+    more.disabled=true
+    try{
+     const data=await request({action:'history',id:r.id,offset})
+     if(!offset){
+      form.replaceChildren(node('small','ORIGINAL ENQUIRY'))
+      const fields=[...data.form.matchAll(/<(?:b|strong)\b[^>]*>([^<]+)<\/(?:b|strong)>\s*([\s\S]*?)(?=<\/p>|<(?:b|strong)\b|$)/gi)]
+      if(!fields.length)form.append(node('p',plain(data.form)||'No form note linked.'))
+      for(const [,label,raw] of fields){
+       const value=plain(raw)
+       form.append(node('small',label==='Budget'?'Client budget · as submitted':label),node('p',value))
+       if(label==='Email'&&/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(value)){
+        const reply=node('a','Reply by email ↗');reply.href='mailto:'+value+'?subject='+encodeURIComponent('Re: '+r.name);form.append(reply)
+       }
+       if(label==='Website'&&/^https?:\/\/[^\s]+$/i.test(value)){
+        const visit=node('a','Visit website ↗');visit.href=value;visit.target='_blank';visit.rel='noreferrer noopener';form.append(visit)
+       }
+      }
+     }
+     for(const n of data.notes)history.append(node('small',n.at?new Date(n.at).toLocaleString('en-GB',{timeZone:'Europe/Brussels'}):''),node('p',plain(n.text)))
+     if(!offset&&!data.notes.length)history.append(node('p',data.unavailable?'Additional history unavailable. Check Brevo.':'No additional notes.'))
+     offset+=50;more.hidden=!data.more;loaded=true
+    }catch(err){if(!offset)form.textContent=err.message;more.hidden=false;more.textContent='Retry notes'}
+    finally{more.disabled=false}
    }
-   const save=node('button','Save'),link=node('a','Open in Brevo ↗')
+   card.ontoggle=()=>{if(card.open&&!loaded)loadNotes(true)}
+   more.onclick=()=>loadNotes(false)
+   const grid=node('section','')
+   function field(label,type,value,choices){
+    const l=node('label',label),input=node(choices?'select':'input','')
+    if(choices)for(const item of choices)input.add(new Option(item.name||item,item.id||item))
+    else{input.type=type;input.maxLength=300}
+    if(type==='number'){input.min='0';input.step='0.01'}
+    if(type==='checkbox')input.checked=!!value
+    else input.value=value??''
+    l.append(input);grid.append(l);return input
+   }
+   const stage=field('Brevo stage','',r.stageId,r.options),amount=field('Deal estimate · EUR','number',r.amount)
+   stage.disabled=!r.pipeline
+   const source=field('Source','',r.source,s.channels),qualified=field('Qualified','checkbox',r.qualified)
+   const date=field('Next follow-up','date',r.manual)
+   function stageChange(){
+    const name=stage.selectedOptions[0]?.text
+    date.disabled=['Won','Lost'].includes(name);qualified.disabled=name==='Won'
+   }
+   stage.onchange=stageChange;stageChange()
+   const profile={}
+   for(const [key,label,type,choices] of [['country','Country'],['industry','Industry'],['interaction','Last interaction','date'],['quote','Private quote','number'],['currency','Quote currency','',['EUR','USD','CHF','GBP','AED','SAR','CAD','AUD','KWD']],['reason','Won / lost reason']]){
+    profile[key]=field(label,type||'text',r.profile[key]||(key==='currency'?'EUR':''),choices)
+   }
+   const save=node('button','Save changes'),link=node('a','Open in Brevo ↗')
    link.href='https://app.brevo.com/crm/deals/detail/'+encodeURIComponent(r.id);link.target='_blank';link.rel='noopener noreferrer'
    save.onclick=async()=>{
+    for(const input of grid.querySelectorAll('input'))if(!input.reportValidity())return
     save.disabled=true
-    try{await request({action:'follow',id:r.id,next:date.value,source:source.value,qualified:qualified.checked});await refresh()}
-    catch(err){save.disabled=false;save.textContent='Retry';$('#status').textContent=err.message}
+    try{
+     await request({action:'follow',id:r.id,next:date.disabled?'':date.value,source:source.value,qualified:qualified.checked,amount:amount.value===''?null:Number(amount.value),stageId:stage.value||r.stageId,version:r.version,profile:Object.fromEntries(Object.entries(profile).map(([k,v])=>[k,v.value]))})
+     await refresh()
+    }catch(err){feedback.textContent=err.message;save.disabled=false}
    }
-   card.append(save,link);root.append(card)
+   const kind=node('select',''),entry=node('textarea',''),log=node('button','Add to Brevo'),notice=node('p','')
+   for(const k of ['Private note','Email','Call','Meeting'])kind.add(new Option(k,k))
+   entry.placeholder='Record a conversation or private note. Nothing is sent to the client.';entry.maxLength=3000
+   log.onclick=async()=>{
+    if(!entry.value.trim())return
+    log.disabled=true
+    try{await request({action:'log',id:r.id,kind:kind.value,text:entry.value});entry.value='';notice.textContent='Saved to Brevo.';await loadNotes(true)}
+    catch{notice.textContent='Save unconfirmed. Check history before retrying.'}
+    finally{log.disabled=false}
+   }
+   card.append(node('h2','Project details'),grid,node('p','Stage and EUR estimate sync to Brevo. Other fields stay in this dashboard. Quotes are never converted automatically. Leave follow-up blank for automatic dates.'),save,link,feedback,node('h2','Activity'),node('p','Brevo notes and manually logged conversations. Visible to users with deal access.'),kind,entry,log,notice,history,more)
+   cards.append(card);indexed.push([card,r])
   }
+  select(view)
   root.append(node('small',s.excluded+' sample or test records excluded · CRM dates reflect deal creation and updates.'))
  }
  async function refresh(){
@@ -129,7 +230,8 @@ function app(stages){
 export function page(stages){
  const nonce=crypto.randomUUID()
  return new Response(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Maariteal · Dashboard</title>
-<style>section{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}section input{display:block;width:100%}body{margin:6vh auto;padding:0 5%;max-width:940px;font:16px/1.5 system-ui;background:#f7f6f2;color:#232323}article{padding:24px;background:white;margin:20px 0;overflow-wrap:anywhere;border-radius:16px}p{white-space:pre-wrap}h2{margin-bottom:0}small{color:#67594b}input,textarea,button,select{padding:12px;border:1px solid #ccc;border-radius:8px;font:inherit;max-width:100%;box-sizing:border-box}textarea{width:100%;display:block;margin:14px 0}button{background:#242424;color:white;cursor:pointer;margin-right:8px}button+button{background:transparent;color:#333}b{color:#e64b10}[hidden]{display:none!important}.headline{background:#191a1c;color:white;border-radius:20px;padding:24px;margin:12px 0 20px}.headline small{color:#fff}.headline h2{font-size:38px;margin:6px 0}progress{width:100%;accent-color:#ff6425}section{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}article{margin:0;padding:16px}article strong{display:block;font-size:clamp(18px,3vw,30px);letter-spacing:-.04em}table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:10px;border-bottom:1px solid #ddd}th:first-child,td:first-child{text-align:left}details{padding:14px;background:white;border-radius:12px;margin:10px 0}summary{cursor:pointer;overflow-wrap:anywhere}summary span{margin-left:15px;font-weight:600}label{display:block;margin:10px 0}a{color:inherit}article a{display:inline-block;margin:4px 14px 4px 0}button{margin-block:5px}h1{font-size:clamp(23px,5vw,36px);letter-spacing:-.05em}@media(max-width:580px){section{grid-template-columns:repeat(2,minmax(0,1fr))}summary span{display:block;margin-left:0}}</style>
+<style>section{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}section input{display:block;width:100%}body{margin:6vh auto;padding:0 5%;max-width:940px;font:16px/1.5 system-ui;background:#f7f6f2;color:#232323}article{padding:24px;background:white;margin:20px 0;overflow-wrap:anywhere;border-radius:16px}p{white-space:pre-wrap}h2{margin-bottom:0}small{color:#67594b}input,textarea,button,select{padding:12px;border:1px solid #ccc;border-radius:8px;font:inherit;max-width:100%;box-sizing:border-box}textarea{width:100%;display:block;margin:14px 0}button{background:#242424;color:white;cursor:pointer;margin-right:8px}button+button{background:transparent;color:#333}b{color:#e64b10}[hidden]{display:none!important}.headline{background:#191a1c;color:white;border-radius:20px;padding:24px;margin:12px 0 20px}.headline small{color:#fff}.headline h2{font-size:38px;margin:6px 0}progress{width:100%;accent-color:#ff6425}section{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}article{margin:0;padding:16px}article strong{display:block;font-size:clamp(18px,3vw,30px);letter-spacing:-.04em}table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:10px;border-bottom:1px solid #ddd}th:first-child,td:first-child{text-align:left}details{padding:14px;background:white;border-radius:12px;margin:10px 0}summary{cursor:pointer;overflow-wrap:anywhere}summary span{margin-left:15px;font-weight:600}label{display:block;margin:10px 0}a{color:inherit}article a{display:inline-block;margin:4px 14px 4px 0}button{margin-block:5px}h1{font-size:clamp(23px,5vw,36px);letter-spacing:-.05em}@media(max-width:580px){section{grid-template-columns:repeat(2,minmax(0,1fr))}summary span{display:block;margin-left:0}}:root{color-scheme:dark;--accent:#ff7638}body{background:#18191a;color:#f6f5ee;max-width:1080px;font-family:Arial,sans-serif;margin:4vh auto 12vh}h1{font-size:clamp(34px,6vw,76px);letter-spacing:-.065em;margin:28px 0}h2{letter-spacing:-.04em;margin:24px 0 16px}article,details,.headline{background:#242526;border-radius:12px;padding:20px;margin:12px 0}details article{background:#191a1b;display:grid;grid-template-columns:1fr 2fr;gap:12px}details article>*{margin:0;overflow-wrap:anywhere;min-width:0}details article a,details article small:first-child{grid-column:1/-1}small,label,#status{color:#c3c2bd;font-size:14px}a,b,.headline small,details article small:first-child{color:var(--accent)}a{display:inline-block;margin:10px 8px}input,textarea,select{background:#18191a;border-color:#575754;color:#faf8f1;font-size:16px;min-width:0}label>*{display:block;width:100%;margin-top:7px}input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}button,button+button{background:var(--accent);color:#171717;font-weight:600}nav{display:flex;flex-wrap:wrap;border-block:1px solid #494949;padding:8px 0;margin:20px 0}nav button,nav button+button,article button,article button+button{background:transparent;color:#f7f6ef;margin:0;text-align:left}nav button[aria-pressed=true],button:hover{background:#ff7638;color:#151515}summary strong{display:block;font-size:23px;letter-spacing:-.035em;margin:6px 0}details[open] summary strong{color:var(--accent)}td,th{border-color:#494949}section{gap:14px}label{min-width:0}progress{accent-color:var(--accent)}p{overflow-wrap:anywhere}button:disabled{opacity:.6}textarea{min-height:110px}@media(max-width:650px){details section,details article{grid-template-columns:1fr}details article{gap:6px}details article p{margin-bottom:10px}nav button{padding:9px;font-size:14px}article,details{padding:14px}}
+</style>
 <h1>Maariteal<b>.</b> Dashboard</h1><form id=login><input id=secret type=password required placeholder="Private access key" autocomplete=current-password> <input id=code hidden inputmode=numeric autocomplete=one-time-code placeholder="Telegram code"> <button>Sign in</button></form>
 <div hidden id=controls><details><summary>Integration settings</summary><button id=test>Test email + Telegram</button><button id=enable hidden>Enable enquiries</button></details><button id=refresh>Refresh</button><button id=lock>Lock</button></div><p role=status id=status></p><main></main>
 <script nonce="${nonce}">(${app})(${JSON.stringify(stages)})</script>`,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'"}})
