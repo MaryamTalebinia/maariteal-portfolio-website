@@ -1,3 +1,18 @@
+// Normalize Pinterest's organic outbound tags before GA4 and enquiry attribution read them.
+(() => {
+  if (!['maariteal.com', 'www.maariteal.com'].includes(location.hostname)) return;
+  try {
+    const url = new URL(location.href);
+    const source = url.searchParams.get('utm_source') || '';
+    const medium = url.searchParams.get('utm_medium') || '';
+    if (source.toLowerCase() !== 'pinterest' || !['organic', 'organic_social', 'social'].includes(medium.toLowerCase())) return;
+    if (source === 'pinterest' && medium === 'organic_social') return;
+    url.searchParams.set('utm_source', 'pinterest');
+    url.searchParams.set('utm_medium', 'organic_social');
+    history.replaceState(history.state, '', url.href);
+  } catch {}
+})();
+
 (() => {
   if (!['maariteal.com', 'www.maariteal.com'].includes(location.hostname)) return;
   const main = document.querySelector('main');
