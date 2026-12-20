@@ -32,10 +32,15 @@ const session=(await (await call('login',{code},true)).json()).token
 assert(session)
 assert.equal((await call('login',{code},true)).status,401)
 token=session
-const deals=[],notes=[]
+const deals=[],notes=[],mails=[]
+let emailOK=true
 let fail=false
 function fakeBrevo(url,o){
  assert.equal(o.headers['api-key'],'test')
+ if(url.endsWith('/smtp/email')){
+  mails.push(JSON.parse(o.body))
+  return emailOK?Response.json({messageId:'mock'}):Response.json({},{status:503})
+ }
  if(o.method==='POST'){
   const target=url.endsWith('/notes')?notes:deals
   if(fail&&target===notes)return Response.json({},{status:403})
@@ -74,6 +79,11 @@ const row=()=>db.prepare('SELECT record FROM leads WHERE id=?').get(id).record
 assert(!row().includes('private brief'))
 assert(!row().includes(d.fields[1]))
 assert.equal(JSON.parse(row()).notification,'Pending')
+assert.equal(JSON.parse(row()).emailStatus,'Accepted')
+assert.equal(mails.length,2)
+assert.deepEqual(mails[1].to,[{email:'info@maariteal.com'}])
+assert(mails[1].htmlContent.includes('private brief'))
+assert(mails[1].htmlContent.includes('/crm/deals/detail/2'))
 ok=true
 db.exec('UPDATE leads SET due=0 WHERE due IS NOT NULL')
 await api.scheduled(null,env)
@@ -83,5 +93,19 @@ assert(!payload.text.includes(d.fields[1]))
 db.exec('UPDATE leads SET expiry=0 WHERE rowid=1')
 await api.scheduled(null,env)
 assert.equal(db.prepare('SELECT count(*) AS n FROM leads').get().n,1)
+assert.equal(mails.length,2)
+emailOK=false
+const extra=crypto.randomUUID()
+await call('contact',{...d,id:extra})
+await wait
+const extraRecord=()=>JSON.parse(db.prepare('SELECT record FROM leads WHERE id=?').get(extra).record)
+assert.equal(extraRecord().notification,'Sent')
+assert.equal(extraRecord().emailStatus,'HTTP 503')
+const lastTelegram=payload
+emailOK=true
+db.prepare("UPDATE leads SET record=json_set(record,'$.emailDue',0) WHERE id=?").run(extra)
+await api.scheduled(null,env)
+assert.equal(extraRecord().emailStatus,'Accepted')
+assert.equal(payload,lastTelegram)
 await call('lock',{},true)
 assert.equal((await call('admin',undefined,true)).status,401)

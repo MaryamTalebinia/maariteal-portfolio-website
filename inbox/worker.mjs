@@ -50,6 +50,9 @@ async function submit(e,d,test=false){
   const result=await brevo(e,'notes',{text,dealIds:[record.deal]})
   if(!result.id)throw Error('Brevo notes missing ID')
   record.note=result.id
+  record.emailStatus="Pending"
+  record.emailDue=Date.now()
+  record.emailTries=0
   await sql(e,'UPDATE leads SET record=?,due=? WHERE id=?',JSON.stringify(record),Date.now(),id).run()
   return true
  }finally{await sql(e,'DELETE FROM limits WHERE k=?','submit:'+id).run()}
@@ -165,9 +168,41 @@ async function notify(e,id,d){
  catch{if(row.tries<5)return;status='Failed'}
  await sql(e,"UPDATE leads SET due=NULL,record=json_set(record,'$.notification',?) WHERE id=?",status,id).run()
 }
+async function emailAlert(e,id,d){
+ const now=Date.now()
+ const row=await sql(e,`UPDATE leads SET record=json_set(record,'$.emailDue',?,'$.emailTries',json_extract(record,'$.emailTries')+1)
+  WHERE id=? AND json_extract(record,'$.emailDue')<=? AND json_extract(record,'$.emailTries')<5 AND expiry>? RETURNING record`,now+minute,id,now,now).first()
+ if(!row)return
+ const m=JSON.parse(row.record)
+ const email='info@maariteal.com'
+ const message=preview(m,d)
+ const url=message.reply_markup.inline_keyboard[0][0].url
+ const body={sender:{email,name:'Maariteal CRM'},to:[{email}],subject:'New project enquiry · '+id.slice(0,8),
+  htmlContent:'<html><body><p>'+message.text.replaceAll('\n','<br>')+'</p><p><a href="'+url+'">View project in Brevo</a></p></body></html>'}
+ let status='Accepted'
+ try{
+  const res=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':e.BREVO_KEY,'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body),redirect:'manual',signal:AbortSignal.timeout(9000)})
+  if(!res.ok||!(await res.json()).messageId){
+   status='HTTP '+res.status
+   throw Error()
+  }
+ }catch{
+  if(status==='Accepted')status='Unconfirmed'
+  if(m.emailTries<5){
+   await sql(e,"UPDATE leads SET record=json_set(record,'$.emailStatus',?) WHERE id=?",status,id).run()
+   return
+  }
+  status='Failed · '+status
+ }
+ await sql(e,"UPDATE leads SET record=json_set(record,'$.emailStatus',?,'$.emailDue',NULL) WHERE id=?",status,id).run()
+}
+async function deliver(e,id,d){
+ await Promise.allSettled([notify(e,id,d),emailAlert(e,id,d)])
+}
 export default {
  async scheduled(_,e){
   await init(e);await clean(e);if(e.BREVO_KEY)await expire(e)
+  if(e.BREVO_KEY)for(const {id} of (await sql(e,"SELECT id FROM leads WHERE json_extract(record,'$.emailDue')<=? AND json_extract(record,'$.emailTries')<5 LIMIT 8",Date.now()).all()).results)await emailAlert(e,id)
   if(e.BOT_TOKEN)for(const {id} of (await sql(e,'SELECT id FROM leads WHERE due<=? AND tries<5 LIMIT 8',Date.now()).all()).results)await notify(e,id)
  },
  async fetch(r,e,ctx){
@@ -182,13 +217,13 @@ I use your name, email and project details to answer your request and take steps
 
 I use private notes, estimates and follow-up dates to manage enquiries and short-lived pseudonymous rate limits to prevent abuse, based on legitimate interests. With your permission, I attach campaign, source, landing page and last portfolio view to your enquiry. Declining does not affect submission. Change preferences on Contact or email me to withdraw consent for stored attribution.
 
-Brevo stores the enquiry in its CRM. Cloudflare hosts the form and keeps technical delivery references in EU-restricted D1. Network processing may occur outside the EU. Telegram delivers an alert to my private bot chat with your name, email, project type, up to 250 characters of your brief, any brand, website, budget and timing supplied, and the traffic source if you consented. Telegram also delivers admin login codes.
+Brevo stores the enquiry in its CRM. Cloudflare hosts the form and keeps technical delivery references in EU-restricted D1. Network processing may occur outside the EU. Brevo emails my business inbox and Telegram alerts my private bot chat with your name, email, project type, up to 250 characters of your brief, any brand, website, budget and timing supplied, and the traffic source if you consented. Telegram also delivers admin login codes.
 
 Website enquiries are scheduled for deletion after 12 months without deal updates. Renamed or exceptional records require manual review. Provider recovery copies may persist temporarily. Email and booking services are separate.
 
 Contact me for access, correction, erasure, restriction, portability or objection. You may lodge a complaint with the Belgian Data Protection Authority (dataprotectionauthority.be).`,{headers:{'Content-Type':'text/plain;charset=utf-8','X-Robots-Tag':'noindex'}})
    if(u.pathname==='/'&&r.method==='GET')return page(stages)
-   if(!e.CRM||!e.ADMIN_KEY||e.ADMIN_KEY.length<32||!e.BOT_TOKEN)return reply(503)
+   if(!e.CRM||!e.ADMIN_KEY||e.ADMIN_KEY.length<32||(!e.BOT_TOKEN&&u.pathname!=='/contact'))return reply(503)
    const incoming=u.pathname==='/contact'
    if(incoming){
     if(r.method!=='POST'||r.headers.get('Origin')!==site)return reply(403)
@@ -213,7 +248,7 @@ Contact me for access, correction, erasure, restriction, portability or objectio
      try{
       const trial={id,fields:['CRM Test','crm-test@example.com','Test','Synthetic test only','']}
       if(!await submit(e,trial,true))return reply(409)
-      await notify(e,id,trial)
+      await deliver(e,id,trial)
       const row=await sql(e,'SELECT record FROM leads WHERE id=?',id).first()
       const m=JSON.parse(row.record)
       if(m.notification!=='Sent')return reply(502,{error:'Telegram delivery not confirmed'})
@@ -229,12 +264,12 @@ Contact me for access, correction, erasure, restriction, portability or objectio
    }
    if(r.method!=='POST'||typeof d?.id!=='string'||!/^[a-f0-9-]{36}$/.test(d.id))return reply(400)
    if(incoming){
-    if(!e.BREVO_KEY||!await get(e,'ready')||!await get(e,'owner'))return reply(503)
+    if(!e.BREVO_KEY||!await get(e,'ready'))return reply(503)
     if(!Array.isArray(d.fields)||![5,8].includes(d.fields.length)||d.fields.some((x,i)=>typeof x!=='string'||(!x.trim()&&i<4)||x.length>[80,160,100,800,90,90,250,100][i])||!/^\S+@[^\s@]+\.[^\s@]+$/.test(d.fields[1]))return reply(400)
     const ip=await hash(e.ADMIN_KEY+Math.floor(now/3600000)+'|'+r.headers.get('CF-Connecting-IP'))
     if(await limited(e,ip,5,3600000)||await limited(e,'total',60,3600000))return reply(429)
     if(!await submit(e,d))return reply(409)
-    ctx.waitUntil(notify(e,d.id,d))
+    ctx.waitUntil(deliver(e,d.id,d))
    }
    return reply(200,{saved:true})
   }catch{return reply(503)}
