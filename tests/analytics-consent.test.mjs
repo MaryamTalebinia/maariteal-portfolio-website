@@ -110,22 +110,26 @@ test('404 records one event only for existing opt-in, without adding UI', () => 
   }
 });
 
-test('open brief is counted once after consent, with no form data', () => {
-  const e = environment();
-  const doc = e.context.document;
-  const query = doc.querySelector;
-  doc.querySelector = selector => selector === '#start-project[open]' ? {} : query(selector);
-  let toggle;
-  doc.addEventListener = (name, fn) => { if (name === 'toggle') toggle = fn; };
-  e.run(runtime);
-  toggle();
-  assert.equal(e.context.window.dataLayer, undefined);
-  e.choose('allow');
-  toggle();
-  toggle();
-  const events = Array.from(e.context.window.dataLayer).filter(args => args[0] === 'event');
-  assert.deepEqual(events.map(args => args[1]), ['project_brief_open']);
-  assert.deepEqual(Object.keys(events[0][2]), ['send_to']);
+test('only actual edits and successful saves count, without any field values',()=>{
+ const e=environment(),handlers={}
+ e.context.document.addEventListener=(name,fn)=>{handlers[name]=fn}
+ e.run(runtime)
+ const start=handlers['project-brief-input'],saved=handlers['project-brief-saved']
+ start(); saved()
+ assert.equal(e.context.window.dataLayer,undefined)
+ e.choose('allow')
+ const events=()=>Array.from(e.context.window.dataLayer).filter(args=>args[0]==='event')
+ assert.equal(events().length,0)
+ start();start()
+ assert.equal(events().length,1)
+ saved()
+ const click=href=>handlers.click({target:{closest:()=>new URL(href)}})
+ click('mailto:info@maariteal.com')
+ click('https://cal.com/maryam-talebinia-6fmgmq/15min')
+ e.choose('decline')
+ start();saved();click('mailto:info@maariteal.com')
+ assert.deepEqual(events().map(a=>a[1]),['project_brief_start','generate_lead','email_link_click','book_call_click'])
+ for(const a of events())assert.deepEqual(Object.keys(a[2]),['send_to'])
 });
 test('enquiry attribution requires new permission and forgets the visit on decline',()=>{
  const e=environment('allow'), data=new Map()

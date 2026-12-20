@@ -15,15 +15,18 @@
 
   function gtag() { window.dataLayer.push(arguments); }
 
-  // Count an opened brief only once per page. Never forward field values.
-  let briefCounted = false;
-  function trackBrief() {
-    if (loaded && !window[disableKey] && !briefCounted && document.querySelector('#start-project[open]')) {
-      briefCounted = true;
-      gtag('event', 'project_brief_open', {send_to: measurementId});
+  // Only count edits and server-confirmed saves. Never forward field values.
+  let started=false;
+  document.addEventListener('project-brief-input',()=>{
+    if(!started && loaded && !window[disableKey]){
+      started=true;
+      gtag('event','project_brief_start',{send_to:measurementId});
     }
-  }
-  document.addEventListener('toggle', trackBrief, true);
+  });
+  document.addEventListener('project-brief-saved',()=>{
+    started=false;
+    if(loaded && !window[disableKey])gtag('event','generate_lead',{send_to:measurementId});
+  });
 
   function trackContactClick(event) {
     if (!loaded || window[disableKey]) return;
@@ -37,13 +40,9 @@
 
   document.addEventListener('click', trackContactClick);
 
-  document.addEventListener('project-draft-open', () => {
-    if (loaded && !window[disableKey]) gtag('event', 'project_draft_open', {send_to: measurementId});
-  });
-
   function enable() {
     window[disableKey] = false;
-    if (loaded) { trackBrief(); return; }
+    if (loaded) return;
     loaded = true;
     window.dataLayer = window.dataLayer || [];
     gtag('consent', 'default', {
@@ -59,7 +58,7 @@
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
     document.head.append(script);
-    trackBrief();
+
     if (main.hasAttribute?.('data-missing-page')) {
       gtag('event', 'page_not_found', {send_to: measurementId});
     }
