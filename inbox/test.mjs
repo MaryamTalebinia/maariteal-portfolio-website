@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import api from './worker.mjs'
+import api,{remind} from './worker.mjs'
 import {DatabaseSync} from 'node:sqlite'
 const db=new DatabaseSync(':memory:')
 const env={ADMIN_KEY:crypto.randomUUID(),BOT_TOKEN:'mock',BREVO_KEY:'test',CRM:{
@@ -47,6 +47,8 @@ function fakeBrevo(url,o){
   target.push(JSON.parse(o.body))
   return Response.json({id:String(target.length)},{status:201})
  }
+ if(url.endsWith('pipeline/details/all'))return Response.json([{stages:['New','Won','Lost'].map(name=>({name,id:name}))}])
+ if(url.includes('deals?'))return Response.json({items:['New','Won','Lost','New'].map((deal_stage,i)=>({id:String(i+1).repeat(24),attributes:{deal_stage,created_at:'2026-12-18T12:00Z',deal_name:i===3?'TEST · Website · synthetic':'Sample'}}))})
  if(o.method==='GET')return Response.json({attributes:{last_updated_date:'2021-01-01',deal_name:deals[0].name}})
  return new Response(null,{status:204})
 }
@@ -107,5 +109,25 @@ db.prepare("UPDATE leads SET record=json_set(record,'$.emailDue',0) WHERE id=?")
 await api.scheduled(null,env)
 assert.equal(extraRecord().emailStatus,'Accepted')
 assert.equal(payload,lastTelegram)
+const dashboard=async()=>await (await call('admin',undefined,true)).json()
+const state=await dashboard()
+assert.equal(state.excluded,1)
+assert.equal(state.rows.length,3)
+assert.deepEqual(state.rows.map(x=>x.due),['2026-12-21','',''])
+const count=mails.length
+const monday=Date.parse('2026-12-21T08:17:00Z')
+await remind(env,monday-86400000)
+assert.equal(mails.length,count)
+await remind(env,monday)
+assert.match(payload.text,/1 follow-up due/)
+const once=payload
+await remind(env,monday+3600000)
+assert.equal(payload,once)
+assert.equal(mails.length,count+1)
+assert.deepEqual(mails.at(-1).to,[{email:'info@maariteal.com'}])
+assert.equal((await call('admin',{action:'follow',id:state.rows[0].id,source:'LinkedIn',qualified:true,next:'2026-12-28'},true)).status,200)
+assert.equal((await dashboard()).rows[0].due,'2026-12-28')
+await remind(env,monday+86400000)
+assert.equal(mails.length,count+1)
 await call('lock',{},true)
 assert.equal((await call('admin',undefined,true)).status,401)

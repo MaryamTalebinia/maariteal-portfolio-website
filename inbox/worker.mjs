@@ -50,6 +50,7 @@ async function submit(e,d,test=false){
   const result=await brevo(e,'notes',{text,dealIds:[record.deal]})
   if(!result.id)throw Error('Brevo notes missing ID')
   record.note=result.id
+  record.source=channel(attribution(d.attribution).source)
   record.emailStatus="Pending"
   record.emailDue=Date.now()
   record.emailTries=0
@@ -199,8 +200,82 @@ async function emailAlert(e,id,d){
 async function deliver(e,id,d){
  await Promise.allSettled([notify(e,id,d),emailAlert(e,id,d)])
 }
+const tz='Europe/Brussels'
+const localDay=ms=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(ms)
+function businessDay(day,n){
+ const date=new Date(day+'T12:00:00Z')
+ while(n>0){date.setUTCDate(date.getUTCDate()+1);if(date.getUTCDay()%6)n--}
+ return date.toISOString().slice(0,10)
+}
+const channels=['LinkedIn','Pinterest','Instagram','Behance','Google','Email','Referral','Other','Unknown']
+function channel(s){
+ if(!s)return 'Unknown'
+ const key=s.toLowerCase().replace(/^www\./,'')
+ return channels.find(c=>key===c.toLowerCase()||key.startsWith(c.toLowerCase()+'.'))||'Other'
+}
+const skipIds=new Set(['123-41-246-176-230-176-129-232-212-54-165-207-178-149-32-208-174-8-151-44-240-198-15-197-200-178-215-214-176-226-70-180','22-75-224-93-90-189-102-37-201-172-28-88-95-180-175-181-29-151-210-150-37-93-159-54-229-103-195-40-10-16-149-23','34-90-22-237-248-105-66-23-207-162-206-253-104-195-233-16-240-121-100-243-162-126-215-59-156-8-186-66-118-186-64-185','112-114-153-155-134-34-237-211-210-64-166-20-218-211-242-40-236-218-75-147-233-254-46-254-247-176-30-95-59-183-41-38','15-1-191-189-80-145-121-27-142-129-215-146-31-214-39-253-54-60-15-57-94-168-210-65-139-184-8-194-72-243-98-85','152-244-25-206-216-71-245-62-157-218-42-89-58-195-250-80-110-62-138-66-159-33-122-132-108-151-53-122-216-165-169-93','217-174-87-122-166-120-170-146-58-129-7-47-47-121-160-9-141-13-39-249-215-101-63-2-39-29-220-180-121-61-25-177'])
+async function report(e,now=Date.now()){
+ const today=localDay(now),rows=[],stages=new Map(),seen=new Set()
+ const pipeline=await brevo(e,'pipeline/details/all')
+ for(const p of (Array.isArray(pipeline)?pipeline:pipeline.pipelines||pipeline.items||[]))
+  for(const s of p.stages||[])stages.set(s.id,s.name)
+ if(!stages.size)throw Error('Missing stages')
+ const meta=new Map((await sql(e,"SELECT k,v FROM state WHERE k LIKE 'lead:%' AND until>?",now).all()).results.map(x=>[x.k.slice(5),JSON.parse(x.v)]))
+ const src=new Map((await sql(e,"SELECT json_extract(record,'$.deal') AS deal,json_extract(record,'$.source') AS source FROM leads WHERE expiry>?",now).all()).results.map(r=>[r.deal,r.source]))
+ let excluded=0,partial=false
+ for(let offset=0;offset<500;offset+=50){
+  const data=await brevo(e,'deals?limit=50&offset='+offset)
+  if(!Array.isArray(data.items))throw Error('Invalid deal list')
+  for(const deal of data.items){
+   const id=deal.id,a=deal.attributes||{},name=a.deal_name||'Untitled'
+   if(!id||seen.has(id))continue
+   seen.add(id)
+   if(skipIds.has(await hash(id))||name.startsWith('TEST · Website · ')||/I.m a Deal example/i.test(name)){excluded++;continue}
+   const stage=stages.get(a.deal_stage)||'Check stage'
+   const closed=['Won','Lost'].includes(stage)
+   const m=meta.get(id)||{}
+   const created=Date.parse(a.created_at),updated=Date.parse(a.last_updated_date)
+   const first=Number.isFinite(created)?localDay(created):''
+   const last=Number.isFinite(updated)?localDay(updated):first
+   const due=closed?'':m.next||(last?businessDay(last,stage==='New'?1:3):today)
+   rows.push({id,name,stage,closed,first,last,due,manual:m.next||'',source:m.source||src.get(id)||'Unknown',qualified:stage==='Won'||m.qualified===true,amount:a.amount==null||a.amount===''||!Number.isFinite(+a.amount)?null:+a.amount})
+  }
+  if(data.items.length<50||offset+50>=data.total)break
+  if(offset===450)partial=true
+ }
+ rows.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'))
+ return {today,rows,channels,excluded,partial}
+}
+const dashURL='https://maariteal-inbox.mariamtalebinia.workers.dev/'
+export async function remind(e,now){
+ const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hourCycle:'h23'}).format(now))
+ if(hour<9||hour>11)return
+ const day=localDay(now),key='digest:'+day
+ if(!(new Date(day+'T12:00Z').getUTCDay()%6)||await get(e,key))return
+ const reportData=await report(e,now)
+ const due=reportData.rows.filter(x=>x.due&&x.due<=day)
+ const text=due.length+' follow-up'+(due.length===1?'':'s')+' due · '+day+'\n'+due.filter(x=>x.due<day).length+' overdue · '+due.filter(x=>x.due===day).length+' today\n'+dashURL
+ const until=now+48*3600000
+ if(due.length){
+  for(const method of ['telegram','email']){
+   if(await get(e,key+method))continue
+   try{
+    if(method==='telegram')await send(e,text)
+    else{
+     const email='info@maariteal.com'
+     const res=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':e.BREVO_KEY,'content-type':'application/json'},redirect:'manual',signal:AbortSignal.timeout(9000),body:JSON.stringify({sender:{email,name:'Maariteal CRM'},to:[{email}],subject:'Maariteal · Follow-ups due '+day,textContent:text})})
+     if(!res.ok||!(await res.json()).messageId)continue
+    }
+    await set(e,key+method,'sent',until)
+   }catch{}
+  }
+  if(!await get(e,key+'telegram')||!await get(e,key+'email'))return
+ }
+ await set(e,key,String(due.length),until)
+}
 export default {
- async scheduled(_,e){
+ async scheduled(_,e,ctx){
+  if(ctx&&e.BREVO_KEY)ctx.waitUntil(remind(e,Date.now()))
   await init(e);await clean(e);if(e.BREVO_KEY)await expire(e)
   if(e.BREVO_KEY)for(const {id} of (await sql(e,"SELECT id FROM leads WHERE json_extract(record,'$.emailDue')<=? AND json_extract(record,'$.emailTries')<5 LIMIT 8",Date.now()).all()).results)await emailAlert(e,id)
   if(e.BOT_TOKEN)for(const {id} of (await sql(e,'SELECT id FROM leads WHERE due<=? AND tries<5 LIMIT 8',Date.now()).all()).results)await notify(e,id)
@@ -217,7 +292,7 @@ I use your name, email and project details to answer your request and take steps
 
 I use private notes, estimates and follow-up dates to manage enquiries and short-lived pseudonymous rate limits to prevent abuse, based on legitimate interests. With your permission, I attach campaign, source, landing page and last portfolio view to your enquiry. Declining does not affect submission. Change preferences on Contact or email me to withdraw consent for stored attribution.
 
-Brevo stores the enquiry in its CRM. Cloudflare hosts the form and keeps technical delivery references in EU-restricted D1. Network processing may occur outside the EU. Brevo emails my business inbox and Telegram alerts my private bot chat with your name, email, project type, up to 250 characters of your brief, any brand, website, budget and timing supplied, and the traffic source if you consented. Telegram also delivers admin login codes.
+Brevo stores the enquiry in its CRM. Cloudflare hosts the form and keeps technical delivery references, channel categories and follow-up settings in EU-restricted D1. Network processing may occur outside the EU. Brevo emails my business inbox and Telegram alerts my private bot chat with your name, email, project type, up to 250 characters of your brief, any brand, website, budget and timing supplied, and the traffic source if you consented. Telegram also delivers admin login codes.
 
 Website enquiries are scheduled for deletion after 12 months without deal updates. Renamed or exceptional records require manual review. Provider recovery copies may persist temporarily. Email and booking services are separate.
 
@@ -240,7 +315,16 @@ Contact me for access, correction, erasure, restriction, portability or objectio
     const token=r.headers.get('Authorization')?.match(/^Bearer ([a-f0-9-]{72})$/)?.[1]
     if(!token||await get(e,'session')!==await hash(e.ADMIN_KEY+token))return reply(401)
     if(u.pathname==='/lock'){await set(e,'session','',0);return reply(200)}
-    if(r.method==='GET')return reply(200,{enabled:!!await get(e,'ready')})
+    if(r.method==='GET'){
+     const enabled=!!await get(e,'ready')
+     try{return reply(200,{enabled,...await report(e)})}
+     catch{return reply(200,{enabled,unavailable:true})}
+    }
+    if(d.action==='follow'){
+     if(!/^[a-f0-9]{24}$/i.test(d.id)||!channels.includes(d.source)||typeof d.qualified!=='boolean'||typeof d.next!=='string'||(d.next&&(!/^\d{4}-\d{2}-\d{2}$/.test(d.next)||!Number.isFinite(Date.parse(d.next))||new Date(d.next).toISOString().slice(0,10)!==d.next)))return reply(400)
+     await set(e,'lead:'+d.id,JSON.stringify({source:d.source,next:d.next,qualified:d.qualified}),yearAfter(now))
+     return reply(200,{ok:true})
+    }
     if(u.pathname!=='/admin')return reply(405)
     if(d.action==='test'){
      if(!e.BREVO_KEY)return reply(503)
