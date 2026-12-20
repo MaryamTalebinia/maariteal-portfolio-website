@@ -135,11 +135,26 @@ export async function clean(e){
  const now=Date.now()
  await e.CRM.batch(['DELETE FROM state WHERE until<=?','DELETE FROM limits WHERE until<=?'].map(q=>sql(e,q,now)))
 }
-async function notify(e,id){
- const row=await sql(e,'UPDATE leads SET tries=tries+1,due=? WHERE id=? AND due<=? AND tries<5 AND expiry>? RETURNING tries',Date.now()+minute,id,Date.now(),Date.now()).first()
+function preview(record,d){
+ const link='https://app.brevo.com/crm/deals/detail/'+encodeURIComponent(record.deal)
+ const when=new Date(record.time).toISOString().slice(0,16).replace('T',' ')+' UTC'
+ const lines=['🟠 New project enquiry',when,link]
+ if(!d)return lines.join('\n')
+ const clean=s=>(s||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/gu,' ').trim()
+ const [name,email,type,brief,timeline,brand,website,budget]=d.fields.map(clean)
+ lines.push('',[brand,type].filter(Boolean).join(' — '),name,email)
+ for(const [key,value] of [['Budget',budget],['Timeline',timeline],['Website / Instagram',website],['Source',attribution(d.attribution).source]]){
+  if(value)lines.push(key+': '+value)
+ }
+ const chars=Array.from(brief)
+ lines.push('','Project brief',chars.slice(0,250).join('')+(chars.length>250?'…':''))
+ return lines.join('\n')
+}
+async function notify(e,id,d){
+ const row=await sql(e,'UPDATE leads SET tries=tries+1,due=? WHERE id=? AND due<=? AND tries<5 AND expiry>? RETURNING tries,record',Date.now()+minute,id,Date.now(),Date.now()).first()
  if(!row)return
  let status='Sent'
- try{await send(e,'Maariteal · درخواست جدید ثبت شد\nhttps://app.brevo.com/')}
+ try{await send(e,preview(JSON.parse(row.record),d))}
  catch{if(row.tries<5)return;status='Failed'}
  await sql(e,"UPDATE leads SET due=NULL,record=json_set(record,'$.notification',?) WHERE id=?",status,id).run()
 }
@@ -160,7 +175,7 @@ I use your name, email and project details to answer your request and take steps
 
 I use private notes, estimates and follow-up dates to manage enquiries and short-lived pseudonymous rate limits to prevent abuse, based on legitimate interests. With your permission, I attach campaign, source, landing page and last portfolio view to your enquiry. Declining does not affect submission. Change preferences on Contact or email me to withdraw consent for stored attribution.
 
-Brevo stores the enquiry in its CRM. Cloudflare hosts the form and keeps technical delivery references in EU-restricted D1. Network processing may occur outside the EU. Telegram carries a generic alert and admin login codes without your contact details or brief.
+Brevo stores the enquiry in its CRM. Cloudflare hosts the form and keeps technical delivery references in EU-restricted D1. Network processing may occur outside the EU. Telegram delivers an alert to my private bot chat with your name, email, project type, up to 250 characters of your brief, any brand, website, budget and timing supplied, and the traffic source if you consented. Telegram also delivers admin login codes.
 
 Website enquiries are scheduled for deletion after 12 months without deal updates. Renamed or exceptional records require manual review. Provider recovery copies may persist temporarily. Email and booking services are separate.
 
@@ -189,8 +204,9 @@ Contact me for access, correction, erasure, restriction, portability or objectio
      if(!e.BREVO_KEY)return reply(503)
      const id=crypto.randomUUID()
      try{
-      if(!await submit(e,{id,fields:['CRM Test','crm-test@example.com','Test','Synthetic test only','']},true))return reply(409)
-      await notify(e,id)
+      const trial={id,fields:['CRM Test','crm-test@example.com','Test','Synthetic test only','']}
+      if(!await submit(e,trial,true))return reply(409)
+      await notify(e,id,trial)
       const row=await sql(e,'SELECT record FROM leads WHERE id=?',id).first()
       const m=JSON.parse(row.record)
       if(m.notification!=='Sent')return reply(502,{error:'Telegram delivery not confirmed'})
@@ -211,7 +227,7 @@ Contact me for access, correction, erasure, restriction, portability or objectio
     const ip=await hash(e.ADMIN_KEY+Math.floor(now/3600000)+'|'+r.headers.get('CF-Connecting-IP'))
     if(await limited(e,ip,5,3600000)||await limited(e,'total',60,3600000))return reply(429)
     if(!await submit(e,d))return reply(409)
-    ctx.waitUntil(notify(e,d.id))
+    ctx.waitUntil(notify(e,d.id,d))
    }
    return reply(200,{saved:true})
   }catch{return reply(503)}
