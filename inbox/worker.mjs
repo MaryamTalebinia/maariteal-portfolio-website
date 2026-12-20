@@ -34,16 +34,18 @@ async function submit(e,d,test=false){
  if(previous&&JSON.parse(previous.record).note)return true
  if(!await sql(e,'INSERT INTO limits VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET until=excluded.until WHERE limits.until<=? RETURNING n','submit:'+id,now+60000,now).first())return false
  try{
-  const [name,email,type,brief,timeline]=d.fields
-  const label=(test?'TEST · ':'')+'Website · '+id.slice(0,8)
-  const record=previous?JSON.parse(previous.record):{time:now,label,fingerprint,notification:'Pending'}
+  const [name,email,type,brief,timeline,brand='',website='',budget='']=d.fields
+  const cleanLabel=value=>value.replace(/[<>\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim().replace(/\s+/g,' ')
+  const label=test?'TEST · Website · '+id.slice(0,8):(cleanLabel(brand)||'Website '+id.slice(0,8))+' — '+cleanLabel(type)
+  const labelHash=await hash(e.ADMIN_KEY+label)
+  const record=previous?JSON.parse(previous.record):{time:now,...(test?{label}:{labelHash}),fingerprint,notification:'Pending'}
   if(!record.deal){
    const deal=await brevo(e,'deals',{name:label})
    if(!deal.id)throw Error('Brevo deals missing ID')
    record.deal=deal.id
    await sql(e,'INSERT INTO leads VALUES(?,?,?,0,NULL)',id,JSON.stringify(record),yearAfter(now)).run()
   }
-  const fields={Name:name,Email:email,Project:type,Brief:brief,Timeline:timeline,'First contact':new Date(now).toISOString(),...attribution(d.attribution)}
+  const fields={Name:name,Email:email,Brand:brand,Website:website,Project:type,Budget:budget,Brief:brief,Timeline:timeline,'First contact':new Date(now).toISOString(),...attribution(d.attribution)}
   const text=Object.entries(fields).filter(([,v])=>v).map(([k,v])=>'<p><b>'+k+'</b> '+safe(v)+'</p>').join('')
   const result=await brevo(e,'notes',{text,dealIds:[record.deal]})
   if(!result.id)throw Error('Brevo notes missing ID')
@@ -61,7 +63,7 @@ async function expire(e){
   try{
    const current=await brevo(e,'deals/'+encodeURIComponent(m.deal))
    const a=current.attributes,last=Date.parse(a?.last_updated_date)
-   if(!Number.isFinite(last)||a.deal_name!==m.label)throw Error('Review')
+   if(!Number.isFinite(last)||(m.labelHash?await hash(e.ADMIN_KEY+a.deal_name)!==m.labelHash:a.deal_name!==m.label))throw Error('Review')
    if(yearAfter(last)>now){
     await sql(e,'UPDATE leads SET expiry=? WHERE id=?',yearAfter(last),id).run()
     continue
@@ -154,7 +156,7 @@ export default {
 
 Maryam Talebi Nia, Belgium · info@maariteal.com
 
-I use your name, email and project details to answer your request and take steps towards a possible contract. Name, email, service and brief are required for an online enquiry. Timing is optional. Please leave sensitive information out. You can also email me directly.
+I use your name, email and project details to answer your request and take steps towards a possible contract. Name, email, service and brief are required for an online enquiry. Brand, website or Instagram, estimated budget and timing are optional. Please leave sensitive information out. You can also email me directly.
 
 I use private notes, estimates and follow-up dates to manage enquiries and short-lived pseudonymous rate limits to prevent abuse, based on legitimate interests. With your permission, I attach campaign, source, landing page and last portfolio view to your enquiry. Declining does not affect submission. Change preferences on Contact or email me to withdraw consent for stored attribution.
 
@@ -205,7 +207,7 @@ Contact me for access, correction, erasure, restriction, portability or objectio
    if(r.method!=='POST'||typeof d?.id!=='string'||!/^[a-f0-9-]{36}$/.test(d.id))return reply(400)
    if(incoming){
     if(!e.BREVO_KEY||!await get(e,'ready')||!await get(e,'owner'))return reply(503)
-    if(!Array.isArray(d.fields)||d.fields.length!==5||d.fields.some((x,i)=>typeof x!=='string'||(!x.trim()&&i<4)||x.length>[80,160,100,800,90][i])||!/^\S+@[^\s@]+\.[^\s@]+$/.test(d.fields[1]))return reply(400)
+    if(!Array.isArray(d.fields)||![5,8].includes(d.fields.length)||d.fields.some((x,i)=>typeof x!=='string'||(!x.trim()&&i<4)||x.length>[80,160,100,800,90,90,250,100][i])||!/^\S+@[^\s@]+\.[^\s@]+$/.test(d.fields[1]))return reply(400)
     const ip=await hash(e.ADMIN_KEY+Math.floor(now/3600000)+'|'+r.headers.get('CF-Connecting-IP'))
     if(await limited(e,ip,5,3600000)||await limited(e,'total',60,3600000))return reply(429)
     if(!await submit(e,d))return reply(409)

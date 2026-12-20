@@ -22,7 +22,7 @@ const call=(path,data,auth=false)=>{
  if(body)headers['Content-Length']=String(Buffer.byteLength(body))
  return api.fetch(new Request('https://maariteal-inbox.mariamtalebinia.workers.dev/'+path,{method:body?'POST':'GET',headers,body}),env,{waitUntil:p=>wait=p})
 }
-const id=crypto.randomUUID(),d={id,attribution:{source:'linkedin',medium:'social',campaign:'test',landing:'/paaye/',viewed:'/paaye/',secret:'ignored'},fields:['Test','test@maariteal-inbox.mariamtalebinia.workers.dev','Design','private brief','']}
+const id=crypto.randomUUID(),d={id,attribution:{source:'linkedin',medium:'social',campaign:'test',landing:'/paaye/',viewed:'/paaye/',secret:'ignored'},fields:['Test','test@maariteal-inbox.mariamtalebinia.workers.dev','Brand Identity','private brief','Spring','Test Studio','@teststudio','Test budget']}
 assert.equal((await call('admin',undefined,true)).status,401)
 pair=(await (await call('login',{},true)).json()).pair
 assert(pair)
@@ -57,6 +57,9 @@ ok=false
 for(let i=0;i<2;i++){assert.equal((await call('contact',d)).status,200);await wait}
 assert.equal(deals.length,2)
 assert.equal(notes.length,2)
+assert.equal(deals[1].name,'Test Studio — Brand Identity')
+assert(notes[1].text.includes('Test budget')&&notes[1].text.includes('@teststudio'))
+assert(!JSON.stringify(db.prepare('SELECT record FROM leads').all()).includes('Test Studio'))
 assert(notes[1].text.includes('private brief'))
 assert(notes[1].text.includes('linkedin'))
 assert(!notes[1].text.includes('ignored'))
