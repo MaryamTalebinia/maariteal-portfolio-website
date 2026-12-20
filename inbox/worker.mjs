@@ -136,25 +136,32 @@ export async function clean(e){
  await e.CRM.batch(['DELETE FROM state WHERE until<=?','DELETE FROM limits WHERE until<=?'].map(q=>sql(e,q,now)))
 }
 function preview(record,d){
- const link='https://app.brevo.com/crm/deals/detail/'+encodeURIComponent(record.deal)
- const when=new Date(record.time).toISOString().slice(0,16).replace('T',' ')+' UTC'
- const lines=['🟠 New project enquiry',when,link]
- if(!d)return lines.join('\n')
- const clean=s=>(s||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/gu,' ').trim()
- const [name,email,type,brief,timeline,brand,website,budget]=d.fields.map(clean)
- lines.push('',[brand,type].filter(Boolean).join(' — '),name,email)
- for(const [key,value] of [['Budget',budget],['Timeline',timeline],['Website / Instagram',website],['Source',attribution(d.attribution).source]]){
-  if(value)lines.push(key+': '+value)
+ const url='https://app.brevo.com/crm/deals/detail/'+encodeURIComponent(record.deal)
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Brussels',year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(record.time))
+ const {year,month,day,hour,minute}=Object.fromEntries(parts.map(p=>[p.type,p.value]))
+ const lines=['🟠 <b>New Project Enquiry</b>']
+ if(d){
+  const clean=s=>(s||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/gu,' ').trim()
+  const [name,email,type,brief,timeline,brand,website,budget]=d.fields.map(clean)
+  lines.push('', '<b>'+safe(brand||type)+'</b>')
+  if(brand)lines.push(safe(type))
+  lines.push('','👤 '+safe(name),'✉️ '+safe(email))
+  const extra=[]
+  for(const [key,value] of [['Budget',budget],['Timeline',timeline],['Website / Instagram',website],['Source',attribution(d.attribution).source]]){
+   if(value)extra.push('<b>'+key+'</b> · '+safe(value))
+  }
+  if(extra.length)lines.push('',...extra)
+  const chars=Array.from(brief)
+  lines.push('','<b>Project brief</b>',safe(chars.slice(0,250).join(''))+(chars.length>250?'…':''))
  }
- const chars=Array.from(brief)
- lines.push('','Project brief',chars.slice(0,250).join('')+(chars.length>250?'…':''))
- return lines.join('\n')
+ lines.push('','🕒 '+day+' '+month+' '+year+' · '+hour+':'+minute+' Brussels')
+ return {text:lines.join('\n'),parse_mode:'HTML',link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:[[{text:'View project ↗',url}]]}}
 }
 async function notify(e,id,d){
  const row=await sql(e,'UPDATE leads SET tries=tries+1,due=? WHERE id=? AND due<=? AND tries<5 AND expiry>? RETURNING tries,record',Date.now()+minute,id,Date.now(),Date.now()).first()
  if(!row)return
  let status='Sent'
- try{await send(e,preview(JSON.parse(row.record),d))}
+ try{await tg(e,'sendMessage',{chat_id:await get(e,'owner'),...preview(JSON.parse(row.record),d)})}
  catch{if(row.tries<5)return;status='Failed'}
  await sql(e,"UPDATE leads SET due=NULL,record=json_set(record,'$.notification',?) WHERE id=?",status,id).run()
 }
