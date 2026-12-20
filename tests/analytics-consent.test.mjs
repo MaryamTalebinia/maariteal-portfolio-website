@@ -127,3 +127,18 @@ test('open brief is counted once after consent, with no form data', () => {
   assert.deepEqual(events.map(args => args[1]), ['project_brief_open']);
   assert.deepEqual(Object.keys(events[0][2]), ['send_to']);
 });
+test('enquiry attribution requires new permission and forgets the visit on decline',()=>{
+ const e=environment('allow'), data=new Map()
+ Object.assign(e.context,{URL,URLSearchParams,sessionStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}})
+ Object.assign(e.context.location,{pathname:'/paaye/',search:'?utm_source=linkedin&utm_medium=social&utm_campaign=winter&email=private'})
+ e.run(runtime)
+ assert.equal(e.context.window.enquiryVisit(),null)
+ e.choose('allow')
+ e.context.location.pathname='/contact/'
+ e.context.location.search=''
+ e.handlers.storage({key:'maariteal-analytics-choice'})
+ assert.deepEqual({...e.context.window.enquiryVisit()},{source:'linkedin',medium:'social',campaign:'winter',landing:'/paaye/',viewed:'/paaye/'})
+ e.choose('decline')
+ assert.equal(e.context.window.enquiryVisit(),null)
+ assert.equal(data.size,0)
+})

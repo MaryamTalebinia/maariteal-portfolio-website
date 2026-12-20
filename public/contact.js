@@ -25,6 +25,16 @@ if (navigator.clipboard?.writeText) {
     ar: ['ابدأ مشروعًا','الاسم','البريد الإلكتروني','نوع المشروع','هوية بصرية','تصميم التغليف','إخراج فني','صور بالذكاء الاصطناعي','أخرى','وصف المشروع','الجدول الزمني (اختياري)','فتح مسودة البريد','نسخ الموجز','أرسل المسودة من تطبيق البريد، أو انسخ الموجز وأرسله إلى info@maariteal.com','تم نسخ الموجز.','انسخ النص المحدد أدناه.','اختر نوع المشروع','المسودة جاهزة. أرسلها من تطبيق البريد. إذا لم يفتح التطبيق، انسخ الموجز.']
   };
   const t = labels[document.documentElement.lang] || labels.en;
+  const endpoint = 'https://maariteal-inbox.mariamtalebinia.workers.dev/contact';
+  const msg = ({
+    en:['Send brief','Please include your country and industry if relevant.','Thank you. Your brief was received.','Delivery unconfirmed. Retry or email info@maariteal.com.'],
+    fr:['Envoyer','Si utile, précisez votre pays et votre secteur.','Merci, demande reçue.','Envoi non confirmé. Réessayez ou écrivez à info@maariteal.com.'],
+    de:['Senden','Geben Sie gerne Land und Branche an.','Danke, Ihre Anfrage ist eingegangen.','Versand unbestätigt. Erneut versuchen oder an info@maariteal.com schreiben.'],
+    ar:['إرسال','يمكنك ذكر بلدك ومجال عملك في الوصف.','شكرًا، تم استلام طلبك.','لم يتأكد الإرسال. حاول مجددًا أو راسل info@maariteal.com.']
+  })[document.documentElement.lang] || null;
+  const online = endpoint && msg && location.origin==='https://maariteal.com';
+  if(online){t[11]=msg[0];t[13]=msg[1]+' <a href="https://maariteal-inbox.mariamtalebinia.workers.dev/privacy" target="_blank" rel="noopener noreferrer">'+({en:'Privacy',fr:'Confidentialité',de:'Datenschutz',ar:'الخصوصية'})[document.documentElement.lang]+'</a>'}
+  let pending;
   const panel = document.createElement('details');
   panel.className = 'project-brief';
   panel.innerHTML = `<summary>${t[0]}</summary><form autocomplete="on">
@@ -65,9 +75,27 @@ if (navigator.clipboard?.writeText) {
     return form.reportValidity();
   }
   form.querySelector('[type=button]').addEventListener('click',()=>{if(valid()) copyBrief()});
-  form.addEventListener('submit',e=>{
+  form.addEventListener('submit',async e=>{
     e.preventDefault();
     if (!valid()) return;
+    if(online){
+      const submit=form.querySelector('[type=submit]');
+      if(submit.disabled)return;
+      const values=fields.map(f=>f.value.trim());
+      if(!pending||JSON.stringify(pending.fields)!==JSON.stringify(values))pending={id:crypto.randomUUID(),fields:values};
+      for(const field of [...fields,submit])field.disabled=true;
+      output.textContent='…';
+      try{
+        const res=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',body:JSON.stringify({...pending,attribution:window.enquiryVisit?.()}),signal:AbortSignal.timeout(22000)});
+        if(!res.ok||!(await res.json()).saved)throw Error();
+        pending=null;
+        form.reset();
+        manual.hidden=true;
+        output.textContent=msg[2];
+      }catch{output.textContent=msg[3]}
+      finally{for(const field of [...fields,submit])field.disabled=false}
+      return;
+    }
     // Encode line breaks for desktop and mobile mail clients.
     const url='mailto:info@maariteal.com?subject='+encodeURIComponent(t[0]+' — '+fields[2].value)+'&body='+encodeURIComponent(brief().replace(/\r?\n/g, '\r\n'));
     output.textContent=t[17];
