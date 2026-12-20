@@ -18,7 +18,7 @@ function attribution(a){
  return out
 }
 async function brevo(e,path,body,method=body?'POST':'GET'){
- const r=await fetch('https://api.brevo.com/v3/crm/'+path,{method,headers:{'api-key':e.BREVO_KEY,'content-type':'application/json','accept':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(7000),redirect:'error'})
+ const r=await fetch('https://api.brevo.com/v3/crm/'+path,{method,headers:{'api-key':e.BREVO_KEY,'content-type':'application/json','accept':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(7000),redirect:'manual'})
  if(!r.ok){
   if(method==='DELETE'&&r.status===404)return {}
   throw Error('Brevo '+path.split('/')[0]+' '+r.status)
@@ -39,14 +39,14 @@ async function submit(e,d,test=false){
   const record=previous?JSON.parse(previous.record):{time:now,label,fingerprint,notification:'Pending'}
   if(!record.deal){
    const deal=await brevo(e,'deals',{name:label})
-   if(!deal.id)throw Error('Missing deal ID')
+   if(!deal.id)throw Error('Brevo deals missing ID')
    record.deal=deal.id
    await sql(e,'INSERT INTO leads VALUES(?,?,?,0,NULL)',id,JSON.stringify(record),yearAfter(now)).run()
   }
   const fields={Name:name,Email:email,Project:type,Brief:brief,Timeline:timeline,'First contact':new Date(now).toISOString(),...attribution(d.attribution)}
   const text=Object.entries(fields).filter(([,v])=>v).map(([k,v])=>'<p><b>'+k+'</b> '+safe(v)+'</p>').join('')
   const result=await brevo(e,'notes',{text,dealIds:[record.deal]})
-  if(!result.id)throw Error('Missing note ID')
+  if(!result.id)throw Error('Brevo notes missing ID')
   record.note=result.id
   await sql(e,'UPDATE leads SET record=?,due=? WHERE id=?',JSON.stringify(record),Date.now(),id).run()
   return true
@@ -194,7 +194,7 @@ Contact me for access, correction, erasure, restriction, portability or objectio
       if(m.notification!=='Sent')return reply(502,{error:'Telegram delivery not confirmed'})
       await set(e,'tested',id,now+15*minute)
       return reply(200,{label:m.label})
-     }catch(err){return reply(502,{error:/^Brevo (deals|notes) [0-9]{3}$/.test(err.message)?err.message:'Check integration settings'})}
+     }catch(err){return reply(502,{error:/^Brevo (deals|notes) ([0-9]{3}|missing ID)$/.test(err.message)?err.message:'Check integration settings'})}
     }
     if(d.action==='enable'&&await get(e,'tested')){
      await set(e,'ready','yes',Number.MAX_SAFE_INTEGER)
