@@ -11,11 +11,21 @@ if (album) {
   controls.className = 'slide-controls';
   controls.innerHTML = '<button type="button" class="step" aria-label="Previous image">‹</button><output aria-live="polite"></output><button type="button" class="step" aria-label="Next image">›</button><button type="button" class="expand-slide">Full size</button>';
   const [previous, next, expand] = controls.querySelectorAll('button');
+  const labels = {
+    fa: ['قبلی','بعدی','اندازهٔ اصلی','تصاویر پروژه','انتخاب تصویر','تصویر'],
+    ar: ['السابق','التالي','الحجم الكامل','صور المشروع','اختيار صورة','صورة'],
+    fr: ['Précédente','Suivante','Plein format','Images du projet','Choisir une image','Image'],
+    de: ['Zurück','Weiter','Vollbild','Projektbilder','Bild auswählen','Bild']
+  }[document.documentElement.lang] || ['Previous image','Next image','Full size','Project images','Choose an image','Show image'];
+  previous.setAttribute('aria-label', labels[0]);
+  next.setAttribute('aria-label', labels[1]);
+  expand.textContent = labels[2];
+  stage.setAttribute('aria-label', labels[3]);
   const status = controls.querySelector('output');
   const strip = document.createElement('div');
   strip.className = 'slide-thumbs';
   strip.setAttribute('role', 'group');
-  strip.setAttribute('aria-label', 'Choose an image');
+  strip.setAttribute('aria-label', labels[4]);
   const bar = document.createElement('div');
   bar.className = 'slide-bar';
   bar.append(strip, controls);
@@ -51,7 +61,7 @@ if (album) {
 
     const thumb = document.createElement('button');
     thumb.type = 'button';
-    thumb.setAttribute('aria-label', 'Show image ' + (index + 1) + ': ' + photo.alt);
+    thumb.setAttribute('aria-label', labels[5] + ' ' + (index + 1) + ': ' + photo.alt);
     const thumbnail = new Image();
     thumbnail.loading = 'lazy';
     thumbnail.src = photo.dataset.thumb || photo.src;
@@ -84,8 +94,8 @@ if (album) {
       slide.inert = slot === 'off';
       slide.tabIndex = slot === 'current' ? 0 : -1;
       const image = slide.firstElementChild;
-      const action = slot === 'previous' ? 'Previous image' : 'Next image';
-      slide.setAttribute('aria-label', slot === 'current' ? image.alt + '. Show next image' : action + ': ' + image.alt);
+      const action = slot === 'previous' ? labels[0] : labels[1];
+      slide.setAttribute('aria-label', slot === 'current' ? image.alt + '. ' + labels[1] : action + ': ' + image.alt);
       thumbs[i].setAttribute('aria-pressed', String(i === current));
     });
     status.textContent = (current + 1) + ' / ' + slides.length;

@@ -47,7 +47,7 @@ def translate(route, source, locale, d):
     elif route in ("identities/","campaigns/"):
         title,desc=(d["identity_title"],d["identity_intro"]) if route=="identities/" else (d["campaign_title"],d["campaign_intro"])
         src=src.replace('>Back to portfolio</a>','>'+ESC(d["back"])+'</a>')
-        src=re.sub(r'(<h1 class="title">).*?(</h1><p class="sub">).*?(</p></div>)',lambda m:m[1]+ESC(title)+m[2]+ESC(desc)+m[3]+f'<p class="language-note">{ESC(d["project_note"])}</p>',src)
+        src=re.sub(r'(<h1 class="title">).*?(</h1><p class="sub">).*?(</p></div>)',lambda m:m[1]+ESC(title)+m[2]+ESC(desc)+m[3],src)
         src=src.replace('aria-label="Identity projects"',f'aria-label="{ESC(d["identity_projects"])}"').replace('aria-label="Projects"',f'aria-label="{ESC(d["campaigns"])}"')
         src=re.sub(r'(<a class="card" href="[^"]+")>',r'\1 hreflang="en">',src)
         src=src.replace('<h2>','<h2 lang="en">')
@@ -101,7 +101,7 @@ def translate(route, source, locale, d):
 def persian(src,route,title,desc,d):
     for key,value in [("twitter:title",title+" | Maariteal"),("twitter:description",desc),("twitter:image:alt",title),("og:image:alt",title)]:
         src=re.sub(r'((?:name|property)="'+key+r'" content=")[^"]*',lambda m:m[1]+ESC(value),src)
-    src=src.replace("Maryam Talebi Nia</h1>","مریم طالبی‌نیا</h1>").replace("2026–present","۲۰۲۶ تا امروز")
+    src=src.replace("Maryam</h1>","مریم</h1>").replace("2026–present","۲۰۲۶ تا امروز")
     src=src.replace("Let’s work together.","بیایید با هم کار کنیم").replace("Tell me about your brand and what you’d like to create.<br>I typically respond within two business days.","از برندتان و پروژه‌ای که در ذهن دارید برایم بنویسید.<br>معمولاً تا دو روز کاری پاسخ می‌دهم.")
     src=src.replace("CHROMA · Game identity &amp; interface","کرومـا · هویت بصری و رابط کاربری بازی")
     src=src.replace("آشنا بماند.</p>",'آشنا بماند. <a href="../contact/">از پروژه‌تان برایم بنویسید.</a></p>')

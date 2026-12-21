@@ -18,6 +18,7 @@ EXACT_ACTIVE = {"identities/", "about/", "blog/", "contact/", "faq/"}
 
 
 CORE = {"", "identities/", "campaigns/", "about/", "contact/"}
+CORE |= {p.parent.relative_to(PUBLIC/"fa").as_posix()+"/" for p in (PUBLIC/"fa").rglob("index.html") if p.parent != PUBLIC/"fa"}
 LANGUAGES = {"en": "English", **{code: data["name"] for code, data in LOCALES.items()}}
 HOME_LABELS = {"en": "home", "fr": "accueil", "de": "Startseite", "ar": "الرئيسية", "fa": "خانه"}
 
@@ -26,6 +27,7 @@ def render(template: str, route: str) -> str:
     prefix = route.split("/", 1)[0]
     locale = prefix if prefix in LOCALES else "en"
     base = route[len(locale)+1:] if locale != "en" else route
+    template = template.replace("Maryam Talebi Nia", {"fa":"مریم","ar":"مريم"}.get(locale,"Maryam"))
     if locale != "en":
         data = LOCALES[locale]
         for old, new in zip(["Identities", "AI imagery", "About", "Journal", "Contact"], data["nav"]):
@@ -34,7 +36,7 @@ def render(template: str, route: str) -> str:
             template = template.replace(f">{old}</a>", f">{escape(new)}</a>")
         for old, new in [("Maariteal home", data["home"]), ("Primary", data["primary"]), ("Contact and profiles", data["profiles"])]:
             template = template.replace(f'aria-label="{old}"', f'aria-label="{escape(new)}"')
-        for target in CORE:
+        for target in ("", "identities/", "campaigns/", "contact/", "about/", "blog/", "faq/"):
             old = target or "./"
             template = template.replace(f'href="{old}"', f'href="{locale}/{target}"')
     if "<!-- language-switcher -->" in template:
@@ -56,7 +58,7 @@ def render(template: str, route: str) -> str:
         target = href.group(1)
         if "hreflang=" not in tag and route == target and base in EXACT_ACTIVE.union({"campaigns/"}):
             return tag[:-1] + ' aria-current="page">'
-        if target == "blog/" and route.startswith("blog/") and route != target:
+        if target == route[:-len(base)]+"blog/" and base.startswith("blog/") and route != target:
             return tag[:-1] + ' aria-current="location">'
         return tag
 
