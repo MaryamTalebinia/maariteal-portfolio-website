@@ -58,7 +58,7 @@ def translate(route, source, locale, d):
         for label,translation in zip(CLIENT_FEEDBACK["en"],CLIENT_FEEDBACK[locale]):
             src=src.replace(">"+ESC(label)+"<", ">"+ESC(translation)+"<")
         src=re.sub(r'(<div class="about-bio">\s*<h1[^>]*>.*?</h1>).*?(</div>)',lambda m:m[1]+"\n"+"\n".join("<p>"+(d[k].replace('href="identities/"','href="../identities/"') if k=="bio2" else ESC(d[k]))+"</p>" for k in ("bio1","bio2","bio3"))+m[2],src,flags=re.S)
-        for old,new in zip(["Operation Lead &amp; Art Director","Art Director &amp; AI Lead","AI Artist, Senior Graphic Designer","Freelance Brand Designer","Art director, Xebra Design","Freelance graphic designer &amp; scientific illustrator"],d["roles"]): src=src.replace(old,ESC(new))
+        for old,new in zip(["Operation Lead &amp; Creative Director","Creative Director &amp; AI Lead","AI Artist, Senior Graphic Designer","Freelance Brand Designer","Creative Director, Xebra Design","Freelance graphic designer &amp; scientific illustrator"],d["roles"]): src=src.replace(old,ESC(new))
         src=src.replace('>Experience</h2>','>'+ESC(d["experience"])+'</h2>').replace('>Education</h2>','>'+ESC(d["education"])+'</h2>').replace('M.A. in Advertising',ESC(d["degrees"][0])).replace('B.A. in Graphic Design',ESC(d["degrees"][1]))
     else:
         title,desc=d["contact_title"],d["contact_desc"]
