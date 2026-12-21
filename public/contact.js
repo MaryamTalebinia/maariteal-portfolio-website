@@ -1,4 +1,4 @@
-const copyLabels = ({"fr": ["Adresse e-mail copiée.", "Adresse sélectionnée. Utilisez la commande Copier."], "de": ["E-Mail-Adresse kopiert.", "Adresse ausgewählt. Verwenden Sie den Kopierbefehl."], "ar": ["تم نسخ عنوان البريد الإلكتروني.", "تم تحديد العنوان. استخدم أمر النسخ."]})[document.documentElement.lang] || ["Email address copied.", "Address selected. Use your device’s Copy command."];
+const copyLabels = ({"fr": ["Adresse e-mail copiée.", "Adresse sélectionnée. Utilisez la commande Copier."], "de": ["E-Mail-Adresse kopiert.", "Adresse ausgewählt. Verwenden Sie den Kopierbefehl."], "fa": ["نشانی ایمیل کپی شد.","نشانی انتخاب شد. آن را کپی کنید."], "ar": ["تم نسخ عنوان البريد الإلكتروني.", "تم تحديد العنوان. استخدم أمر النسخ."]})[document.documentElement.lang] || ["Email address copied.", "Address selected. Use your device’s Copy command."];
 const button = document.querySelector('.copy-email');
 const address = document.querySelector('main a[href^="mailto:"]');
 const status = document.querySelector('.copy-status');
@@ -22,6 +22,7 @@ if (navigator.clipboard?.writeText) {
     en:['Start a project','Name','Email','Brand or company','Website or Instagram','Project type','Choose a project type','Brand Identity','Packaging Design','Art Direction','AI Campaign & Imagery','Other','Tell me about your project','Estimated budget','Timeline','optional','Send brief','Sending…','Thank you. I’ve received your brief and will usually reply within two business days.','I couldn’t confirm delivery. Please try again or email info@maariteal.com.','Privacy'],
     fr:['Démarrer un projet','Nom','E-mail','Marque ou entreprise','Site web ou Instagram','Type de projet','Choisissez un type de projet','Identité visuelle','Design de packaging','Direction artistique','Campagne et visuels IA','Autre','Parlez-moi de votre projet','Budget estimé','Calendrier','facultatif','Envoyer','Envoi…','Merci, j’ai bien reçu votre demande. Je réponds généralement sous deux jours ouvrés.','Envoi non confirmé. Réessayez ou écrivez à info@maariteal.com.','Confidentialité'],
     de:['Projekt anfragen','Name','E-Mail','Marke oder Unternehmen','Website oder Instagram','Projektart','Projektart auswählen','Markenidentität','Verpackungsdesign','Art Direction','KI-Kampagne und Bildwelten','Sonstiges','Erzählen Sie mir von Ihrem Projekt','Geschätztes Budget','Zeitrahmen','optional','Anfrage senden','Wird gesendet…','Danke, Ihre Anfrage ist angekommen. Ich antworte in der Regel innerhalb von zwei Werktagen.','Versand unbestätigt. Bitte erneut versuchen oder an info@maariteal.com schreiben.','Datenschutz'],
+    fa:['شروع پروژه','نام','ایمیل','برند یا شرکت','وب‌سایت یا اینستاگرام','نوع پروژه','نوع پروژه را انتخاب کنید','هویت بصری','طراحی بسته‌بندی','کارگردانی هنری','کمپین و تصویرسازی با هوش مصنوعی','سایر','دربارهٔ پروژه‌تان بنویسید','بودجهٔ تقریبی','زمان‌بندی','اختیاری','ارسال درخواست','در حال ارسال…','ممنون، درخواستتان را دریافت کردم. معمولاً تا دو روز کاری پاسخ می‌دهم.','ارسال تأیید نشد. دوباره تلاش کنید یا به info@maariteal.com ایمیل بزنید.','حریم خصوصی'],
     ar:['ابدأ مشروعًا','الاسم','البريد الإلكتروني','العلامة التجارية أو الشركة','الموقع الإلكتروني أو إنستغرام','نوع المشروع','اختر نوع المشروع','هوية بصرية','تصميم التغليف','إخراج فني','حملات وصور بالذكاء الاصطناعي','أخرى','أخبرني عن مشروعك','الميزانية التقديرية','الجدول الزمني','اختياري','إرسال الطلب','جارٍ الإرسال…','شكرًا، وصلني طلبك. أردّ عادةً خلال يومَي عمل.','لم يتأكد الإرسال. حاول مجددًا أو راسل info@maariteal.com.','الخصوصية']
   };
   const t=labels[document.documentElement.lang]||labels.en;
@@ -60,7 +61,7 @@ if (navigator.clipboard?.writeText) {
   }
   const output = form.querySelector('[role=status]');
   const submit=form.querySelector('button');
-  // The select always uses the same English option values in all four languages.
+  // The select always uses the same English option values in all languages.
   const services = new Map([
     ['Brand Identity','branding'], ['Packaging Design','packaging'],
     ['Art Direction','art_direction'], ['AI Campaign & Imagery','ai'], ['Other','other']
@@ -68,6 +69,7 @@ if (navigator.clipboard?.writeText) {
   const testLabels = ({
     fr:['Tester sans envoyer','Test réussi. Aucune demande envoyée.'],
     de:['Ohne Versand testen','Test erfolgreich. Keine Anfrage gesendet.'],
+    fa:['آزمایش بدون ارسال','آزمایش موفق بود. درخواستی ارسال نشد.'],
     ar:['اختبار دون إرسال','نجح الاختبار. لم يُرسل أي طلب.']
   })[document.documentElement.lang] || ['Test without sending','Test passed. No enquiry was sent.'];
   // Also work if the visitor blocks analytics.js. A test tab cannot silently go live.

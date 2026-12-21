@@ -1,4 +1,4 @@
-const rotationLabels = ({"fr": ["Mettre en pause", "Relancer le défilement"], "de": ["Rotation pausieren", "Rotation starten"], "ar": ["إيقاف التبديل مؤقتًا", "تشغيل التبديل"]})[document.documentElement.lang] || ["Pause rotation", "Play rotation"];
+const rotationLabels = ({"fr": ["Mettre en pause", "Relancer le défilement"], "de": ["Rotation pausieren", "Rotation starten"], "fa": ["توقف نمایش خودکار","ادامهٔ نمایش خودکار"], "ar": ["إيقاف التبديل مؤقتًا", "تشغيل التبديل"]})[document.documentElement.lang] || ["Pause rotation", "Play rotation"];
 const cards = [...document.querySelectorAll('.home-covers .card')];
 const control = document.querySelector('#rotation-toggle');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');

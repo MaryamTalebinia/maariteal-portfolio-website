@@ -1,4 +1,4 @@
-const menuLabels = ({"fr": ["Ouvrir le menu", "Fermer le menu"], "de": ["Menü öffnen", "Menü schließen"], "ar": ["فتح القائمة", "إغلاق القائمة"]})[document.documentElement.lang] || ["Open menu", "Close menu"];
+const menuLabels = ({"fr": ["Ouvrir le menu", "Fermer le menu"], "de": ["Menü öffnen", "Menü schließen"], "fa": ["باز کردن منو","بستن منو"], "ar": ["فتح القائمة", "إغلاق القائمة"]})[document.documentElement.lang] || ["Open menu", "Close menu"];
 const footer = document.querySelector('.shell > .footer');
 if (footer) {
   const updateFooterHeight = () => {

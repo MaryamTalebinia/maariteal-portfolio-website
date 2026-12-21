@@ -19,7 +19,7 @@ EXACT_ACTIVE = {"identities/", "about/", "blog/", "contact/", "faq/"}
 
 CORE = {"", "identities/", "campaigns/", "about/", "contact/"}
 LANGUAGES = {"en": "English", **{code: data["name"] for code, data in LOCALES.items()}}
-HOME_LABELS = {"en": "home", "fr": "accueil", "de": "Startseite", "ar": "الرئيسية"}
+HOME_LABELS = {"en": "home", "fr": "accueil", "de": "Startseite", "ar": "الرئيسية", "fa": "خانه"}
 
 def render(template: str, route: str) -> str:
     """Resolve template paths from the site root to this page's directory."""

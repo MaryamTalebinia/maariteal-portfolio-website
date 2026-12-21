@@ -585,3 +585,13 @@ html[lang=ar] .service-block p { line-height:1.75; }
 .project-cta-actions a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .project-cta-actions .project-cta-secondary:hover { color: var(--accent); border-color: var(--accent); }
 .project-brief#start-project { scroll-margin-top: 1rem; }
+
+/* Persian */
+@font-face {font-family:"Yekan Bakh";src:url("fonts/YekanBakh-VF.ttf") format("truetype");font-weight:1 1000;font-display:swap}
+html[lang=fa] body, html[lang=fa] body :is(h1,h2,h3,p,a,button,input,textarea,select,label,summary,dd,dt,span), .language-options a[lang=fa] {
+  font-family:"Yekan Bakh",Tahoma,sans-serif;letter-spacing:normal;
+}
+html[lang=fa] body,html[lang=fa] main p {line-height:1.8}
+html[lang=fa] main :is(h1,h2,h3) {line-height:1.4}
+html[lang=fa] .nav a,html[lang=fa] .footnav a {font-weight:500}
+html[lang=fa] :is(.card h2,.card h3,.credit,blockquote,[href^="mailto:"]) {direction:ltr;unicode-bidi:isolate}

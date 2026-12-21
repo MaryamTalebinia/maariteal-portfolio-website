@@ -14,7 +14,7 @@ CORE = ("", "identities/", "campaigns/", "about/", "contact/")
 ESC = html.escape
 
 def alternate(route):
-    return "".join(f'<link rel="alternate" hreflang="{lang}" href="https://maariteal.com/{prefix}{route}">\n' for lang,prefix in [("en",""),("fr","fr/"),("de","de/"),("ar","ar/"),("x-default","")])
+    return "".join(f'<link rel="alternate" hreflang="{lang}" href="https://maariteal.com/{prefix}{route}">\n' for lang,prefix in [("en",""),("fr","fr/"),("de","de/"),("ar","ar/"),("fa","fa/"),("x-default","")])
 
 def move_url(value, original, localized, locale):
     parsed=urlsplit(value)
@@ -33,7 +33,7 @@ def translate(route, source, locale, d):
     d={**d, **{k:local_seo[k] for k in ("home_intro","identity_intro","campaign_intro")}}
     localized=locale+"/"+route
     src=re.sub(r'<link rel="alternate"[^>]+>\s*','',source)
-    src=src.replace('<html lang="en">',f'<html lang="{locale}" dir="{"rtl" if locale=="ar" else "ltr"}">')
+    src=src.replace('<html lang="en">',f'<html lang="{locale}" dir="{"rtl" if locale in ("ar","fa") else "ltr"}">')
     src=re.sub(r'<header class="header">.*?</header>','<!-- shared:header -->',src,flags=re.S)
     src=re.sub(r'<footer class="footer">.*?</footer>','<!-- shared:footer -->',src,flags=re.S)
     src=re.sub(r'\b(href|src)="([^"]+)"',lambda m:f'{m[1]}="{move_url(m[2],route,localized,locale)}"',src)
@@ -94,18 +94,32 @@ def translate(route, source, locale, d):
     src=re.sub(r'(<meta property="og:url" content=")[^"]*(">)',lambda m:m[1]+url+m[2],src)
     src=re.sub(r'<script type="application/ld\+json">.*?</script>',lambda m:'<script type="application/ld+json">'+json.dumps({"@context":"https://schema.org","@type":"WebPage","url":url,"name":title,"description":desc,"inLanguage":locale},ensure_ascii=False)+"</script>",src,flags=re.S)
     src=src.replace('</head>',alternate(route)+'</head>')
+    if locale=="fa":
+        src=persian(src,route,title,desc,d)
+    return src
+
+def persian(src,route,title,desc,d):
+    for key,value in [("twitter:title",title+" | Maariteal"),("twitter:description",desc),("twitter:image:alt",title),("og:image:alt",title)]:
+        src=re.sub(r'((?:name|property)="'+key+r'" content=")[^"]*',lambda m:m[1]+ESC(value),src)
+    src=src.replace("Maryam Talebi Nia</h1>","مریم طالبی‌نیا</h1>").replace("2026–present","۲۰۲۶ تا امروز")
+    src=src.replace("Let’s work together.","بیایید با هم کار کنیم").replace("Tell me about your brand and what you’d like to create.<br>I typically respond within two business days.","از برندتان و پروژه‌ای که در ذهن دارید برایم بنویسید.<br>معمولاً تا دو روز کاری پاسخ می‌دهم.")
+    src=src.replace("CHROMA · Game identity &amp; interface","کرومـا · هویت بصری و رابط کاربری بازی")
+    src=src.replace("آشنا بماند.</p>",'آشنا بماند. <a href="../contact/">از پروژه‌تان برایم بنویسید.</a></p>')
+    src=src.replace('California, US · Remote','کالیفرنیا، آمریکا · دورکاری').replace('Belgium, Europe','بلژیک، اروپا').replace('Royal Academy of Fine Arts, Belgium','آکادمی سلطنتی هنرهای زیبا، بلژیک').replace('Art University of Tehran, Iran','دانشگاه هنر تهران، ایران')
+    src=re.sub(r'<dt>([0-9]{4})–([0-9]{4})</dt>',lambda m:'<dt>'+(' تا '.join(m.groups()) if m[1]!=m[2] else m[1]).translate(str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹'))+'</dt>',src)
+    src=src.replace('href="mailto:', 'dir="ltr" href="mailto:')
     return src
 
 def main():
     for route in CORE:
         original=PUBLIC/route/"index.html"
         source=original.read_text(encoding="utf-8")
-        source=re.sub(r'<link rel="alternate" hreflang="(?:en|fr|de|ar|x-default)"[^>]+>\s*','',source)
+        source=re.sub(r'<link rel="alternate" hreflang="(?:en|fr|de|ar|fa|x-default)"[^>]+>\s*','',source)
         original.write_text(source.replace('</head>',alternate(route)+'</head>'),encoding="utf-8")
         for locale,d in LOCALES.items():
             path=PUBLIC/locale/route/"index.html"
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text(translate(route,source,locale,d),encoding="utf-8")
-    print("Localized 15 pages; run scripts/sync_layout.py next.")
+    print("Localized 20 pages; run scripts/sync_layout.py next.")
 
 if __name__=="__main__": main()
