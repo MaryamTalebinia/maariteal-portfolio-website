@@ -16,3 +16,8 @@ html body.about .english-measure h1 {font-family:Manrope,Arial,sans-serif;letter
 html[dir=rtl] body.about .about-bio:not(.english-measure) {width:100%;max-width:37.82rem;justify-self:start}
 html[dir=rtl] body.about .about-bio:not(.english-measure) p {max-width:none}
 
+
+html[dir=rtl] body.about .about-profile {direction:rtl}
+html[dir=rtl] body.about .about-portrait-frame {justify-self:start}
+html[dir=rtl] body.about .about-bio:not(.english-measure) {text-align:right;justify-self:start}
+html[dir=rtl] body.about .client-feedback {direction:rtl}

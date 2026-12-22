@@ -686,3 +686,13 @@ html[dir=rtl] #main .study-info h2 {flex:1}
 html[dir=rtl] #main .tools-row .sub {margin-left:0;flex:1}
 html[dir=rtl] #main .tools-row {gap:1rem}
 html[dir=rtl] #main.reader details p {direction:rtl;text-align:right}
+
+/* Keep the Journal return link visible, including before keyboard focus. */
+html body #main.paper > a.back[href] {
+  display:inline-flex;align-items:center;gap:.45rem;position:static;
+  width:auto;height:auto;min-height:36px;margin:0 0 16px;
+  clip-path:none;overflow:visible;text-decoration:none;
+}
+html body #main.paper > a.back[href]::before {content:"←";font:1.15rem Arial,sans-serif}
+html[dir=rtl] body #main.paper > a.back[href]::before {content:"→"}
+html body #main.paper > a.back[href]:is(:hover,:focus-visible) {color:var(--accent)}

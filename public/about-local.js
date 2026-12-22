@@ -15,7 +15,10 @@
  });
  function measure() {
    if (!desktop.matches) return;
-   sample.style.width = bio.parentElement.getBoundingClientRect().right - bio.getBoundingClientRect().left + 'px';
+   const grid = bio.parentElement.getBoundingClientRect();
+   const column = bio.getBoundingClientRect();
+   const rtl = document.documentElement.dir === 'rtl';
+   sample.style.width = (rtl ? column.right - grid.left : grid.right - column.left) + 'px';
    bio.after(sample);
    const height = sample.getBoundingClientRect().height;
    sample.remove();
