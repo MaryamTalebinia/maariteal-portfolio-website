@@ -15,3 +15,4 @@ html body.about .english-measure h1 {font-family:Manrope,Arial,sans-serif;letter
 }
 html[dir=rtl] body.about .about-bio:not(.english-measure) {width:100%;max-width:37.82rem;justify-self:start}
 html[dir=rtl] body.about .about-bio:not(.english-measure) p {max-width:none}
+

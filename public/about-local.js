@@ -8,7 +8,7 @@
  sample.lang = 'en';
  sample.translate = false;
  sample.setAttribute('aria-hidden','true');
- ['Maryam', ...["I’m a creative director and brand designer based in Belgium, with over a decade of experience in graphic design. I study a brand’s audience and competitors to shape its positioning, key messages and tone of voice. I guide each project from the first concept to the final design.","My background in graphic design and scientific illustration shapes how I draw and work with detail. I create visual identities, logo systems, typography, colour palettes and brand guidelines, with applications in packaging, signage and digital design. I also direct fashion campaigns, lookbooks and AI-assisted product imagery.","I help teams decide what should evolve as their brand grows and what people should still recognise in the way it looks, speaks and behaves. If you’re developing a new brand or planning a campaign, tell me about your project."]].forEach((text,i) => {
+ ['About', ...["I’m a creative director and brand designer based in Belgium, with over a decade of experience in graphic design. I study a brand’s audience and competitors to shape its positioning, key messages and tone of voice. I guide each project from the first concept to the final design.","My background in graphic design and scientific illustration shapes how I draw and work with detail. I create visual identities, logo systems, typography, colour palettes and brand guidelines, with applications in packaging, signage and digital design. I also direct fashion campaigns, lookbooks and AI-assisted product imagery.","I help teams decide what should evolve as their brand grows and what people should still recognise in the way it looks, speaks and behaves. If you’re developing a new brand or planning a campaign, tell me about your project."]].forEach((text,i) => {
    const node = document.createElement(i ? 'p' : 'h1');
    node.textContent = text;
    sample.append(node);
@@ -26,3 +26,4 @@
  window.addEventListener('resize',measure);
  document.fonts.ready.then(measure);
 })();
+

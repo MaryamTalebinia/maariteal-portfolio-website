@@ -497,16 +497,16 @@
 @font-face { font-family: "IBM Plex Sans Arabic"; src: url("fonts/IBMPlexSansArabic-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "IBM Plex Sans Arabic"; src: url("fonts/IBMPlexSansArabic-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 /* The Arabic edition uses a dedicated Arabic type system; Latin editions retain Manrope/Arial. */
-html[lang=ar] body { font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; line-height:1.75; }
+html[lang=ar] body { font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; }
 html[lang=ar] .title, html[lang=ar] .card h2, html[lang=ar] .card h3,
 html[lang=ar] .journal-content h1, html[lang=ar] .journal-content h2,
 html[lang=ar] .home-intro h1, html[lang=ar] .about-bio h1,
 html[lang=ar] .about-background h2, html[lang=ar] .client-feedback h2, html[lang=ar] .story h2 {
-  font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; font-weight:700; letter-spacing:normal; line-height:1.35;
+  font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; font-weight:700; letter-spacing:normal;
 }
 html[lang=ar] .nav a, html[lang=ar] .footnav a { font-weight:500; }
 html[lang=ar] .header .menu-toggle + .nav a { font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; letter-spacing:normal; }
-html[lang=ar] .home-intro p, html[lang=ar] .about-bio p, html[lang=ar] .journal-content p { line-height:1.75; }
+
 html[lang=ar] button { font-family:inherit; }
 .language-options a[lang=ar] { font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif; }
 html[dir=rtl] .footnav a[href^="mailto:"] { direction:ltr; }
@@ -591,7 +591,44 @@ html[lang=ar] .service-block p { line-height:1.75; }
 html[lang=fa] body, html[lang=fa] body :is(h1,h2,h3,p,a,button,input,textarea,select,label,summary,dd,dt,span), .language-options a[lang=fa] {
   font-family:"Yekan Bakh",Tahoma,sans-serif;letter-spacing:normal;
 }
-html[lang=fa] body,html[lang=fa] main p {line-height:1.8}
-html[lang=fa] main :is(h1,h2,h3) {line-height:1.4}
+
+
 html[lang=fa] .nav a,html[lang=fa] .footnav a {font-weight:500}
 html[lang=fa] :is(.card h2,.card h3,.credit,blockquote,[href^="mailto:"]) {direction:ltr;unicode-bidi:isolate}
+
+/* Preserve English grid order. Only the text runs use right-to-left flow. */
+html[dir=rtl] body {direction:ltr}
+html[dir=rtl] :is(h1,h2,h3,h4,p,dt,dd,figcaption,summary,label,th,td,textarea,blockquote,.nav a,.footnav a,.back,.breadcrumb,.project-notes li,.journal-content li,.card h2,.card h3) {
+  direction:rtl;unicode-bidi:isolate;
+}
+html[dir=rtl] :is(.credit,[href^="mailto:"],input[type=email],input[type=url],.language-switcher summary) {direction:ltr}
+html[dir=rtl] .home-intro {direction:ltr}
+html[dir=rtl] .home-intro :is(h1,p) {text-align:left}
+html:not([lang=en]) main :is(h1,h2,h3,p,dd,figcaption) {overflow-wrap:anywhere}
+html:not([lang=en]) .home-intro {display:grid;grid-template-columns:minmax(0,1fr)}
+html:not([lang=en]) .home-intro :is(h1,p) {align-self:start}
+html:not([lang=en]) .home-intro h1,html:not([lang=en]) .home-intro::before {grid-area:1/1}
+html:not([lang=en]) .home-intro p,html:not([lang=en]) .home-intro::after {grid-area:2/1}
+html:not([lang=en]) .home-intro::before {
+  content:"Creative Director & Brand Designer";
+  visibility:hidden;pointer-events:none;
+  font:700 clamp(1.9rem,7cqi,3rem)/1.1 Manrope,Arial,sans-serif;
+  letter-spacing:-.05em;text-wrap:balance;
+}
+html:not([lang=en]) .home-intro::after {
+  content:"I work with brands worldwide on visual identities, packaging and AI-assisted campaigns from my base in Belgium.";
+  visibility:hidden;pointer-events:none;margin-top:8px;
+  max-width:62ch;font:1rem/1.5 Arial,Helvetica,sans-serif;text-wrap:balance;
+}
+html[dir=rtl] .journal-content p {max-width:37.82rem}
+html[dir=rtl] .home-intro p {max-width:34.48rem}
+html[dir=rtl] .card .caption {direction:ltr}
+html[dir=rtl] .about-background[lang=en] :is(h2,p,dt,dd) {direction:ltr}
+
+html[lang=fa] #main.journal-content:has(article) {font-family:Arial, "Yekan Bakh", sans-serif}
+html[lang=fa] #main.journal-content article :is(li,th,td,figcaption) {font-family:"Yekan Bakh",Tahoma,sans-serif}
+html[dir=rtl] .about-background[lang=en] {direction:ltr}
+html[dir=rtl] body .language-options [lang=en],html[dir=rtl] body .language-options [lang=fr],html[dir=rtl] body .language-options [lang=de] {direction:ltr}
+@media(min-width:1800px) {
+  html[lang=fr] .home-intro h1 {width:max-content;max-width:110cqi}
+}
