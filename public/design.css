@@ -648,3 +648,26 @@ html[dir=rtl] body .language-options [lang=en],html[dir=rtl] body .language-opti
 @media(min-width:1800px) {
   html[lang=fr] .home-intro h1 {width:max-content;max-width:110cqi}
 }
+
+/* Align the reading column as well as the text inside it. */
+html[dir=rtl] #main.journal-content:has(article) {
+  margin-left:auto;
+  margin-right:0;
+  text-align:right;
+}
+html[dir=rtl] #main.journal-content article :is(ul,ol) {
+  padding-left:0;
+  padding-right:1.4em;
+}
+html[dir=rtl] #main.journal-content article li {
+  padding-left:0;
+  padding-right:.2rem;
+}
+html[dir=rtl] #main.journal-content article blockquote:has(p) {
+  border-left:0;
+  border-right:2px solid var(--accent);
+  padding-left:0;
+  padding-right:1.2rem;
+  margin-left:0;
+  margin-right:0;
+}
