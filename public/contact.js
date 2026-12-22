@@ -33,6 +33,7 @@ if (navigator.clipboard?.writeText) {
     fr:['Comment avez-vous entendu parler de moi ?','Recommandation','Recherche par IA','Autre','Nombre de caractères à retirer de la description'],
     de:['Wie sind Sie auf mich aufmerksam geworden?','Empfehlung','KI-Suche','Sonstiges','Bitte kürzen Sie die Projektbeschreibung um diese Zeichenzahl']
   })[document.documentElement.lang]||['How did you hear about me?','Recommendation','AI search','Other','Please shorten the description by'];
+  const sourceRequired=({fr:'obligatoire',de:'Pflichtfeld',fa:'الزامی',ar:'مطلوب'})[document.documentElement.lang]||'required';
   const sources=['Google','Instagram','Pinterest','Behance','LinkedIn','Upwork','Referral','AI search','Other'];
   const panel=document.createElement('section');
   panel.className='project-brief';
@@ -47,7 +48,7 @@ if (navigator.clipboard?.writeText) {
     <label>${t[12]}<textarea id="brief-project" dir="auto" required rows="4" maxlength="800"></textarea></label>
     <div><label>${optional(13)}<input id="brief-budget" dir="auto" maxlength="100"></label>
     <label>${optional(14)}<input id="brief-timeline" dir="auto" maxlength="90"></label></div>
-    <label>${sourceCopy[0]} (${t[15]})<select id="brief-source"><option value="">—</option>${sources.map((v,i)=>'<option value="'+v+'">'+(i<6?v:sourceCopy[i-5])+'</option>').join('')}</select></label>
+    <label>${sourceCopy[0]} (${sourceRequired})<select id="brief-source" required><option value="">—</option>${sources.map((v,i)=>'<option value="'+v+'">'+(i<6?v:sourceCopy[i-5])+'</option>').join('')}</select></label>
     <div><button type="submit">${t[16]}</button></div>
     <span role="status" tabindex="-1"></span>
     <small><a href="${new URL('/privacy',endpoint)}" target="_blank" rel="noopener noreferrer">${t[20]}</a></small></form>`;
