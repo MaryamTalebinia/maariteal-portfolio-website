@@ -603,7 +603,23 @@ html[dir=rtl] :is(h1,h2,h3,h4,p,dt,dd,figcaption,summary,label,th,td,textarea,bl
 }
 html[dir=rtl] :is(.credit,[href^="mailto:"],input[type=email],input[type=url],.language-switcher summary) {direction:ltr}
 html[dir=rtl] .home-intro {direction:ltr}
-html[dir=rtl] .home-intro :is(h1,p) {text-align:left}
+html[dir=rtl] .home-intro {margin-left:auto}
+html[dir=rtl] .home-intro :is(h1,p) {justify-self:end;width:100%}
+html[dir=rtl] #main {text-align:right}
+html[dir=rtl] #main :is(h1,h2,h3,h4,p,dt,dd,figcaption,summary,label,th,td,textarea,blockquote,li,time,.back,.notes-jump,.book-link,.project-cta-actions a,input:not([type=email]):not([type=url])) {
+  direction:rtl;text-align:right;unicode-bidi:isolate;
+}
+html[dir=rtl] #main :is(.sub,.project-intro,.journal-content p,.service-block p,.faq details p,.about-bio p,.project-notes h2,.client-feedback blockquote),
+html[dir=rtl] #main.journal-content :is(p,h1,h2,h3,ul,ol) {margin-left:auto;margin-right:0}
+html[dir=rtl] #main :is(.caption,.project-cta-actions) {direction:rtl}
+html[dir=rtl] #main .caption h2 {flex:1}
+html[dir=rtl] #main :is(ul,ol):not(.gallery) {direction:rtl}
+html[dir=rtl] #main .about-background[lang=en],
+html[dir=rtl] #main .about-background[lang=en] :is(h2,dt,dd,p,span,a),
+html[dir=rtl] #main :is(input[type=email],input[type=url]) {direction:ltr;text-align:left}
+html[dir=rtl] :is(.nav a,.footnav a,.language-options a[lang=fa],.language-options a[lang=ar],.credit) {text-align:right}
+html[dir=rtl] #main :is(.slide-stage,.slide-bar,.viewer,.album) {text-align:start}
+html[dir=rtl] #main .album :is(p,h2,h3,figcaption) {text-align:right}
 html:not([lang=en]) main :is(h1,h2,h3,p,dd,figcaption) {overflow-wrap:anywhere}
 html:not([lang=en]) .home-intro {display:grid;grid-template-columns:minmax(0,1fr)}
 html:not([lang=en]) .home-intro :is(h1,p) {align-self:start}
