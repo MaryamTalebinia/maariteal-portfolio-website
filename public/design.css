@@ -671,3 +671,18 @@ html[dir=rtl] #main.journal-content article blockquote:has(p) {
   margin-left:0;
   margin-right:0;
 }
+
+/* Align project copy independently of the gallery and slideshow grids. */
+html[dir=rtl] #main .project-notes,
+html[dir=rtl] #main .project-cta,
+html[dir=rtl] #main.reader details {
+  margin-left:auto;
+  margin-right:0;
+  text-align:right;
+}
+html[dir=rtl] #main .project-notes {max-width:37.82em}
+html[dir=rtl] #main .paaye-copy {justify-self:end;text-align:right}
+html[dir=rtl] #main .study-info h2 {flex:1}
+html[dir=rtl] #main .tools-row .sub {margin-left:0;flex:1}
+html[dir=rtl] #main .tools-row {gap:1rem}
+html[dir=rtl] #main.reader details p {direction:rtl;text-align:right}
