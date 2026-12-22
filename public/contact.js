@@ -26,6 +26,14 @@ if (navigator.clipboard?.writeText) {
     ar:['ابدأ مشروعًا','الاسم','البريد الإلكتروني','العلامة التجارية أو الشركة','الموقع الإلكتروني أو إنستغرام','نوع المشروع','اختر نوع المشروع','هوية بصرية','تصميم التغليف','إخراج فني','حملات وصور بالذكاء الاصطناعي','أخرى','أخبرني عن مشروعك','الميزانية التقديرية','الجدول الزمني','اختياري','إرسال الطلب','جارٍ الإرسال…','شكرًا، وصلني طلبك. أردّ عادةً خلال يومَي عمل.','لم يتأكد الإرسال. حاول مجددًا أو راسل info@maariteal.com.','الخصوصية']
   };
   const t=labels[document.documentElement.lang]||labels.en;
+  const sourceCopy=({
+    en:['How did you hear about me?','Recommendation','AI search','Other','Please shorten your project description by this many characters'],
+    fa:['چطور با من آشنا شدید؟','معرفی دوستان یا همکاران','جست‌وجو با هوش مصنوعی','سایر','لطفاً به این تعداد نویسه از توضیحات پروژه کم کنید'],
+    ar:['كيف سمعت عني؟','توصية','البحث بالذكاء الاصطناعي','أخرى','يرجى تقصير وصف المشروع بهذا العدد من الأحرف'],
+    fr:['Comment avez-vous entendu parler de moi ?','Recommandation','Recherche par IA','Autre','Nombre de caractères à retirer de la description'],
+    de:['Wie sind Sie auf mich aufmerksam geworden?','Empfehlung','KI-Suche','Sonstiges','Bitte kürzen Sie die Projektbeschreibung um diese Zeichenzahl']
+  })[document.documentElement.lang]||['How did you hear about me?','Recommendation','AI search','Other','Please shorten the description by'];
+  const sources=['Google','Instagram','Pinterest','Behance','LinkedIn','Upwork','Referral','AI search','Other'];
   const panel=document.createElement('section');
   panel.className='project-brief';
   panel.id='start-project';
@@ -39,10 +47,12 @@ if (navigator.clipboard?.writeText) {
     <label>${t[12]}<textarea id="brief-project" dir="auto" required rows="4" maxlength="800"></textarea></label>
     <div><label>${optional(13)}<input id="brief-budget" dir="auto" maxlength="100"></label>
     <label>${optional(14)}<input id="brief-timeline" dir="auto" maxlength="90"></label></div>
+    <label>${sourceCopy[0]} (${t[15]})<select id="brief-source"><option value="">—</option>${sources.map((v,i)=>'<option value="'+v+'">'+(i<6?v:sourceCopy[i-5])+'</option>').join('')}</select></label>
     <div><button type="submit">${t[16]}</button></div>
     <span role="status" tabindex="-1"></span>
     <small><a href="${new URL('/privacy',endpoint)}" target="_blank" rel="noopener noreferrer">${t[20]}</a></small></form>`;
   const form=panel.querySelector('form');
+  const source=form.querySelector('#brief-source');
   const fields=['name','email','type','project','timeline','brand','web','budget'].map(k=>form.querySelector('#brief-'+k));
   // Only use the referring portfolio path, never its query or any visitor data.
   if (document.referrer) {
@@ -93,6 +103,10 @@ if (navigator.clipboard?.writeText) {
     if(submit.disabled)return;
     const values=fields.map(f=>f.value.trim());
     for(const i of [0,3])fields[i].setCustomValidity(values[i]?'':t[i===0?1:12]);
+    if(source.value && values[3]){
+      values[3]+='\n\nSource: '+source.value;
+      if(values[3].length>800)fields[3].setCustomValidity(sourceCopy[4]+' '+(values[3].length-800));
+    }
     if(!form.reportValidity())return;
     if(checkMode()){
       output.textContent=testLabels[1];
@@ -100,7 +114,7 @@ if (navigator.clipboard?.writeText) {
       return;
     }
     if(!pending||JSON.stringify(pending.fields)!==JSON.stringify(values))pending={id:crypto.randomUUID(),fields:values};
-    for(const field of [...fields,submit])field.disabled=true;
+    for(const field of [...fields,source,submit])field.disabled=true;
     submit.textContent=t[17];
     output.textContent='';
     try{
@@ -112,7 +126,7 @@ if (navigator.clipboard?.writeText) {
       document.dispatchEvent(new CustomEvent('project-brief-saved',{detail:services.get(values[2])}));
     }catch{output.textContent=t[19]}
     finally{
-      for(const field of [...fields,submit])field.disabled=false;
+      for(const field of [...fields,source,submit])field.disabled=false;
       if(!checkMode())submit.textContent=t[16];
       output.focus();
     }
