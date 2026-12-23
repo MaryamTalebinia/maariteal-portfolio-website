@@ -80,14 +80,24 @@ if (navigator.clipboard?.writeText) {
   const testLabels = ({
     fr:['Tester sans envoyer','Test réussi. Aucune demande envoyée.'],
     de:['Ohne Versand testen','Test erfolgreich. Keine Anfrage gesendet.'],
-    fa:['آزمایش بدون ارسال','آزمایش موفق بود. درخواستی ارسال نشد.'],
+    fa:['بررسی فرم','فرم به‌درستی تکمیل شده است.','حالت آزمایشی فعال است. درخواستی ارسال نمی‌شود.'],
     ar:['اختبار دون إرسال','نجح الاختبار. لم يُرسل أي طلب.']
   })[document.documentElement.lang] || ['Test without sending','Test passed. No enquiry was sent.'];
   // Also work if the visitor blocks analytics.js. A test tab cannot silently go live.
-  let testMode=false;
+  let testMode=false, testHint;
   function checkMode(){
     try { testMode ||= localStorage.getItem('maariteal-internal-v1') === 'on'; } catch {}
-    if(testMode)submit.textContent=testLabels[0];
+    if(testMode){
+      submit.textContent=testLabels[0];
+      if(testLabels[2] && !testHint){
+        testHint=document.createElement('small');
+        testHint.id='brief-test-hint';
+        testHint.textContent=testLabels[2];
+        testHint.setAttribute('style','align-self:center');
+        submit.setAttribute('aria-describedby',testHint.id);
+        submit.after(testHint);
+      }
+    }
     return testMode;
   }
   checkMode();
