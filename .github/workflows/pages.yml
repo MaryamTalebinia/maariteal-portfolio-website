@@ -23,13 +23,15 @@ jobs:
         run: python3 scripts/sync_layout.py
       - name: Generate sitemap
         run: python3 scripts/generate_sitemap.py
-      - name: Save generated pages and sitemap
+      - name: Generate AI directory
+        run: python3 scripts/generate_llms.py
+      - name: Save generated pages, sitemap and AI directory
         run: |
-          git add -u -- ':(glob)public/**/index.html' public/sitemap.xml
+          git add -u -- ':(glob)public/**/index.html' public/sitemap.xml public/llms.txt
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Sync shared navigation and sitemap"
+            git commit -m "Sync shared navigation, sitemap and AI directory"
             git push origin HEAD:main
           fi
       - name: Version the shared stylesheet
